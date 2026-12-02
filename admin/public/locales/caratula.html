@@ -137,12 +137,12 @@
         import '../../../js/dinero-input.js?v=20261028-1';
         import { isAuthenticated, esAdmin, getCurrentUser, db } from '../../../js/auth.js?v=20261117-1';
         import { doc, getDoc, getDocs, updateDoc, addDoc, writeBatch, query, where, collection, serverTimestamp } from 'https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js';
-        import { actualizarRentaEnFactura, mesTxt, imprimirHojas, LOGO_URL } from '../../../js/facturacion.js?v=20261118-4';
+        import { actualizarRentaEnFactura, mesTxt, imprimirHojas, LOGO_URL } from '../../../js/facturacion.js?v=20261127-1';
         import { telefonoWhatsApp } from '../../../js/whatsapp.js?v=20261104-1';
         import { cuentaDeposito, BASES_DEPOSITO } from '../../../js/depositos.js?v=20261112-1';
-        import { requerimientoDeposito } from '../../../js/requerimiento-deposito.js?v=20261118-4';
-        import { reciboDeposito } from '../../../js/recibo-deposito.js?v=20261118-4';
-        import { exportarReporteContrato } from '../../../js/reporte-contrato.js?v=20261118-4';
+        import { requerimientoDeposito } from '../../../js/requerimiento-deposito.js?v=20261127-1';
+        import { reciboDeposito } from '../../../js/recibo-deposito.js?v=20261127-1';
+        import { exportarReporteContrato } from '../../../js/reporte-contrato.js?v=20261127-1';
         import { alertasContrato, cuandoTxt, diasHasta, nivelDe, COLOR_NIVEL, COLOR_OTRA, TEXTO_NIVEL, VENTANA_DIAS, VENTANA_INCREMENTO_DIAS } from '../../../js/alertas-contrato.js?v=20261112-2';
 
         const app = document.getElementById('app');
@@ -495,7 +495,8 @@
                 </div>
                 <div class="inc-form">
                     <div><label for="incPct">% de incremento${c.incrementoTipo ? ` (${esc(c.incrementoTipo)})` : ''}</label><input id="incPct" type="number" step="any" min="-50" max="100" placeholder="Ej. 3.57" autofocus></div>
-                    <div><label for="incDesde">Vigente desde</label><input id="incDesde" type="date" value="${sugerida}"></div>
+                    <div><label for="incMonto">o nueva renta mensual sin IVA</label><input id="incMonto" data-dinero placeholder="Ej. $10,000.00"></div>
+                    <div class="ancho"><label for="incDesde">Vigente desde</label><input id="incDesde" type="date" value="${sugerida}"></div>
                 </div>
                 <div class="inc-vista" id="incVista">Escribe el porcentaje para ver la nueva renta.</div>
                 <p class="nota-dep" id="incFacturas"></p>
@@ -503,10 +504,22 @@
                 <div class="inc-pie"><span class="err" id="incMsg"></span><button class="btn-sec" data-cerrar>Cancelar</button><button class="btn" id="incAplicar" disabled>Aplicar incremento</button></div>`,
                 'Aplicar incremento de renta');
             const pct = document.getElementById('incPct'), desde = document.getElementById('incDesde'), vista_ = document.getElementById('incVista'), btn = document.getElementById('incAplicar');
+            const monto = document.getElementById('incMonto');
+            let origen = 'pct'; // qué campo se editó al final: el otro se calcula
             const calc = () => {
-                const p = parseFloat(pct.value);
-                if (!Number.isFinite(p)) { vista_.textContent = 'Escribe el porcentaje para ver la nueva renta.'; btn.disabled = true; return null; }
-                const nuevo = r2(actual * (1 + p / 100));
+                let p, nuevo;
+                if (origen === 'monto') {
+                    const m = parseFloat(monto.value);
+                    if (!Number.isFinite(m) || m <= 0) { vista_.textContent = 'Escribe el porcentaje o la nueva renta para ver el resultado.'; btn.disabled = true; return null; }
+                    nuevo = r2(m);
+                    p = (nuevo / actual - 1) * 100;
+                    pct.value = +p.toFixed(4);
+                } else {
+                    p = parseFloat(pct.value);
+                    if (!Number.isFinite(p)) { vista_.textContent = 'Escribe el porcentaje o la nueva renta para ver el resultado.'; monto.value = ''; btn.disabled = true; return null; }
+                    nuevo = r2(actual * (1 + p / 100));
+                    monto.value = nuevo;
+                }
                 vista_.innerHTML = `Renta mensual sin IVA: ${dinero(actual)} → <strong>${dinero(nuevo)}</strong><br>Con IVA (16%): ${dinero(c.totalIva ?? r2(actual * 1.16))} → <strong>${dinero(r2(nuevo * 1.16))}</strong><br><span class="dif">${nuevo >= actual ? '+' : '−'}${dinero(Math.abs(r2(nuevo - actual)))} al mes sin IVA${/^\d{4}-\d{2}-\d{2}$/.test(desde.value) ? ` · desde ${fechaTxt(desde.value)}` : ''}</span>`;
                 btn.disabled = false;
                 return { p, nuevo };
@@ -525,7 +538,8 @@
             getDocs(query(collection(db, 'facturas'), where('contratoId', '==', contratoId)))
                 .then(sn => { facturas = sn.docs.map(d => ({ id: d.id, ...d.data() })); avisoFacturas(); })
                 .catch(err => console.warn('No se pudieron leer las facturas del contrato', err));
-            pct.addEventListener('input', calc);
+            pct.addEventListener('input', () => { origen = 'pct'; calc(); });
+            monto.addEventListener('input', () => { origen = 'monto'; calc(); });
             desde.addEventListener('input', () => { calc(); avisoFacturas(); });
             btn.addEventListener('click', async () => {
                 const r = calc(), msg = document.getElementById('incMsg');

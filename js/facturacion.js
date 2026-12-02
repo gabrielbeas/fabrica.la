@@ -52,8 +52,10 @@ export async function cargarConfigGeneral() {
 }
 
 export async function cargarLecturas() {
-  const s = await getDocs(collection(db, 'agua_lecturas'));
-  return s.docs.map(d => d.data());
+  const [s, sp] = await Promise.all([getDocs(collection(db, 'agua_lecturas')), getDocs(collection(db, 'siapa_periodos'))]);
+  const lecturas = s.docs.map(d => d.data());
+  lecturas.siapa = sp.docs.map(d => d.data());   // periodos de SIAPA: dan el costo real por m³ para el ajuste de agua
+  return lecturas;
 }
 
 export async function cargarFacturasMes(mes) {
@@ -93,7 +95,7 @@ export function lecturasFacturadas(facturas, contrato, lecturas, excluirId = nul
   const tubos = ((contrato || {}).facturacion || {}).tubos || [];
   facturas.forEach(f => {
     if (f.id === excluirId || f.contratoId !== contrato.id) return;
-    const agua = (f.conceptos || []).find(c => c.tipo === 'agua' || /AGUA/.test(c.concepto));
+    const agua = (f.conceptos || []).find(c => c.tipo === 'agua' || (!c.tipo && /AGUA/.test(c.concepto)));
     if (!agua || !(Number(agua.total) > 0)) return;
     if (Array.isArray(agua.lecturaIds)) { agua.lecturaIds.forEach(id => usadas.add(id)); return; }
     if (f.origen === 'sheets') {
@@ -129,21 +131,62 @@ export function conceptoAgua(contrato, mes, lecturas, facturadas = new Set()) {
     if (!periodo || l.fecha.slice(0, 7) > periodo) periodo = l.fecha.slice(0, 7);
     fechas.push(`tubo ${tubo}: lectura del ${l.fecha}${typeof l.consumo === 'number' ? `, ${l.consumo} m³` : ''}${proporcion !== 1 ? ` (${Math.round(proporcion * 100)}%)` : ''}`);
   });
+  const aj = ajusteAgua(contrato, mes, lecturas);
   return {
     concepto: conceptoDesdeTotal('SUMINISTRO DE AGUA', total, { tipo: 'agua', periodo: periodo || mes, lecturas: fechas.join(' · '), lecturaIds: ids }),
+    ajuste: aj.concepto,
+    avisos: [...avisos, ...aj.avisos]
+  };
+}
+
+/**
+ * Ajuste de agua al costo real de SIAPA (27/11/2026). El agua se cobra con el costo por m³ de Configuración,
+ * pero el recibo de SIAPA de ese mismo consumo llega un mes después. Por eso la factura de un mes lleva,
+ * además del agua del mes anterior, la diferencia de la lectura que se cobró en la factura anterior:
+ * m³ de la lectura × (costo real de SIAPA − costo por m³ con que se cobró), con IVA incluido como el agua.
+ * Costo real = importe ÷ m³ del periodo de SIAPA más cercano a la lectura (máx. 20 días).
+ * Positivo = cargo; negativo = abono. Solo para lecturas desde AJUSTE_AGUA_DESDE.
+ */
+export const AJUSTE_AGUA_DESDE = '2026-10-01';
+export function costoRealSiapa(periodosSiapa, fecha) {
+  const dias = (a, b) => Math.abs(new Date(a) - new Date(b)) / 864e5;
+  const p = (periodosSiapa || []).filter(x => x.m3 > 0 && typeof x.importe === 'number' && dias(x.fechaLectura, fecha) <= 20)
+    .sort((a, b) => dias(a.fechaLectura, fecha) - dias(b.fechaLectura, fecha))[0];
+  return p ? { costo: r2(p.importe / p.m3), periodo: p } : null;
+}
+function ajusteAgua(contrato, mes, lecturas) {
+  const tubos = ((contrato || {}).facturacion || {}).tubos || [];
+  const mesLectura = mesMas(mes, -2);   // lecturas que se cobraron en la factura anterior
+  const avisos = [], partes = [];
+  let total = 0;
+  tubos.forEach(({ tubo, proporcion = 1 }) => {
+    const l = ultimaLecturaHasta(lecturas, tubo, mesMas(mes, -1));
+    if (!l || l.fecha < AJUSTE_AGUA_DESDE || l.fecha.slice(0, 7) !== mesLectura || typeof l.consumo !== 'number' || l.consumo <= 0) return;
+    const real = costoRealSiapa(lecturas.siapa, l.fecha);
+    if (!real) { avisos.push(`Ajuste de agua de ${mesTxt(mesLectura)} pendiente (tubo ${tubo}): falta capturar en SIAPA el recibo de ese periodo.`); return; }
+    const cobrado = typeof l.costoM3 === 'number' ? l.costoM3 : r2(l.importe / l.consumo);
+    const dif = r2(l.consumo * real.costo * proporcion) - r2(l.importe * proporcion);
+    if (Math.abs(dif) < 0.005) return;
+    total += dif;
+    partes.push(`tubo ${tubo}: ${l.consumo} m³${proporcion !== 1 ? ` (${Math.round(proporcion * 100)}%)` : ''} × (${dinero(real.costo)} SIAPA − ${dinero(cobrado)} cobrado)`);
+  });
+  if (!partes.length || Math.abs(total) < 0.005) return { concepto: null, avisos };
+  return {
+    concepto: conceptoDesdeTotal('AJUSTE DE AGUA (COSTO REAL SIAPA)', total, { tipo: 'agua_ajuste', periodo: mesLectura, lecturas: partes.join(' · ') }),
     avisos
   };
 }
 
 /** Reemplaza el agua de una factura existente con las lecturas actuales (conserva lo demás) */
 export function actualizarAguaEnFactura(factura, contrato, lecturas, facturadas) {
-  const { concepto, avisos } = conceptoAgua(contrato, factura.mes, lecturas, facturadas);
+  const { concepto, ajuste, avisos } = conceptoAgua(contrato, factura.mes, lecturas, facturadas);
   const conceptos = (factura.conceptos || [])
-    .filter(c => !(c.tipo === 'agua' || /AGUA/.test(c.concepto)))
+    .filter(c => !(c.tipo === 'agua' || c.tipo === 'agua_ajuste' || /AGUA/.test(c.concepto)))
     // La recolección de basura corresponde al mismo mes de la factura
     .map(c => (c.tipo === 'basura' || /BASURA/.test(c.concepto)) ? { ...c, periodo: factura.mes } : c);
   if (concepto) conceptos.push(concepto);
-  const otrosAvisos = (factura.avisos || []).filter(a => !/^Tubo |^Sin lecturas de agua/.test(a));
+  if (ajuste) conceptos.push(ajuste);
+  const otrosAvisos = (factura.avisos || []).filter(a => !/^Tubo |^Sin lecturas de agua|^Ajuste de agua/.test(a));
   return { conceptos, ...totales(conceptos), avisos: [...otrosAvisos, ...avisos] };
 }
 
@@ -189,6 +232,7 @@ export function generarFactura(contrato, mes, lecturas, general, facturadas = ne
 
   const agua = conceptoAgua(contrato, mes, lecturas, facturadas);
   if (agua.concepto) conceptos.push(agua.concepto);
+  if (agua.ajuste) conceptos.push(agua.ajuste);
   avisos.push(...agua.avisos);
 
   return {
@@ -242,7 +286,7 @@ const tipoDe = (c, i) => c.tipo || (i === 0 ? 'renta'
 export function normalizarConceptos(conceptos = []) {
   return conceptos.map((c, i) => {
     const tipo = tipoDe(c, i);
-    if (tipo === 'agua') {
+    if (tipo === 'agua' || tipo === 'agua_ajuste') {
       const t = r2(Number(c.total) || 0), sub = r2(t / (1 + IVA));
       return { ...c, subtotal: sub, iva: r2(t - sub), total: t };
     }
@@ -393,7 +437,7 @@ export function resumenHTML(facturas, contratosPorId = {}) {
   const filas = facturas.map((f, i) => {
     const c = contratosPorId[f.contratoId] || {};
     const t = totalesFactura(f);
-    return { f, c, t, i: i + 1, renta: col(f, ['renta']), mora: col(f, ['moratorios']), agua: col(f, ['agua']), basura: col(f, ['basura']), otros: col(f, ['extraordinario', 'otro']) };
+    return { f, c, t, i: i + 1, renta: col(f, ['renta']), mora: col(f, ['moratorios']), agua: col(f, ['agua', 'agua_ajuste']), basura: col(f, ['basura']), otros: col(f, ['extraordinario', 'otro']) };
   });
   // Las facturas apagadas (_redactada) se muestran tachadas y no entran en los totales
   const s = k => r2(filas.filter(x => !x.f._redactada).reduce((a, x) => a + (k in x.t ? x.t[k] : x[k]), 0));
@@ -519,6 +563,7 @@ export function hojaFacturaHTML(f, contrato = {}, numero = '') {
   const detalle = c => {
     if (c._tipo === 'renta') { const fp = finPeriodoRenta(contrato); return `Mensualidad ${mesCap(f.mes)}${fp ? ` · periodo de renta vigente hasta ${fechaDMY(fp)}` : ''}`; }
     if (c._tipo === 'moratorios') return `${Math.round((f.moratoriosPct || 0) * 100)}% sobre la renta`;
+    if (c._tipo === 'agua_ajuste') return `Diferencia contra el costo real del recibo de SIAPA · consumo de ${mesCap(c.periodo)}`;
     if (c.periodo) return `Periodo: ${mesCap(c.periodo)}`;
     return '';
   };

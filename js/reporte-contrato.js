@@ -4,7 +4,7 @@
 import { db } from './auth.js?v=20261117-1';
 import { collection, getDocs, query, where } from 'https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js';
 import { cuentaDeposito, BASES_DEPOSITO } from './depositos.js?v=20261112-1';
-import { LOGO_URL } from './facturacion.js?v=20261118-4';
+import { LOGO_URL } from './facturacion.js?v=20261127-1';
 import { CSS_CABECERA, cabeceraExport, nombreArchivo, cssDoc, MARGEN_VERTICAL } from './export-cabecera.js?v=20261118-4';
 
 const MESES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
@@ -130,7 +130,7 @@ export async function exportarReporteContrato(c, boton, opc = {}) {
     ]) + tabla([{ t: 'Fecha' }, { t: 'Pagó' }, { t: 'Banco' }, { t: 'Tipo' }, { t: 'Importe', num: true }],
       [...(c.historialDepositos || [])].sort((a, b) => (a.fecha || '').localeCompare(b.fecha || '')).map(p => [fecha(p.fecha), esc(p.pago), esc(p.banco), esc(p.tipo), dinero(p.monto)])));
 
-    const tipoTot = (f, t) => (f.conceptos || []).filter(x => x.tipo === t).reduce((s, x) => s + (x.total || 0), 0);
+    const tipoTot = (f, t) => (f.conceptos || []).filter(x => x.tipo === t || (t === 'agua' && x.tipo === 'agua_ajuste')).reduce((s, x) => s + (x.total || 0), 0);
     const fa = c.facturacion || {};
     const facturasSec = seccion('Facturas', datos([
       ['Razón social de la factura', esc(fa.razonSocialFactura || c.razonSocial)], ['Concepto de renta', esc(fa.conceptoRenta)], ['Método de pago', esc(fa.metodoPago)],

@@ -114,7 +114,7 @@
             ESTADOS, mesTxt, mesActual, mesMas, resumenCorte, dinero, esc, facturaId, IVA, r2, totales, generarFactura, contratosFacturables,
             cargarConfigGeneral, MORATORIOS_DEFAULT, cargarLecturas, cargarFacturasMes, ordenLocales, cargarTodasLasFacturas, lecturasFacturadas, actualizarAguaEnFactura, conceptoAgua,
             documentoContadores, imprimirHojas, totalesFactura, normalizarCorreos, correoValido, calcGBD, conceptoGBDTxt, montosGBD, rentaDelMes
-        } from '../../../js/facturacion.js?v=20261118-4';
+        } from '../../../js/facturacion.js?v=20261127-1';
 
         const app = document.getElementById('app');
         let mes = new URLSearchParams(location.search).get('mes') || mesActual();
@@ -314,7 +314,7 @@
                             if (av.length) problemas.push({ locales: (c.locales || []).join(', '), razonSocial: c.razonSocial, aviso: av[0] });
                         });
                         // Agrupa por tipo de problema para que la lista no se alargue con 12 renglones casi iguales
-                        const tipo = t => /ya se cobró/.test(t) ? `Sin lectura nueva de ${mesTxt(mes)} (la última ya se cobró)` : /no hay lectura de/.test(t) ? `Sin lectura de ${mesTxt(mes)} (se usaría una anterior)` : 'Sin ninguna lectura del medidor';
+                        const tipo = t => /^Ajuste de agua/.test(t) ? 'Falta el recibo de SIAPA para el ajuste de agua al costo real' : /ya se cobró/.test(t) ? `Sin lectura nueva de ${mesTxt(mes)} (la última ya se cobró)` : /no hay lectura de/.test(t) ? `Sin lectura de ${mesTxt(mes)} (se usaría una anterior)` : 'Sin ninguna lectura del medidor';
                         const grupos = new Map();
                         problemas.forEach(x => { const k = tipo(x.aviso); if (!grupos.has(k)) grupos.set(k, []); grupos.get(k).push(x.locales); });
                         if (!problemas.length) { el.className = 'lf-aviso lf-aviso-ok'; el.innerHTML = `Agua: hay lectura de ${esc(mesTxt(mes))} para todos los locatarios con medidor.`; return; }
@@ -411,13 +411,14 @@
 
         // Basura y agua de una factura (total con IVA del concepto); null si la factura no lo lleva
         const conceptoDe = (f, t) => (f.conceptos || []).find(c => c.tipo === t || (!c.tipo && (t === 'agua' ? /AGUA/ : /BASURA/).test(c.concepto || '')));
-        const montoC = (f, t) => { const c = conceptoDe(f, t); return c ? (c.total || 0) : null; };
+        const ajusteDe = f => (f.conceptos || []).find(c => c.tipo === 'agua_ajuste');
+        const montoC = (f, t) => { const c = conceptoDe(f, t); const aj = t === 'agua' ? ajusteDe(f) : null; return c || aj ? r2((c ? c.total || 0 : 0) + (aj ? aj.total || 0 : 0)) : null; };
         // Agua: monto y, debajo, la(s) fecha(s) de la lectura con que se cargó, para comprobar que es la correcta
         function celdaAgua(f) {
-            const c = conceptoDe(f, 'agua');
-            if (!c) return '<span class="monto">–</span>';
-            const fechas = [...new Set([...(c.lecturas || '').matchAll(/lectura del (\d{4})-(\d{2})-(\d{2})/g)].map(m => `${m[3]}/${m[2]}/${m[1]}`))];
-            return `<span class="monto">${dinero(c.total || 0)}</span>${fechas.length ? `<span class="det-g">${fechas.join(' y ')}</span>` : '<span class="det-g">sin lectura</span>'}`;
+            const c = conceptoDe(f, 'agua'), aj = ajusteDe(f);
+            if (!c && !aj) return '<span class="monto">–</span>';
+            const fechas = [...new Set([...((c || {}).lecturas || '').matchAll(/lectura del (\d{4})-(\d{2})-(\d{2})/g)].map(m => `${m[3]}/${m[2]}/${m[1]}`))];
+            return `<span class="monto">${dinero(montoC(f, 'agua'))}</span>${fechas.length ? `<span class="det-g">${fechas.join(' y ')}</span>` : '<span class="det-g">sin lectura</span>'}${aj ? `<span class="det-g">incluye ajuste SIAPA ${dinero(aj.total || 0)}</span>` : ''}`;
         }
 
         const COLGROUP = '<colgroup><col class="c-sel"><col class="c-loc"><col><col class="c-mor"><col class="c-sub"><col class="c-iva"><col class="c-tot"><col class="c-est"></colgroup>';

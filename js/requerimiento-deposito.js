@@ -2,7 +2,7 @@
 // Lo usan la carátula y la sección Depósitos. Los datos bancarios salen de config_cobro/cuenta (solo Firestore).
 import { db, getCurrentUser } from './auth.js?v=20261117-1';
 import { doc, getDoc, addDoc, collection, serverTimestamp } from 'https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js';
-import { imprimirHojas, LOGO_URL } from './facturacion.js?v=20261118-4';
+import { imprimirHojas, LOGO_URL } from './facturacion.js?v=20261127-1';
 import { CSS_CABECERA, cabeceraExport, nombreArchivo, cssDoc } from './export-cabecera.js?v=20261118-4';
 import { cuentaDeposito } from './depositos.js?v=20261112-1';
 

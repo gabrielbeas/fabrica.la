@@ -4,7 +4,7 @@
 // Si el depósito no ha cambiado desde el último recibo, se reimprime con el mismo folio.
 import { db, getCurrentUser } from './auth.js?v=20261117-1';
 import { doc, collection, query, where, getDocs, runTransaction, addDoc, serverTimestamp } from 'https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js';
-import { imprimirHojas, LOGO_URL } from './facturacion.js?v=20261118-4';
+import { imprimirHojas, LOGO_URL } from './facturacion.js?v=20261127-1';
 import { CSS_CABECERA, cabeceraExport, nombreArchivo, cssDoc } from './export-cabecera.js?v=20261118-4';
 import { cuentaDeposito } from './depositos.js?v=20261112-1';
 import { dineroLegal } from './contrato-pdf.js?v=20261118-1';

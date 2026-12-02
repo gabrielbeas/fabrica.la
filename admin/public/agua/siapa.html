@@ -298,7 +298,11 @@
             const pagadoTotal = pagos.reduce((s, g) => s + (g.monto || 0), 0);
             const cobradoTotal = Object.values(cobrado).reduce((s, c) => s + (c.importe || 0), 0);
             const propioTotal = pagadoTotal - cobradoTotal;
-            const recibo = recibos.find(r => r.totalAPagar !== undefined && r.tipo !== 'recibo de pago');
+            // Último recibo: el del periodo más reciente; si de ese periodo hay estado de cuenta y recibo en papel, el estado de cuenta
+            const conTotal = recibos.filter(r => r.totalAPagar !== undefined);
+            const ultimoAl = conTotal.reduce((m, r) => (r.periodoAl || '') > m ? r.periodoAl || '' : m, '');
+            const delUltimo = conTotal.filter(r => (r.periodoAl || '') === ultimoAl);
+            const recibo = delUltimo.find(r => r.tipo !== 'recibo de pago') || delUltimo[0] || conTotal[0];
             const cuenta = recibos.find(r => r.cuenta)?.cuenta;
 
             app.innerHTML = `
@@ -968,7 +972,11 @@
                     ${campo('d_san', 'Plantas de saneamiento', 'dinero')}
                     ${campo('d_desc', 'Descarga aguas residuales', 'dinero')}
                     ${campo('d_iva', 'IVA', 'dinero')}
-                </div>`}
+                </div>
+                <label style="display:flex;gap:8px;align-items:flex-start;margin-top:14px;font-size:14px;cursor:pointer">
+                    <input type="checkbox" id="r_costo" checked style="margin-top:3px">
+                    <span>Cobrar a los locatarios este costo real por m³: <b id="r_costoTxt">–</b> (importe ÷ m³). Se pone en Configuración y lo toman las lecturas nuevas; la diferencia de las lecturas ya cobradas de este periodo se carga o abona sola en la factura siguiente como «Ajuste de agua».</span>
+                </label>`}
                 <div class="pie">
                     <span class="msg" id="vmsg"></span>
                     <button class="btn-sec" data-cerrar>Cancelar</button>
@@ -976,6 +984,10 @@
                 </div>`, (fondo, cerrar) => {
                 const v = id => fondo.querySelector('#' + id)?.value.trim() ?? '';
                 const n = id => { const x = v(id); return x === '' ? null : parseFloat(x); };
+                const costoRecibo = () => { const m3 = n('f_m3'), imp = n('f_importe'); return m3 > 0 && imp > 0 ? r2(imp / m3) : null; };
+                const pintarCosto = () => { const t = fondo.querySelector('#r_costoTxt'); if (t) t.textContent = costoRecibo() ? `${dinero(costoRecibo())} por m³ (hoy cobras ${dinero(tarifa)})` : '–'; };
+                ['f_m3', 'f_importe'].forEach(id => { const el = fondo.querySelector('#' + id); el?.addEventListener('input', pintarCosto); el?.addEventListener('change', pintarCosto); });
+                pintarCosto();
                 fondo.querySelector('#vguardar').addEventListener('click', async () => {
                     const msg = fondo.querySelector('#vmsg');
                     const error = t => { msg.innerHTML = `<span class="err">${t}</span>`; };
@@ -1000,6 +1012,10 @@
                             desglose: Object.values(desglose).some(x => x !== null) ? desglose : null,
                             cuenta: recibos.find(r => r.cuenta)?.cuenta || null, origen: 'panel', ...sello
                         }));
+                        // El costo real del recibo pasa a ser el costo por m³ que se cobra (Configuración → Valores)
+                        if (fondo.querySelector('#r_costo')?.checked && costoRecibo() && costoRecibo() !== tarifa) {
+                            tareas.push(setDoc(doc(db, 'agua_config', 'general'), { costoM3: costoRecibo(), origenCosto: `Recibo de SIAPA del ${emision}`, ...sello }, { merge: true }));
+                        }
                     }
                     const btn = fondo.querySelector('#vguardar');
                     btn.disabled = true;
