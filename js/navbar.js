@@ -276,7 +276,7 @@ function agregarEstilosNavbar() {
     .nav-link.active {
       color: var(--tinta, #1b2430);
       font-weight: 600;
-      border-bottom-color: var(--ambar, #d08a1e);
+      border-bottom-color: var(--accion, #1f4e79);
     }
 
     .nav-link:focus-visible, .logout-btn:focus-visible, .navbar-toggle:focus-visible {
@@ -422,7 +422,7 @@ function agregarEstilosNavbar() {
 
       .nav-link.active {
         border-bottom: 1px solid var(--linea, #dfe3e8);
-        border-right-color: var(--ambar, #d08a1e);
+        border-right-color: var(--accion, #1f4e79);
       }
 
       .navbar-user {
@@ -517,7 +517,7 @@ function agregarEstilosMovil() {
       .tabla-movil thead tr { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
       .tabla-movil thead th { display: none; }
       .tabla-movil thead th.ord { display: inline-flex; align-items: center; background: var(--fondo, #ffffff); border: 1px solid var(--linea, #dfe3e8); border-radius: 999px; padding: 5px 10px; font-size: 11px; }
-      .tabla-movil thead th.ord.act { border-color: var(--ambar, #d08a1e); }
+      .tabla-movil thead th.ord.act { border-color: var(--accion, #1f4e79); }
       .tabla-movil tbody tr, .tabla-movil tfoot tr { border: 1px solid var(--linea, #dfe3e8) !important; border-radius: var(--radio-md, 8px); padding: 8px 14px; margin-bottom: 10px; background: var(--fondo, #ffffff); }
       .tabla-movil tr[style*="display: none"], .tabla-movil tr[hidden] { display: none !important; }
       .tabla-movil td { padding: 6px 0 !important; border: none !important; text-align: right !important; background: none !important; white-space: normal !important; overflow-wrap: anywhere; }

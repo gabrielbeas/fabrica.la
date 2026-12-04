@@ -8,7 +8,7 @@
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='16' fill='%231f4e79'/><text x='50' y='64' text-anchor='middle' font-family='Roboto,Arial,sans-serif' font-weight='900' font-size='40' textLength='88' lengthAdjust='spacingAndGlyphs' fill='white'>LFdC</text></svg>">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=20261006">
     <meta name="apple-mobile-web-app-title" content="LFdC">
-    <link rel="stylesheet" href="../css/panel.css?v=20261104-1">
+    <link rel="stylesheet" href="../css/panel.css?v=20261204-1">
     <style>
         * { box-sizing: border-box; }
         body { font-family: var(--font-sans); background: var(--fondo); color: var(--tinta); margin: 0; }
@@ -20,7 +20,7 @@
         .cuentas h2 { font-size: 20px; margin: 0 0 14px; font-weight: 900; }
         .cuentas .fila { display: flex; justify-content: space-between; gap: 10px; padding: 8px 10px; border-radius: 8px; cursor: pointer; font-size: 14px; }
         .cuentas .fila:hover { background: var(--fondo-hundido); }
-        .cuentas .fila.act { background: var(--accion-suave); color: var(--accion); font-weight: 600; box-shadow: inset 3px 0 0 var(--ambar); }
+        .cuentas .fila.act { background: var(--accion-suave); color: var(--accion); font-weight: 600; box-shadow: inset 3px 0 0 var(--accion); }
         .cuentas .total { font-weight: 700; border-bottom: 1px solid var(--linea); border-radius: 0; margin-bottom: 8px; padding-bottom: 12px; }
         .cuentas .grupo { font-weight: 600; margin-top: 6px; cursor: default; }
         .cuentas .grupo:hover { background: none; }
@@ -35,7 +35,7 @@
         h1 { font-size: 26px; margin: 0 0 14px; font-weight: 900; }
         .tabs { display: flex; gap: 6px; border-bottom: 1px solid var(--linea); margin-bottom: 16px; }
         .tab { background: none; border: none; padding: 10px 16px; font: inherit; font-size: 14px; color: var(--tinta-suave); cursor: pointer; border-bottom: 3px solid transparent; margin-bottom: -1px; }
-        .tab.act { color: var(--accion); font-weight: 600; border-bottom-color: var(--ambar); }
+        .tab.act { color: var(--accion); font-weight: 600; border-bottom-color: var(--accion); }
         .tarjeta-cuenta { display: flex; justify-content: space-between; align-items: flex-end; border: 1px solid var(--linea); border-radius: 12px; padding: 18px 22px; margin-bottom: 16px; }
         .tarjeta-cuenta h3 { margin: 0; font-size: 20px; font-weight: 900; }
         .tarjeta-cuenta .tipo { color: var(--tinta-suave); font-size: 13px; margin-top: 4px; }
@@ -148,7 +148,7 @@
         .btn-dash { width: 100%; text-align: left; background: var(--fondo-hundido); border: none; border-radius: 8px; padding: 10px 12px; margin-bottom: 18px; font: inherit; font-size: 14px; font-weight: 600; color: var(--tinta); cursor: pointer; }
         .btn-cfg { margin: 22px 0 0; border-top: 1px solid var(--linea); border-radius: 8px; }
         .btn-dash:hover { background: var(--accion-suave); color: var(--accion); }
-        .btn-dash.act { background: var(--accion-suave); color: var(--accion); box-shadow: inset 3px 0 0 var(--ambar); }
+        .btn-dash.act { background: var(--accion-suave); color: var(--accion); box-shadow: inset 3px 0 0 var(--accion); }
         .cfg-sec[hidden] { display: none; }
         .grp-fila td { background: var(--fondo-hundido); cursor: pointer; }
         .grp-cnt { color: var(--tinta-suave); font-size: 13px; margin-left: 10px; }
@@ -229,7 +229,7 @@
         .m-busca { display: flex; align-items: center; gap: 12px; }
         .m-busca input { flex: 1; min-width: 0; font: inherit; font-size: 15px; padding: 13px 16px; border: 1px solid var(--linea); border-radius: 24px; background: var(--fondo-hundido); }
         .m-filtro { background: none; border: none; font-size: 24px; color: var(--accion); cursor: pointer; padding: 4px 6px; }
-        .m-filtro.on { box-shadow: inset 0 -3px 0 var(--ambar); }
+        .m-filtro.on { box-shadow: inset 0 -3px 0 var(--accion); }
         .m-filtros { margin-top: 12px; display: flex; flex-direction: column; gap: 10px; padding: 14px; border: 1px solid var(--linea); border-radius: 12px; }
         .m-filtros[hidden] { display: none; }
         .m-filtros select { font: inherit; font-size: 14px; padding: 10px 12px; border: 1px solid var(--borde-control); border-radius: 8px; background: #fff; }
@@ -272,7 +272,7 @@
     <div class="main" id="app"><div style="color:var(--tinta-suave);padding:40px 0;text-align:center">Cargando...</div></div>
 
     <script type="module">
-        import { crearNavbar } from '../../../js/navbar.js?v=20261118-2';
+        import { crearNavbar } from '../../../js/navbar.js?v=20261204-1';
         import { CSS_CABECERA, cabeceraExport, nombreArchivo, cssDoc, MARGEN_VERTICAL, MARGEN_HORIZONTAL } from '../../../js/export-cabecera.js?v=20261118-4';
         import '../../../js/dinero-input.js?v=20261028-1';
         import { selectorFecha } from '../../../js/selector-fecha.js?v=20261118-1';
