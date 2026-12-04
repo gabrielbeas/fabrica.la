@@ -19,11 +19,14 @@ export function otrosPorCobrar(c) {
 }
 const sumaOtros = l => Math.round(l.reduce((t, x) => t + x.importe, 0) * 100) / 100;
 
+// El saldo viene de una renovación si el contrato reemplaza a otro o si ya había pagos de depósito antes de su inicio
+const esRenovacion = (c, r) => !!c.reemplazaA || (!!c.inicio && r.cuentan.some(p => p.fecha && p.fecha < c.inicio));
+
 // Requerimiento de cobro del saldo del depósito: carta vertical con membrete, cuadro de saldos y datos bancarios
 const PLAZO_REQUERIMIENTO_DIAS = 7;   // fecha límite sugerida; se puede cambiar al generar
 export async function requerimientoDeposito(c, btn = null) {
     const r = cuentaDeposito(c);
-    const baseTxt = r.baseClave === 'sin' ? 'sin mantenimiento' : 'con mantenimiento';
+    const baseTxt = r.baseClave === 'sin' ? ' sin mantenimiento' : '';   // con mantenimiento integrado no se menciona
     const otros = otrosPorCobrar(c), totalOtros = sumaOtros(otros), totalPagar = Math.round((Math.max(0, r.saldo) + totalOtros) * 100) / 100;
     if (r.saldo <= 0.005 && !otros.length) { alert(`Este contrato no tiene saldo de depósito por cobrar.
 
@@ -33,7 +36,7 @@ Depósito pagado: ${dinero(r.pagado)}`); return; }
     const isoDe = d => new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
     if (!confirm(`Requerimiento de cobro para ${c.razonSocial} (local ${(c.locales || []).join(', ')})
 
-Depósito requerido (${c.mesesDeposito || 1} mes${(c.mesesDeposito || 1) === 1 ? '' : 'es'} de renta vigente ${baseTxt}): ${dinero(r.requerido)}
+Depósito requerido (${c.mesesDeposito || 1} mes${(c.mesesDeposito || 1) === 1 ? '' : 'es'} de renta vigente${baseTxt}): ${dinero(r.requerido)}
 Depósito pagado: ${dinero(r.pagado)}
 Saldo a cobrar: ${dinero(r.saldo)}${otros.length ? `
 ${otros.map(x => `${x.concepto}: ${dinero(x.importe)}`).join('\n')}
@@ -56,7 +59,7 @@ Total a pagar: ${dinero(totalPagar)}` : ''}
         const obligados = (c.obligadosSolidarios || []).filter(Boolean).join(', ');
         // Siempre el mismo texto, con o sin un solo pago: «Depósito pagado (N pagos)»
         const pagadoTxt = `Depósito pagado (${r.cuentan.length} pago${r.cuentan.length === 1 ? '' : 's'})`;
-        const requeridoTxt = (c.mesesDeposito || 1) === 1 ? `Depósito en garantía requerido (1 mes de renta vigente ${baseTxt})` : `Depósito en garantía requerido (${c.mesesDeposito} meses de renta vigente ${baseTxt})`;
+        const requeridoTxt = (c.mesesDeposito || 1) === 1 ? `Depósito en garantía requerido (1 mes de renta vigente${baseTxt})` : `Depósito en garantía requerido (${c.mesesDeposito} meses de renta vigente${baseTxt})`;
         const html = `<div class="rq">
             <style>
                 ${cssDoc('.rq')}
@@ -73,7 +76,7 @@ Total a pagar: ${dinero(totalPagar)}` : ''}
             <div class="dest"><strong>${esc(c.razonSocial)}</strong><br>
                 ${c.representante ? `Atención: ${esc(c.representante)}, representante<br>` : ''}
                 <span class="gris">Local ${esc(locales)}${dir ? ` · ${dir}` : ''}${obligados ? `<br>Con copia al obligado solidario: ${esc(obligados)}` : ''}</span></div>
-            <p>LAFABDECHOC S DE RL DE CV, arrendador del local ${esc(locales)} conforme al contrato de arrendamiento ${c.inicio ? `con inicio el ${esc(fechaTxt(c.inicio))}` : 'vigente'}, le requiere el pago del saldo pendiente del depósito en garantía pactado en dicho contrato, equivalente a ${(c.mesesDeposito || 1) === 1 ? 'un mes' : `${c.mesesDeposito} meses`} de renta vigente ${baseTxt}.${otros.length ? ' Asimismo, le requiere el pago de los otros conceptos que se detallan a continuación.' : ''}</p>
+            <p>LAFABDECHOC S DE RL DE CV, arrendador del local ${esc(locales)} conforme al contrato de arrendamiento ${c.inicio ? `con inicio el ${esc(fechaTxt(c.inicio))}` : 'vigente'}, le requiere el pago del saldo pendiente del depósito en garantía pactado en dicho contrato, equivalente a ${(c.mesesDeposito || 1) === 1 ? 'un mes' : `${c.mesesDeposito} meses`} de renta vigente${baseTxt}.${esRenovacion(c, r) ? ' Este saldo se genera con motivo de la renovación del contrato.' : ''}${otros.length ? ' Asimismo, le requiere el pago de los otros conceptos que se detallan a continuación.' : ''}</p>
             <table>
                 <thead><tr><th>Concepto</th><th class="n">Importe</th></tr></thead>
                 <tbody>
@@ -128,9 +131,16 @@ export async function emailRequerimientoDeposito(c) {
   const r = cuentaDeposito(c);
   const otros = otrosPorCobrar(c), totalOtros = sumaOtros(otros), totalPagar = Math.round((Math.max(0, r.saldo) + totalOtros) * 100) / 100;
   if (r.saldo <= 0.005 && !otros.length) { alert(`Este contrato no tiene saldo de depósito por cobrar.\n\nDepósito requerido: ${dinero(r.requerido)}\nDepósito pagado: ${dinero(r.pagado)}`); return; }
+  // El correo va sin adjunto: los datos bancarios van al final del mensaje (solo viven en Firestore)
+  let cta;
+  try {
+    const snap = await getDoc(doc(db, 'config_cobro', 'cuenta'));
+    cta = snap.exists() ? snap.data() : null;
+  } catch (err) { console.error(err); }
+  if (!cta?.clabe) { alert('No se pudieron leer los datos bancarios para cobrar (colección config_cobro, documento cuenta).'); return; }
   const correos = correosDeContrato(c);
   const locales = (c.locales || []).join(', ');
-  const baseTxt = r.baseClave === 'sin' ? 'sin mantenimiento' : 'con mantenimiento';
+  const baseTxt = r.baseClave === 'sin' ? ' sin mantenimiento' : '';   // con mantenimiento integrado no se menciona
   const isoDe = d => new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
   const larga = iso => { const [y, m, d] = iso.split('-'); return `${+d} de ${MESES[+m - 1]} de ${y}`; };
   const def = isoDe(new Date(Date.now() + PLAZO_REQUERIMIENTO_DIAS * 86400000));
@@ -138,9 +148,9 @@ export async function emailRequerimientoDeposito(c) {
   const detalle = otros.length ? `\n\nAdemás, se requiere el pago de:\n${otros.map(x => `- ${x.concepto}: ${dinero(x.importe)}`).join('\n')}\n\nTotal a pagar: ${dinero(totalPagar)}` : '';
   const cuerpo = lim => `Estimados ${c.razonSocial}:
 
-Les hacemos llegar el requerimiento de pago del saldo del depósito en garantía del local ${locales}, por ${dinero(r.saldo)} (${r.meses} mes${r.meses === 1 ? '' : 'es'} de renta vigente ${baseTxt}, menos ${dinero(r.pagado)} ya pagados).${detalle}
+${esRenovacion(c, r) ? 'Con motivo de la renovación del contrato, les' : 'Les'} hacemos llegar el requerimiento de pago del saldo del depósito en garantía del local ${locales}, por ${dinero(r.saldo)} (${r.meses} mes${r.meses === 1 ? '' : 'es'} de renta vigente${baseTxt}, menos ${dinero(r.pagado)} ya pagados).${detalle}
 
-Les pedimos realizar la transferencia a más tardar el ${larga(lim)}, a la cuenta indicada en el documento adjunto, y enviar su comprobante a facturas@fabrica.la. Este depósito es una garantía, por lo que no genera factura.
+Les pedimos realizar la transferencia a más tardar el ${larga(lim)}, a la cuenta indicada al final de este correo, y enviar su comprobante a facturas@fabrica.la. Este depósito es una garantía, por lo que no genera factura.
 
 Si detectan alguna diferencia en el saldo o en los pagos considerados, favor de hacérnoslo saber por este mismo medio antes del ${larga(lim)}.
 
@@ -148,7 +158,15 @@ Quedamos atentos a cualquier duda.
 
 Saludos,
 Administración
-LAFABDECHOC S DE RL DE CV`;
+LAFABDECHOC S DE RL DE CV
+
+
+Datos Bancarios:
+
+${cta.beneficiario}
+${cta.banco}
+CUENTA: ${cta.cuenta}
+CLABE: ${cta.clabe}`;
 
   const fondo = document.createElement('div');
   fondo.className = 'lf-modal-fondo';
@@ -163,7 +181,7 @@ LAFABDECHOC S DE RL DE CV`;
       <div class="lf-campo lf-ancho"><label for="rq-asunto">Asunto</label><input id="rq-asunto" value="${esc(asunto)}"></div>
       <div class="lf-campo lf-ancho"><label for="rq-cuerpo">Mensaje</label><textarea id="rq-cuerpo" rows="13">${esc(cuerpo(def))}</textarea></div>
     </div>
-    <p style="margin:0;font-size:12px;color:var(--tinta-suave)">El correo se abre en Gmail, desde ${CORREO_REMITENTE} (esa cuenta debe estar abierta en este navegador). Genera el PDF con «Requerimiento de cobro (PDF)» y adjúntalo antes de enviar; usa la misma fecha límite.</p>
+    <p style="margin:0;font-size:12px;color:var(--tinta-suave)">El correo se abre en Gmail, desde ${CORREO_REMITENTE} (esa cuenta debe estar abierta en este navegador). El mensaje ya lleva los datos bancarios. Si quieres adjuntar el PDF, genéralo con «Requerimiento de cobro (PDF)» usando la misma fecha límite.</p>
     <div class="lf-modal-pie"><span id="rq-msg" style="margin-right:auto;font-size:13px;color:var(--peligro)"></span>
       <button class="lf-btn" data-cerrar>Cancelar</button><button class="lf-btn" id="rq-copiar">Copiar mensaje</button><button class="lf-btn lf-btn-primario" id="rq-abrir">Abrir en Gmail (${CORREO_REMITENTE})</button></div>
   </div>`;
