@@ -677,10 +677,14 @@ export function imprimirHojas(html, titulo, { vertical = false } = {}) {
       }`;
   cont.innerHTML = html;
   paginarFichas(cont);
-  const tituloPrevio = document.title;
-  document.title = titulo; // nombre sugerido del PDF
-  window.print();
-  setTimeout(() => { document.title = tituloPrevio; }, 1000);
+  // Se imprime hasta que carguen las imágenes: si no, el PDF puede salir sin el logo
+  const cargadas = Promise.all([...cont.querySelectorAll('img')].map(i => i.decode().catch(() => {})));
+  Promise.race([cargadas, new Promise(ok => setTimeout(ok, 3000))]).then(() => {
+    const tituloPrevio = document.title;
+    document.title = titulo; // nombre sugerido del PDF
+    window.print();
+    setTimeout(() => { document.title = tituloPrevio; }, 1000);
+  });
 }
 
 export const ordenLocales =(a, b) => parseInt(a.locales?.[0] || 999) - parseInt(b.locales?.[0] || 999);

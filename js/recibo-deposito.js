@@ -4,7 +4,7 @@
 // Si el depósito no ha cambiado desde el último recibo, se reimprime con el mismo folio.
 import { db, getCurrentUser } from './auth.js?v=20261117-1';
 import { doc, collection, query, where, getDocs, runTransaction, addDoc, serverTimestamp } from 'https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js';
-import { imprimirHojas, LOGO_URL } from './facturacion.js?v=20261127-1';
+import { imprimirHojas, LOGO_URL } from './facturacion.js?v=20261204-5';
 import { CSS_CABECERA, cabeceraExport, nombreArchivo, cssDoc } from './export-cabecera.js?v=20261118-4';
 import { cuentaDeposito } from './depositos.js?v=20261112-1';
 import { dineroLegal } from './contrato-pdf.js?v=20261118-1';
@@ -58,7 +58,7 @@ export function htmlRecibo(c, r, rec) {
     const locales = (c.locales || []).join(', ');
     const dir = (Array.isArray(c.direccion) ? c.direccion : [c.direccion]).filter(Boolean).map(x => esc(String(x).replace(/\bCP:/, 'CP'))).join(', ');
     const pagos = rec.pagos || [];
-    const baseTxt = r.baseClave === 'sin' ? 'sin mantenimiento' : 'con mantenimiento';
+    const baseTxt = r.baseClave === 'sin' ? ' sin mantenimiento' : '';   // con mantenimiento integrado no se menciona
     const meses = Number(c.mesesDeposito) || 1;
     const html = `<div class="rq">
       <style>
@@ -75,7 +75,7 @@ export function htmlRecibo(c, r, rec) {
       <div class="dest"><strong>${esc(c.razonSocial)}</strong><br>
         ${c.representante ? `Atención: ${esc(c.representante)}, representante<br>` : ''}
         <span class="gris">Local ${esc(locales)}${dir ? ` · ${dir}` : ''}</span></div>
-      <p>LAFABDECHOC S DE RL DE CV, arrendador del local ${esc(locales)} conforme al contrato de arrendamiento ${c.inicio ? `con inicio el ${esc(fechaTxt(c.inicio))}` : 'vigente'}, recibió de ${esc(c.razonSocial)} la cantidad total de <strong>${esc(dineroLegal(rec.pagado))}</strong>, en ${pagos.length} pago${pagos.length === 1 ? '' : 's'}, por concepto de depósito en garantía pactado en dicho contrato, equivalente a ${meses === 1 ? 'un mes' : `${meses} meses`} de renta vigente ${baseTxt}.</p>
+      <p>LAFABDECHOC S DE RL DE CV, arrendador del local ${esc(locales)} conforme al contrato de arrendamiento ${c.inicio ? `con inicio el ${esc(fechaTxt(c.inicio))}` : 'vigente'}, recibió de ${esc(c.razonSocial)} la cantidad total de <strong>${esc(dineroLegal(rec.pagado))}</strong>, en ${pagos.length} pago${pagos.length === 1 ? '' : 's'}, por concepto de depósito en garantía pactado en dicho contrato, equivalente a ${meses === 1 ? 'un mes' : `${meses} meses`} de renta vigente${baseTxt}.</p>
       <table>
         <thead><tr><th>Fecha del pago</th><th>Banco</th><th>Quién pagó</th><th class="n">Importe</th></tr></thead>
         <tbody>

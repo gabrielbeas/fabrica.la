@@ -1,8 +1,8 @@
 // Requerimiento de cobro del saldo del depósito en garantía (PDF vía impresión).
 // Lo usan la carátula y la sección Depósitos. Los datos bancarios salen de config_cobro/cuenta (solo Firestore).
 import { db, getCurrentUser } from './auth.js?v=20261117-1';
-import { doc, getDoc, addDoc, collection, serverTimestamp } from 'https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js';
-import { imprimirHojas, LOGO_URL } from './facturacion.js?v=20261127-1';
+import { doc, getDoc, addDoc, updateDoc, collection, serverTimestamp } from 'https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js';
+import { imprimirHojas, LOGO_URL } from './facturacion.js?v=20261204-5';
 import { CSS_CABECERA, cabeceraExport, nombreArchivo, cssDoc } from './export-cabecera.js?v=20261118-4';
 import { cuentaDeposito } from './depositos.js?v=20261112-1';
 
@@ -19,8 +19,15 @@ export function otrosPorCobrar(c) {
 }
 const sumaOtros = l => Math.round(l.reduce((t, x) => t + x.importe, 0) * 100) / 100;
 
-// El saldo viene de una renovación si el contrato reemplaza a otro o si ya había pagos de depósito antes de su inicio
-const esRenovacion = (c, r) => !!c.reemplazaA || (!!c.inicio && r.cuentan.some(p => p.fecha && p.fecha < c.inicio));
+// Motivo del saldo que mencionan el PDF y el correo: se elige en la ficha de Depósitos o en la ventana del correo (campo `motivoRequerimiento`).
+// Sin elegir, es renovación si el contrato reemplaza a otro o si ya había pagos de depósito antes de su inicio.
+export const MOTIVOS_REQUERIMIENTO = { ninguno: 'No mencionar', renovacion: 'Renovación de contrato', incremento: 'Incremento anual de renta', atraso: 'Atraso en el pago' };
+export function motivoDe(c, r = cuentaDeposito(c)) {
+    if (MOTIVOS_REQUERIMIENTO[c.motivoRequerimiento]) return c.motivoRequerimiento;
+    return c.reemplazaA || (c.inicio && r.cuentan.some(p => p.fecha && p.fecha < c.inicio)) ? 'renovacion' : 'ninguno';
+}
+const MOTIVO_PDF = { renovacion: ' Este saldo se genera con motivo de la renovación del contrato.', incremento: ' Este saldo se genera con motivo del incremento anual de la renta.', atraso: ' A la fecha, este saldo se encuentra pendiente de pago y presenta atraso.' };
+const MOTIVO_CORREO = { renovacion: 'Con motivo de la renovación del contrato, les', incremento: 'Con motivo del incremento anual de la renta, les', atraso: 'Debido al atraso en el pago, les' };
 
 // Requerimiento de cobro del saldo del depósito: carta vertical con membrete, cuadro de saldos y datos bancarios
 const PLAZO_REQUERIMIENTO_DIAS = 7;   // fecha límite sugerida; se puede cambiar al generar
@@ -76,7 +83,7 @@ Total a pagar: ${dinero(totalPagar)}` : ''}
             <div class="dest"><strong>${esc(c.razonSocial)}</strong><br>
                 ${c.representante ? `Atención: ${esc(c.representante)}, representante<br>` : ''}
                 <span class="gris">Local ${esc(locales)}${dir ? ` · ${dir}` : ''}${obligados ? `<br>Con copia al obligado solidario: ${esc(obligados)}` : ''}</span></div>
-            <p>LAFABDECHOC S DE RL DE CV, arrendador del local ${esc(locales)} conforme al contrato de arrendamiento ${c.inicio ? `con inicio el ${esc(fechaTxt(c.inicio))}` : 'vigente'}, le requiere el pago del saldo pendiente del depósito en garantía pactado en dicho contrato, equivalente a ${(c.mesesDeposito || 1) === 1 ? 'un mes' : `${c.mesesDeposito} meses`} de renta vigente${baseTxt}.${esRenovacion(c, r) ? ' Este saldo se genera con motivo de la renovación del contrato.' : ''}${otros.length ? ' Asimismo, le requiere el pago de los otros conceptos que se detallan a continuación.' : ''}</p>
+            <p>LAFABDECHOC S DE RL DE CV, arrendador del local ${esc(locales)} conforme al contrato de arrendamiento ${c.inicio ? `con inicio el ${esc(fechaTxt(c.inicio))}` : 'vigente'}, le requiere el pago del saldo pendiente del depósito en garantía pactado en dicho contrato, equivalente a ${(c.mesesDeposito || 1) === 1 ? 'un mes' : `${c.mesesDeposito} meses`} de renta vigente${baseTxt}.${MOTIVO_PDF[motivoDe(c, r)] || ''}${otros.length ? ' Asimismo, le requiere el pago de los otros conceptos que se detallan a continuación.' : ''}</p>
             <table>
                 <thead><tr><th>Concepto</th><th class="n">Importe</th></tr></thead>
                 <tbody>
@@ -148,7 +155,7 @@ export async function emailRequerimientoDeposito(c) {
   const detalle = otros.length ? `\n\nAdemás, se requiere el pago de:\n${otros.map(x => `- ${x.concepto}: ${dinero(x.importe)}`).join('\n')}\n\nTotal a pagar: ${dinero(totalPagar)}` : '';
   const cuerpo = lim => `Estimados ${c.razonSocial}:
 
-${esRenovacion(c, r) ? 'Con motivo de la renovación del contrato, les' : 'Les'} hacemos llegar el requerimiento de pago del saldo del depósito en garantía del local ${locales}, por ${dinero(r.saldo)} (${r.meses} mes${r.meses === 1 ? '' : 'es'} de renta vigente${baseTxt}, menos ${dinero(r.pagado)} ya pagados).${detalle}
+${MOTIVO_CORREO[motivoDe(c, r)] || 'Les'} hacemos llegar el requerimiento de pago del saldo del depósito en garantía del local ${locales}, por ${dinero(r.saldo)} (${r.meses} mes${r.meses === 1 ? '' : 'es'} de renta vigente${baseTxt}, menos ${dinero(r.pagado)} ya pagados).${detalle}
 
 Les pedimos realizar la transferencia a más tardar el ${larga(lim)}, a la cuenta indicada al final de este correo, y enviar su comprobante a facturas@fabrica.la. Este depósito es una garantía, por lo que no genera factura.
 
@@ -177,6 +184,7 @@ CLABE: ${cta.clabe}`;
       <div class="lf-campo lf-ancho"><label>Para (direcciones del Directorio)</label>
         ${correos.length ? correos.map(x => `<label style="display:flex;gap:8px;align-items:center;justify-content:flex-start;text-align:left;text-transform:none;letter-spacing:0;font-weight:400;font-size:14px;margin:3px 0;cursor:pointer"><input type="checkbox" class="rq-correo" value="${esc(x.correo)}" checked style="width:16px;height:16px;flex:none;margin:0"> <span>${esc(x.correo)}</span> <span style="color:var(--tinta-suave);font-size:12px">${esc(x.tipo)}</span></label>`).join('') : '<div style="color:var(--peligro);font-size:13px">Este contrato no tiene correos en el Directorio. Agrégalos en Contratos o en Facturación.</div>'}
       </div>
+      <div class="lf-campo"><label for="rq-motivo">El requerimiento es por</label><select id="rq-motivo">${Object.entries(MOTIVOS_REQUERIMIENTO).map(([v, t]) => `<option value="${v}" ${motivoDe(c, r) === v ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select></div>
       <div class="lf-campo"><label for="rq-fecha">Fecha límite de pago</label><input id="rq-fecha" type="date" value="${def}"></div>
       <div class="lf-campo lf-ancho"><label for="rq-asunto">Asunto</label><input id="rq-asunto" value="${esc(asunto)}"></div>
       <div class="lf-campo lf-ancho"><label for="rq-cuerpo">Mensaje</label><textarea id="rq-cuerpo" rows="13">${esc(cuerpo(def))}</textarea></div>
@@ -195,6 +203,22 @@ CLABE: ${cta.clabe}`;
   let editado = false;
   $('rq-cuerpo').addEventListener('input', () => { editado = true; });
   $('rq-fecha').addEventListener('change', () => { if (!editado && $('rq-fecha').value) $('rq-cuerpo').value = cuerpo($('rq-fecha').value); });
+  // El motivo se guarda en el contrato al elegirlo, para que el PDF diga lo mismo, y reescribe el mensaje
+  $('rq-motivo').addEventListener('change', async () => {
+    const sel = $('rq-motivo'), antes = motivoDe(c, r), nuevo = sel.value;
+    if (editado && !confirm('Cambiar el motivo vuelve a escribir el mensaje y se pierden los cambios que hiciste a mano. ¿Continuar?')) { sel.value = antes; return; }
+    sel.disabled = true;
+    try {
+      await updateDoc(doc(db, 'contratos', c.id), { motivoRequerimiento: nuevo });
+      await addDoc(collection(db, 'contratos', c.id, 'historial'), { antes: { motivoRequerimiento: antes }, despues: { motivoRequerimiento: nuevo }, por: getCurrentUser().email, en: serverTimestamp() });
+      c.motivoRequerimiento = nuevo;
+      const enFicha = document.getElementById('d_motivo'); if (enFicha) enFicha.value = nuevo;
+      editado = false;
+      $('rq-cuerpo').value = cuerpo($('rq-fecha').value || def);
+      msg.textContent = '';
+    } catch (err) { console.error(err); sel.value = antes; msg.style.color = 'var(--peligro)'; msg.textContent = 'No se pudo guardar el motivo: ' + err.message; }
+    sel.disabled = false;
+  });
   $('rq-copiar').addEventListener('click', async () => {
     try { await navigator.clipboard.writeText($('rq-cuerpo').value); msg.style.color = 'var(--exito)'; msg.textContent = 'Mensaje copiado.'; }
     catch { msg.style.color = 'var(--peligro)'; msg.textContent = 'No se pudo copiar; selecciona el texto a mano.'; }

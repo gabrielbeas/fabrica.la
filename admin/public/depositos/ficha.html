@@ -73,8 +73,8 @@
         import '../../../js/dinero-input.js?v=20261028-1';
         import { isAuthenticated, esAdmin, getCurrentUser, db } from '../../../js/auth.js?v=20261117-1';
         import { cuentaDeposito, BASES_DEPOSITO } from '../../../js/depositos.js?v=20261112-1';
-        import { requerimientoDeposito, emailRequerimientoDeposito, otrosPorCobrar } from '../../../js/requerimiento-deposito.js?v=20261204-3';
-        import { reciboDeposito, emailReciboDeposito } from '../../../js/recibo-deposito.js?v=20261127-1';
+        import { requerimientoDeposito, emailRequerimientoDeposito, otrosPorCobrar, MOTIVOS_REQUERIMIENTO, motivoDe } from '../../../js/requerimiento-deposito.js?v=20261204-6';
+        import { reciboDeposito, emailReciboDeposito } from '../../../js/recibo-deposito.js?v=20261204-5';
         import { collection, doc, getDoc, updateDoc, addDoc, serverTimestamp } from 'https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js';
 
         const app = document.getElementById('app');
@@ -156,6 +156,7 @@
                             <div><label for="d_meses">Meses de depósito</label><input id="d_meses" type="number" min="0" step="1" value="${k.meses}"></div>
                             <div><label for="d_base">Base del depósito</label><select id="d_base">${Object.entries(BASES_DEPOSITO).map(([v, t]) => `<option value="${v}" ${k.baseClave === v ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select></div>
                             <div><label for="d_garantia">Garantía</label><input id="d_garantia" value="${esc(c.garantia || '')}"></div>
+                            <div class="ancho"><label for="d_motivo">El requerimiento de pago es por</label><select id="d_motivo">${Object.entries(MOTIVOS_REQUERIMIENTO).map(([v, t]) => `<option value="${v}" ${motivoDe(c, k) === v ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select><div class="gris">Sale en el PDF y en el correo. Se guarda al elegirlo.</div></div>
                             <div class="ancho"><label for="d_detalle">Detalle del acuerdo (texto del contrato)</label><textarea id="d_detalle" rows="4">${esc(c.garantiaDetalle || '')}</textarea></div>
                             <div class="ancho"><label for="d_nota">Nota de saldo</label><input id="d_nota" value="${esc(c.porPagarNota || '')}"></div>
                         </div>
@@ -185,6 +186,16 @@
             document.getElementById('btnRequerimientoCorreo').addEventListener('click', () => emailRequerimientoDeposito(c));
             document.getElementById('btnRecibo').addEventListener('click', e => reciboDeposito(c, e.currentTarget));
             document.getElementById('btnReciboCorreo').addEventListener('click', () => emailReciboDeposito(c));
+            // Se guarda al elegirlo (sin redibujar, para no perder lo que se esté editando en el acuerdo)
+            document.getElementById('d_motivo').addEventListener('change', async e => {
+                const sel = e.currentTarget, msg = document.getElementById('d_msg'), antes = motivoDe(c);
+                sel.disabled = true;
+                try {
+                    await guardar({ motivoRequerimiento: sel.value }, { motivoRequerimiento: [antes, sel.value] });
+                    msg.className = 'msg ok'; msg.textContent = 'Motivo del requerimiento guardado.';
+                } catch (err) { console.error(err); sel.value = antes; msg.className = 'msg err'; msg.textContent = 'No se pudo guardar: ' + err.message; }
+                sel.disabled = false;
+            });
             document.getElementById('d_guardarAcuerdo').addEventListener('click', async () => {
                 const msg = document.getElementById('d_msg'), btn = document.getElementById('d_guardarAcuerdo');
                 const meses = Number(document.getElementById('d_meses').value);
