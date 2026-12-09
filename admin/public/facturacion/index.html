@@ -363,7 +363,8 @@
                 });
             };
             document.getElementById('corte')?.addEventListener('click', abrirCorte);
-            app.querySelectorAll('select.estado').forEach(s => s.addEventListener('change', () => cambiarEstado(s)));
+            // Solo los de locatarios: los de GBD comparten la clase y traen su propio manejador
+            app.querySelectorAll('select.estado[data-id]').forEach(s => s.addEventListener('change', () => cambiarEstado(s)));
             // Toda la fila abre la factura, salvo los controles (casilla, interruptor, estado)
             app.querySelectorAll('tr.fila-f').forEach(tr => tr.addEventListener('click', e => {
                 if (e.target.closest('input, select, label, button, a')) return;
