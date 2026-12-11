@@ -53,6 +53,8 @@
         .chip.act { background: var(--accion); border-color: var(--accion); color: var(--on-accion); }
         .aviso { background: var(--accion-suave); color: var(--accion); border-radius: 8px; padding: 8px 12px; font-size: 13px; margin-bottom: 12px; display: none; }
         .tabla-wrap { overflow-x: auto; }
+        .tabla-wrap.princ { overflow: auto; }
+        .tabla-wrap.princ thead th { position: sticky; top: 0; background: #fff; z-index: 3; }
         table { width: 100%; border-collapse: collapse; font-size: 14px; min-width: 0; }
         th { text-align: left; font-weight: 600; color: var(--tinta-suave); font-size: 12px; text-transform: uppercase; letter-spacing: .03em; padding: 10px 12px; border-bottom: 1px solid var(--linea); white-space: nowrap; user-select: none; }
         th.ord { cursor: pointer; }
@@ -525,6 +527,9 @@
                 let suma = 0;
                 COLS.forEach(k => { const w = Math.round(v(k) + (FLEX.includes(k) ? extra * v(k) / flex : 0)); tabla.querySelector('col[data-k="' + k + '"]').style.width = w + 'px'; suma += w; });
                 tabla.style.width = suma + 'px';
+                // Alto de la tabla = lo que cabe en la pantalla desde su posición en la página, para que la barra horizontal siempre quede visible
+                const arriba = wrap.getBoundingClientRect().top + window.scrollY;
+                wrap.style.maxHeight = Math.max(320, window.innerHeight - arriba - 24) + 'px';
             }
             window.addEventListener('resize', () => { if (st.vista !== 'config') aplicaAnchos(); });
             let anchosGuardados = {};
@@ -700,7 +705,7 @@
                                     <button class="chip" id="bOcultaRev" style="margin-left:auto" title="Muestra u oculta la columna de la palomita (Revisado)">${st.ocultaRev ? 'Mostrar columna Revisado' : 'Ocultar columna Revisado'}</button>${fijo ? '<button class="chip" id="bRestCols" style="margin-left:8px">Restablecer columnas</button>' : ''}${st.sel.size ? `<button class="chip" id="bTransf" style="margin-left:8px" title="Los deja fuera de reportes y del dashboard, sin cambiar el saldo de la cuenta">Marcar como transferencia</button><button class="chip" id="bQuitaTransf" title="Vuelve a contarlos en reportes y en el dashboard">Quitar de transferencia</button>` : ''}<span style="margin-left:${fijo ? '8px' : 'auto'}">${lista.length} movimiento${lista.length === 1 ? '' : 's'}${st.sel.size ? ' · ' + st.sel.size + ' seleccionado' + (st.sel.size === 1 ? '' : 's') : ''}</span>
                                 </div>
                                 <div class="aviso" id="aviso"></div>
-                                <div class="tabla-wrap${st.ocultaRev ? ' sin-rev' : ''}"><table style="width:${sumaAnchos}px"><colgroup>${COLS.map(k => `<col data-k="${k}" style="width:${ancho(k)}px">`).join('')}</colgroup>
+                                <div class="tabla-wrap princ${st.ocultaRev ? ' sin-rev' : ''}"><table style="width:${sumaAnchos}px"><colgroup>${COLS.map(k => `<col data-k="${k}" style="width:${ancho(k)}px">`).join('')}</colgroup>
                                     <thead><tr><th><input type="checkbox" id="chkTodos" aria-label="Seleccionar todos">${rz('chk')}</th><th class="der" title="Número del movimiento dentro del mes, en orden cronológico">N°${rz('num')}</th>${th('fecha', 'Fecha')}${th('ban', `<span class="th-flag" title="Ordenar por bandera">${FLAG}</span>`, 'th-ban')}<th>${rz('rev')}</th>${th('beneficiario', 'Beneficiario')}${th('categoria', 'Categoría')}<th>Etiquetas${rz('etq')}</th><th>Notas${rz('nota')}</th>${th('monto', 'Monto', 'der')}<th class="der" title="Saldo de la cuenta después de este movimiento">Saldo${rz('saldo')}</th></tr></thead>
                                     <tbody>${filas ? filaTotal(lista) + filas : `<tr><td colspan="11" class="vacio">${MOVS.length ? 'Ningún movimiento coincide con los filtros.' : 'Todavía no hay movimientos. Usa «Importar CSV» para cargar el CSV de Simplifi o «Nuevo» para capturar uno.'}</td></tr>`}</tbody>
                                 </table></div>
