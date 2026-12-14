@@ -424,6 +424,8 @@
                 const x = f(a), y = f(b);
                 return (typeof x === 'string' ? x.localeCompare(y, 'es') : x - y) * ordenMet.dir || COL_MET.locales(a) - COL_MET.locales(b);
             });
+            // Hueco fijo a la derecha del importe para el asterisco, así las cifras siguen alineadas
+            const marcaMant = m => `<span style="display:inline-block;width:.7em;text-align:right">${m}</span>`;
             app.innerHTML = `
                 <a class="volver" href="#">← Inicio</a>
                 <h1>Locales y metrajes</h1>
@@ -446,14 +448,14 @@
                                 <td>${esc(c.razonSocial || c.nombreComercial)}${primera && c.vencido ? ' <span class="vencido">Vencido</span>' : ''}</td>
                                 <td>${esc(c.acceso || '-')}</td>
                                 <td class="num">${!primera ? '' : c.m2 ? num(c.m2) : '<span class="gris">-</span>'}</td>
-                                <td class="num">${!primera ? resto : c.propio ? '<span class="gris" title="Local del propietario: sin renta">Propio</span>' : dinero(c.total)}</td>
+                                <td class="num">${!primera ? resto : c.propio ? '<span class="gris" title="Local del propietario: sin renta">Propio</span>' : dinero(c.total) + marcaMant(c.depositoBase === 'sin' ? '*' : '')}</td>
                                 <td class="num">${!primera ? '' : c.m2 && !c.propio ? dinero((c.total || 0) / c.m2) : '-'}</td>
                             </tr>`;
                                 }).join('');
                             }).join('')}
                         </tbody>
                         <tfoot><tr><td colspan="3">Total · ${contratos.length} contratos, ${nLocales} locales</td><td class="num">${num(m2Total)}</td>
-                            <td class="num">${dinero(rentaTotal)}</td><td class="num">${m2Rentado ? dinero(rentaTotal / m2Rentado) : '-'}</td></tr></tfoot>
+                            <td class="num">${dinero(rentaTotal)}${marcaMant('')}</td><td class="num">${m2Rentado ? dinero(rentaTotal / m2Rentado) : '-'}</td></tr></tfoot>
                     </table>
                 </div>
                 </div>
@@ -480,7 +482,7 @@
                 </div>
                 </div>
                 </div>
-                <p class="gris" style="margin-top:8px">Los m² son por contrato (como vienen en cada carátula). Los contratos con varios locales muestran la superficie total. Renta sin IVA.</p>`;
+                <p class="gris" style="margin-top:8px">Los m² son por contrato (como vienen en cada carátula). Los contratos con varios locales muestran la superficie total. Renta sin IVA.<br>* En su contrato el mantenimiento va desglosado de la renta; la cifra de la tabla ya lo incluye.</p>`;
             // Cotizador: cada campo ajusta al otro y se recalculan diferencias y totales
             const porId = Object.fromEntries(contratos.map(c => [c.id, c]));
             const pintarDif = (el, d, p) => {
