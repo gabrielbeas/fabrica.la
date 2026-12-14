@@ -681,6 +681,11 @@
                             <td class="der num saldo ${saldos[m.id] < 0 ? 'neg' : ''}">${dinero(saldos[m.id])}</td></tr>`).join(''));
                 }).join('');
 
+                // Al redibujar la misma lista (guardar, marcar, revisar…) la tabla se queda donde estaba; al cambiar cuenta, filtro u orden vuelve arriba
+                const vistaTabla = JSON.stringify([st.cuenta, st.tab, st.rapido, st.fecha, st.cat, st.q, st.col, st.dir]);
+                const previo = app.querySelector('.tabla-wrap.princ');
+                const posTabla = previo && previo.dataset.vista === vistaTabla ? { top: previo.scrollTop, left: previo.scrollLeft, pagina: window.scrollY } : null;
+
                 app.innerHTML = `
                     <div class="layout">
                         ${asideHtml()}
@@ -735,6 +740,9 @@
                 const q = document.getElementById('q');
                 q.addEventListener('input', () => { st.q = q.value; const pos = q.selectionStart; pintar(); const n = document.getElementById('q'); n.focus(); n.setSelectionRange(pos, pos); });
                 aplicaAnchos();
+                const actual = app.querySelector('.tabla-wrap.princ');
+                actual.dataset.vista = vistaTabla;
+                if (posTabla) { actual.scrollTop = posTabla.top; actual.scrollLeft = posTabla.left; window.scrollTo(window.scrollX, posTabla.pagina); }
                 const guardarAnchos = () => { try { localStorage.setItem(CLAVE_ANCHOS, JSON.stringify(st.anchos)); } catch (e) { /* sin almacenamiento */ } };
                 const bRest = document.getElementById('bRestCols');
                 const bOcRev = document.getElementById('bOcultaRev');
