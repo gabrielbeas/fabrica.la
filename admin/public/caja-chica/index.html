@@ -292,6 +292,49 @@
       }
     }
 
+    // Gasto de cada mes (hasta los últimos 12 con datos), una barra por cuenta; los rechazados no cuentan
+    function graficaGastos(validos) {
+      const gastos = validos.filter(m => m.tipo === 'gasto' && m.fecha);
+      if (!gastos.length) return '';
+      const hoy = today().slice(0, 7), primero = gastos.map(m => m.fecha.slice(0, 7)).sort()[0];
+      const meses = [];
+      for (let d = new Date(`${hoy}-15T12:00:00`); meses.length < 12; d.setMonth(d.getMonth() - 1)) {
+        const k = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
+        if (k < primero) break;
+        const del = c => gastos.filter(m => m.fecha.startsWith(k) && cuentaDe(m.metodoPago) === c).reduce((s, m) => s + Number(m.importe || 0), 0);
+        const corto = d.toLocaleDateString('es-MX', { month: 'short' }).replace('.', '');
+        meses.unshift({ k, corto: `${corto} ${String(d.getFullYear()).slice(2)}`, largo: d.toLocaleDateString('es-MX', { month: 'long', year: 'numeric' }), e: del('efectivo'), t: del('tarjeta') });
+      }
+      // Los importes se leen en el eje (y al pasar el mouse o en «Ver cifras»), no sobre las barras
+      const W = 720, H = 230, pb = 26, pt = 10, pl = 52, ancho = (W - pl) / Math.max(6, meses.length), x0 = pl + (W - pl - ancho * meses.length) / 2;
+      const maximo = Math.max(1, ...meses.map(m => Math.max(m.e, m.t)));
+      const magnitud = Math.pow(10, Math.floor(Math.log10(maximo / 4))), paso = [1, 2, 2.5, 5, 10].map(f => f * magnitud).find(p => p * 4 >= maximo);
+      const max = paso * Math.ceil(maximo / paso), alto = v => (H - pb - pt) * v / max, base = H - pb;
+      const eje = Array.from({ length: Math.round(max / paso) + 1 }, (_, i) => i * paso).map(v => `<line x1="${pl}" x2="${W}" y1="${base - alto(v)}" y2="${base - alto(v)}" stroke="var(--linea)"/><text x="${pl - 8}" y="${base - alto(v) + 4}" text-anchor="end" font-size="11" fill="var(--tinta-suave)">$${v.toLocaleString('es-MX')}</text>`).join('');
+      const wb = Math.min(28, ancho * 0.34);
+      // Una barra por cuenta, lado a lado, con las esquinas de arriba redondeadas
+      const barra = (x, v, color) => {
+        const h = alto(v), y = base - h;
+        if (h <= 0) return '';
+        const r = Math.min(4, h, wb / 2);
+        return `<path d="M${x} ${y + h}V${y + r}Q${x} ${y} ${x + r} ${y}H${x + wb - r}Q${x + wb} ${y} ${x + wb} ${y + r}V${y + h}Z" fill="${color}"/>`;
+      };
+      const barras = meses.map((m, i) => {
+        const medio = x0 + i * ancho + ancho / 2;
+        return `<g><title>${m.largo}: ${money(m.e + m.t)} (tarjeta ${money(m.t)}, efectivo ${money(m.e)})</title>
+          <rect x="${x0 + i * ancho}" y="0" width="${ancho}" height="${base}" fill="transparent"/>
+          ${barra(medio - wb - 1, m.t, 'var(--accion)')}${barra(medio + 1, m.e, '#5b9bd5')}
+          <text x="${medio}" y="${H - 8}" text-anchor="middle" font-size="11" fill="var(--tinta-suave)">${m.corto}</text></g>`;
+      }).join('');
+      const marca = (color, texto) => `<span style="display:inline-flex;align-items:center;gap:6px"><i style="width:10px;height:10px;border-radius:2px;background:${color}"></i>${texto}</span>`;
+      const filas = meses.slice().reverse().map(m => `<tr><td>${m.largo}</td><td style="text-align:right">${money(m.t)}</td><td style="text-align:right">${money(m.e)}</td><td style="text-align:right"><b>${money(m.e + m.t)}</b></td></tr>`).join('');
+      return `<section class="panel grafica-gastos" style="margin-bottom:16px">
+        <div class="panel-head"><div><h2>Gasto por mes</h2><p class="hint">Sin movimientos rechazados. El mes en curso todavía no termina.</p></div><div style="display:flex;gap:16px;font-size:13px;color:var(--tinta-suave)">${marca('var(--accion)', 'Tarjeta')}${marca('#5b9bd5', 'Efectivo')}</div></div>
+        <div style="padding:8px 16px 16px;max-width:960px;margin:0 auto"><svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Gasto de caja chica por mes">${eje}${barras}</svg>
+        <details style="margin-top:8px"><summary style="cursor:pointer;font-size:13px;color:var(--accion)">Ver cifras</summary><div class="table-wrap"><table><thead><tr><th>Mes</th><th style="text-align:right">Tarjeta</th><th style="text-align:right">Efectivo</th><th style="text-align:right">Total</th></tr></thead><tbody>${filas}</tbody></table></div></details></div>
+      </section>`;
+    }
+
     function dibujar() {
       const mesActual = today().slice(0, 7);
       const validos = movimientos.filter(m => m.estado !== 'rechazado');
@@ -324,6 +367,7 @@
           <article class="metric"><div class="metric-label">Reposiciones en efectivo, ${nombreMes} <span class="metric-icon"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.3-5.7L4 8.5"/><path d="M4 4v4.5h4.5M12 8v4l3 2"/></svg></span></div><div class="metric-value">${money(entradasCuenta('efectivo'))}</div><div class="metric-detail">${entradasMes.filter(m => cuentaDe(m.metodoPago) === 'efectivo').length} entradas este mes</div></article>
           </div></div>
         </section>
+        ${graficaGastos(validos)}
         <div class="layout"><section class="panel">
           <div class="panel-head"><div><h2>Movimientos</h2><p class="hint">Todos los cambios quedan registrados en el historial.</p></div><div class="head-acciones"><button class="btn" id="exportarPdf" type="button">Exportar PDF</button><input class="select" type="month" id="filtroMes" value="${mesActual}" aria-label="Filtrar por mes"></div></div>
           <div class="toolbar"><input class="search" id="buscar" type="search" placeholder="Buscar descripción o responsable"><select class="select" id="filtroTipo"><option value="todos">Todos los tipos</option><option value="gasto">Gastos</option><option value="entrada">Entradas</option></select><select class="select" id="filtroEstado"><option value="todos">Todos los estados</option><option value="pendiente">Pendiente</option><option value="aprobado">Aprobado</option><option value="rechazado">Rechazado</option></select><select class="select" id="filtroPlaza"><option value="todas">Todas las plazas</option><option value="La Fábrica">La Fábrica</option><option value="Roca 1909">Roca 1909</option><option value="sin">Sin plaza</option></select></div>
