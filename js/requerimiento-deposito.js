@@ -24,6 +24,7 @@ const sumaOtros = l => Math.round(l.reduce((t, x) => t + x.importe, 0) * 100) / 
 export const MOTIVOS_REQUERIMIENTO = { ninguno: 'No mencionar', renovacion: 'Renovación de contrato', incremento: 'Incremento anual de renta', atraso: 'Atraso en el pago' };
 export function motivoDe(c, r = cuentaDeposito(c)) {
     if (MOTIVOS_REQUERIMIENTO[c.motivoRequerimiento]) return c.motivoRequerimiento;
+    if (c.origen === 'cambio_inquilino') return 'ninguno';   // inquilino nuevo: no hay renovación que mencionar
     return c.reemplazaA || (c.inicio && r.cuentan.some(p => p.fecha && p.fecha < c.inicio)) ? 'renovacion' : 'ninguno';
 }
 const MOTIVO_PDF = { renovacion: ' Este saldo se genera con motivo de la renovación del contrato.', incremento: ' Este saldo se genera con motivo del incremento anual de la renta.', atraso: ' A la fecha, este saldo se encuentra pendiente de pago y presenta atraso.' };

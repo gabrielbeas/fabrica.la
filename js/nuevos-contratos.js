@@ -1,27 +1,25 @@
+import { cuentaDeposito } from './depositos.js?v=20261112-1';
 // Nuevos contratos (11/11/2026): proceso para cambiar de inquilino (o renovar) en un local que ya existe.
 // Un proceso = documento `nuevos_contratos/{id}`:
 //   contratoId (contrato del local que se reemplaza), locales, estado (en_proceso | activado | descartado),
 //   interesado, datos {propuesta + cuestionario + contrato, mismas claves}, propuestaEnviada, aceptada (fechas),
-//   versionPdf (PDF del contrato), pagos [{concepto, fecha, monto, nota}], contratoNuevoId.
+//   pagos [{concepto, fecha, monto, nota}], contratoNuevoId.
 // Solo admin (regla general de Firestore).
 
 export const ETAPAS = [
     { clave: 'local', nombre: 'Local', corto: 'Local' },
-    { clave: 'propuesta', nombre: 'Propuesta enviada', corto: 'Propuesta' },
-    { clave: 'contrato', nombre: 'Datos y documentos', corto: 'Datos' },
-    { clave: 'pagos', nombre: 'Firma y pagos', corto: 'Firma y pagos' },
-    { clave: 'activo', nombre: 'Activo', corto: 'Activo' }
+    { clave: 'propuesta', nombre: 'Propuesta', corto: 'Propuesta' },
+    { clave: 'datos', nombre: 'Hoja de datos', corto: 'Datos' }
 ];
 
 /** Cada etapa con `hecho` true/false, según lo que ya tiene el proceso. */
 export function pasosDe(p) {
-    const d = p.datos || {}, pagos = p.pagos || [];
+    const d = p.datos || {};
     const hecho = {
         local: true,
-        propuesta: !!p.propuestaEnviada,
-        contrato: !!(d.razonSocial && d.rfc),   // datos del arrendatario capturados (en una renovación se precargan del contrato actual); el PDF del contrato está desactivado por ahora
-        pagos: !!d.firma && pagos.some(x => x.concepto === 'deposito') && pagos.some(x => x.concepto === 'primera_renta'),
-        activo: p.estado === 'activado'
+        // Propuesta y Hoja de datos son dos modos del mismo formulario. Propuesta: renta e inicio propuestos. Hoja de datos: razón social y RFC (en una renovación se precargan)
+        propuesta: !!p.propuestaEnviada || (Number(d.renta) > 0 && (!!d.inicio || !!d.inicioPorDefinir)),
+        datos: !!(d.razonSocial && d.rfc)
     };
     // `fuera` = el paso ya está hecho pero hay uno anterior (sin contar «Local») que todavía no: se hizo fuera de orden
     let pendiente = false;
@@ -32,11 +30,11 @@ export function pasosDe(p) {
     });
 }
 
-/** Etapa en la que va: la primera que no está hecha. */
+/** Etapa en la que va: la primera que no está hecha. El contrato se activa desde Contratos, no es un paso del proceso. */
 export function etapaDe(p) {
     if (p.estado === 'descartado') return { clave: 'descartado', nombre: 'Descartado' };
-    const pasos = pasosDe(p);
-    return pasos.find(x => !x.hecho) || pasos[pasos.length - 1];
+    if (p.estado === 'activado') return { clave: 'activado', nombre: 'Activado' };
+    return pasosDe(p).find(x => !x.hecho) || { clave: 'listo', nombre: 'Listo para activar' };
 }
 
 // ---------- Documentos que debe enviar el interesado ----------
@@ -68,7 +66,7 @@ export function documentosDe(datos = {}, todos = false) {
             add('A', `m_socio${n}_csf`, `Constancia de situación fiscal (RFC) del socio: ${nom}, emitida hace no más de 30 días`);
             add('A', `m_socio${n}_curp`, `CURP del socio: ${nom}`);
         });
-        else add('A', 'm_socios', 'Constancia de situación fiscal (RFC), emitida hace no más de 30 días, y CURP de cada uno de los socios', 'Captura los socios en el cuestionario para que salga un renglón por socio.', false, 'Uno por cada socio o accionista.');
+        else add('A', 'm_socios', 'Constancia de situación fiscal (RFC), emitida hace no más de 30 días, y CURP de cada uno de los socios', 'Captura los socios en la Hoja de datos para que salga un renglón por socio.', false, 'Uno por cada socio o accionista.');
         add('A', 'm_domicilio', 'Comprobante de domicilio fiscal (no mayor a 3 meses)');
         add('A', 'm_opinion', 'Opinión de cumplimiento del SAT (32-D) en positivo');
     }
@@ -121,4 +119,16 @@ export function datosDeContrato(c) {
     };
     socios.slice(0, 10).forEach((s, i) => { d[`socio${i + 1}`] = s.nombre; d[`socio${i + 1}Rfc`] = s.rfc; d[`socio${i + 1}Curp`] = s.curp; });
     return Object.fromEntries(Object.entries(d).map(([k, x]) => [k, String(x ?? '').trim()]).filter(([, x]) => x));
+}
+
+/** En una renovación el depósito es del mismo inquilino: lo que pasa del contrato actual al nuevo (pagos, nota y otros cobros
+ *  pendientes) y el saldo que queda con las condiciones nuevas. En un cambio de inquilino no se pasa nada. */
+export function depositoDeRenovacion(actual, nuevo) {
+    const traspaso = {
+        historialDepositos: (actual.historialDepositos || []).map(p => ({ ...p, trasladadoDe: p.trasladadoDe || actual.id })),
+        ...(actual.historialDepositosNota ? { historialDepositosNota: actual.historialDepositosNota } : {}),
+        ...(Array.isArray(actual.porCobrarOtros) && actual.porCobrarOtros.length ? { porCobrarOtros: actual.porCobrarOtros } : {})
+    };
+    const cuenta = cuentaDeposito({ ...nuevo, ...traspaso });
+    return { campos: { ...traspaso, porPagar: cuenta.saldo }, cuenta };
 }

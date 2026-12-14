@@ -61,7 +61,7 @@
         import { fechaLarga } from '../../../js/selector-fecha.js?v=20261118-1';
         import { isAuthenticated, esAdmin, getCurrentUser, db } from '../../../js/auth.js?v=20261117-1';
         import { collection, getDocs, getDoc, setDoc, doc, writeBatch, serverTimestamp } from 'https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js';
-        import { pasosDe, etapaDe } from '../../../js/nuevos-contratos.js?v=20261117-10';
+        import { pasosDe, etapaDe } from '../../../js/nuevos-contratos.js?v=20261214-7';
 
         const app = document.getElementById('app');
         const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -107,7 +107,7 @@
             const th = (col, titulo, clase = '') => `<th class="ord ${clase} ${orden.col === col ? 'on' : ''}" data-ord="${col}" title="Ordenar por ${titulo.toLowerCase()}">${titulo}<span class="fl">${orden.col === col ? (orden.dir === 1 ? '▲' : '▼') : '▲▼'}</span></th>`;
             app.innerHTML = `
                 <div class="cab"><div><h1>Nuevos contratos</h1>
-                <p class="sub">Cambios de inquilino y renovaciones de un local que ya existe: propuesta, contrato (con los datos del arrendatario y sus documentos), firma y pagos. Al activar, el contrato nuevo entra a Contratos, Facturación y Depósitos, y el anterior pasa a inactivo sin perder su información.</p></div>
+                <p class="sub">Cambios de inquilino y renovaciones de un local que ya existe: seguimiento de la propuesta, los términos, los datos del arrendatario y sus documentos.</p></div>
                 </div>
                 <div class="chips">${[['en_proceso', 'En proceso'], ['activado', 'Activados'], ['descartado', 'Descartados'], ['todos', 'Todos']].map(([k, t]) => `<button class="chip ${filtro === k ? 'act' : ''}" data-f="${k}">${t}${k !== 'todos' ? ` (${cuenta(k)})` : ` (${procesos.length})`}</button>`).join('')}<button class="btn" id="btnNuevo" style="margin-left:auto">Nuevo proceso</button></div>
                 <div class="tabla-wrap"><table class="tabla-movil">
@@ -117,7 +117,7 @@
                         return `<tr class="fila" data-id="${esc(p.id)}"><td><b>${esc((p.locales || c.locales || []).join(', '))}</b></td>
                             <td>${esc(p.interesado || d.razonSocial || d.dirigidaA || 'Sin nombre')}</td><td>${d.tipoContrato === 'renovacion' ? 'Renovación' : 'Inquilino nuevo'}</td>
                             <td><span class="etapa ${est}">${esc(est === 'activado' ? 'Activado' : et.nombre)}</span><span class="puntos">${pasosDe(p).map(x => `<i class="${x.hecho ? 'on' : ''}"></i>`).join('')}</span></td>
-                            <td>${dinero(d.renta)}</td><td>${esc(fechaTxt(d.inicio))}</td>
+                            <td>${dinero(d.renta)}</td><td>${d.inicioPorDefinir ? 'Por definir' : esc(fechaTxt(d.inicio))}</td>
                             <td style="text-align:right"><button class="borrar" data-borrar="${esc(p.id)}" title="${est === 'activado' ? 'Un proceso activado no se puede borrar' : 'Borrar este proceso'}" aria-label="Borrar proceso"><svg viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></button></td></tr>`;
                     }).join('') || `<tr><td colspan="7" class="vacio">${filtro === 'en_proceso' ? 'No hay procesos en marcha. Pulsa «Nuevo proceso» para empezar con un local.' : 'Sin procesos en esta lista.'}</td></tr>`}</tbody>
                 </table></div>`;
@@ -133,7 +133,7 @@
                 const p = procesos.find(x => x.id === b.dataset.borrar); if (!p) return;
                 if (p.estado === 'activado') { alert('Este proceso ya se activó y dio origen a un contrato: no se puede borrar.'); return; }
                 const c = contratos.find(x => x.id === p.contratoId) || {}, quien = p.interesado || (p.datos || {}).razonSocial || (p.datos || {}).dirigidaA || 'sin nombre';
-                if (!confirm('¿Borrar el proceso del Local ' + (p.locales || c.locales || []).join(', ') + ' (' + quien + ')?\n\nSe pierde su propuesta, cuestionario, pagos registrados y documentos. Queda una copia de respaldo en el panel, pero ya no aparecerá en la lista.')) return;
+                if (!confirm('¿Borrar el proceso del Local ' + (p.locales || c.locales || []).join(', ') + ' (' + quien + ')?\n\nSe pierde su propuesta, datos y documentos. Queda una copia de respaldo en el panel, pero ya no aparecerá en la lista.')) return;
                 if (!confirm('SEGUNDA CONFIRMACIÓN\n\n¿Seguro que quieres borrar este proceso? Esta es la última pregunta.')) return;
                 try {
                     const user = getCurrentUser(), { id, ...datosP } = p, batch = writeBatch(db);
@@ -174,7 +174,7 @@
                     const pid = 'ni_' + Date.now().toString(36);
                     await setDoc(doc(db, 'nuevos_contratos', pid), {
                         contratoId: id, locales: c.locales || [], estado: 'en_proceso', interesado: datos.razonSocial || datos.dirigidaA || '', datos,
-                        propuestaEnviada: null, aceptada: null, versionPdf: 0, pagos: [],
+                        propuestaEnviada: null, aceptada: null, pagos: [],
                         creadoPor: user.email, creadoEn: serverTimestamp(), actualizadoPor: user.email, actualizadoEn: serverTimestamp()
                     });
                     location.href = 'ficha.html?id=' + encodeURIComponent(pid);

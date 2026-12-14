@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="robots" content="noindex, nofollow">
-    <title>Nuevo contrato - La Fábrica de Chocolate</title>
+    <title>Propuesta y contrato - La Fábrica de Chocolate</title>
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='16' fill='%231f4e79'/><text x='50' y='64' text-anchor='middle' font-family='Roboto,Arial,sans-serif' font-weight='900' font-size='40' textLength='88' lengthAdjust='spacingAndGlyphs' fill='white'>LFdC</text></svg>">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=20261006">
     <meta name="apple-mobile-web-app-title" content="LFdC">
@@ -58,6 +58,19 @@
         .modal .resumen { border: 1px solid var(--linea); border-radius: 8px; padding: 12px 16px; background: var(--fondo-hundido); font-size: 14px; line-height: 1.7; margin-bottom: 14px; }
         .modal .pie { display: flex; justify-content: flex-end; gap: 10px; margin-top: 16px; align-items: center; }
         .modal .pie .err { margin-right: auto; font-size: 13px; }
+        .barra-modo { position: sticky; top: 0; z-index: 5; background: var(--fondo); border-bottom: 1px solid var(--linea); padding: 10px 0; margin-bottom: 16px; display: grid; grid-template-columns: auto 1fr auto; column-gap: 14px; align-items: center; }
+        /* La casilla y el botón de exportar no se mueven al cambiar de modo; los demás botones van en un segundo renglón, alineados a la derecha */
+        .barra-modo > .chk-lin { justify-self: center; }
+        #btnExportar { min-width: 230px; }
+        @media (max-width: 700px) { .barra-modo { grid-template-columns: 1fr; row-gap: 10px; } .barra-modo > .chk-lin { justify-self: start; } }
+        .modos { display: inline-flex; border: 1px solid var(--accion); border-radius: var(--radio-sm); overflow: hidden; }
+        .modos button { font: inherit; font-size: 13px; font-weight: 700; letter-spacing: .04em; padding: 9px 20px; border: 0; background: #fff; color: var(--accion); cursor: pointer; }
+        .modos button.act { background: var(--accion); color: var(--on-accion); }
+        .chk-lin { display: flex; gap: 8px; align-items: center; font-size: 13px; color: var(--tinta); margin: 0; }
+        .botones { grid-column: 1 / -1; display: flex; gap: 0 10px; flex-wrap: wrap; align-items: center; justify-content: flex-end; }
+        .botones > * { margin-top: 10px; } .botones > .err { margin-right: auto; } .botones > .err:empty { display: none; }
+        .apagado { opacity: .4; }
+        .fuera-modo { display: none !important; }
         #hoja { display: none; }
         @media print {
             @page { size: letter portrait; margin: 14mm; }
@@ -78,9 +91,9 @@
         import { fechaLarga, activarSelectoresFecha } from '../../../js/selector-fecha.js?v=20261118-1';
         import { isAuthenticated, esAdmin, getCurrentUser, db } from '../../../js/auth.js?v=20261117-1';
         import { normalizarCorreos, correoValido } from '../../../js/facturacion.js?v=20261204-5';
-        import { resumenDocumentos, datosDeContrato } from '../../../js/nuevos-contratos.js?v=20261117-10';
-        import { htmlContrato, ESTILOS_CONTRATO } from '../../../js/contrato-pdf.js?v=20261118-1';
+        import { resumenDocumentos, datosDeContrato, depositoDeRenovacion } from '../../../js/nuevos-contratos.js?v=20261214-7';
         import { CSS_CABECERA, cabeceraExport, nombreArchivo } from '../../../js/export-cabecera.js?v=20261118-4';
+        import { pdfPropuesta, explicacionIncremento } from '../../../js/propuesta-pdf.js?v=20261214-8';
         import { doc, getDoc, getDocs, setDoc, writeBatch, collection, query, where, serverTimestamp } from 'https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js';
 
         const app = document.getElementById('app');
@@ -110,11 +123,28 @@
         const parseObligado = l => { const d = { nom: '', rfc: '', curp: '', dom: '' }; const partes = String(l || '').split(/\s·\s/).map(x => x.trim()).filter(Boolean); if (!partes.length) return d; d.nom = partes[0]; const resto = []; partes.slice(1).forEach(x => { let m; if ((m = x.match(/^CURP\s+(.+)$/i))) d.curp = m[1]; else if ((m = x.match(/^RFC\s+(.+)$/i))) d.rfc = m[1]; else resto.push(x); }); d.dom = resto.join(', '); return d; };   // los socios se agregan y se quitan desde el formulario (hasta 10)
         // [clave, etiqueta, tipo, ancho, solo]  (solo = 'fisica' | 'moral' | 'renovacion' | 'nuevo')
         const SECCIONES = [
-            { t: 'Tipo de contrato', ayuda: 'Un cambio de inquilino es un contrato nuevo; una renovación es el mismo inquilino que continúa (cambian las declaraciones de posesión y de depósito).', campos: [
+            { t: 'Dirigida a', modo: 'propuesta', ayuda: 'Persona a quien va la propuesta.', campos: [
+                ['dirigidaA', 'Nombre de la persona', 'texto', true], ['empresa', 'Empresa o proyecto (opcional)', 'texto'], ['fechaPropuesta', 'Fecha de la propuesta', 'fecha'],
+                ['vigenciaActiva', 'La propuesta tiene vigencia', 'chk'], ['vigenciaDias', 'Días de vigencia de la propuesta', 'numero']
+            ] },
+            { t: 'Vigencia', ayuda: 'Fechas y plazo del contrato nuevo.', campos: [
+                ['firma', 'Fecha de firma', 'fecha', false, null, 'datos'], ['inicio', 'Inicio', 'fecha'], ['anios', 'Plazo', 'plazo'],
+                ['fechaLimite', 'Fecha límite de pago', 'texto'], ['incrementoTipo', 'Incremento anual (p. ej. «INPC + 2»)', 'texto'],
+                ['mesesGracia', 'Periodo de gracia (meses; 0 = sin gracia)', 'numero']
+            ], calc: ['fin', 'incremento', 'incrementoExpl'] },
+            { t: 'Renta y depósito', ayuda: 'El depósito se calcula sobre la renta sin mantenimiento. Si el mantenimiento va aparte, su porcentaje se captura en «Hoja de datos».', campos: [
+                ['renta', 'Renta mensual (sin IVA)', 'dinero'], ['rentaIva', 'Renta mensual con IVA (16 %)', 'dinero'],
+                ['mantenimientoPct', 'Mantenimiento aparte (% de la renta; 0 = incluido)', 'numero', false, null, 'datos'],
+                ['moratoriosContrato', 'Intereses moratorios', 'texto'], ['mesesDeposito', 'Meses de depósito', 'numero']
+            ], calc: ['deposito'] },
+            { t: 'Notas de la propuesta', modo: 'propuesta', ayuda: 'Solo salen en el PDF si se escribe algo.', campos: [
+                ['notasLocal', 'Notas sobre el local', 'textarea', true], ['notasInternas', 'Notas sobre la vigencia', 'textarea', true], ['notasIncremento', 'Notas sobre el incremento anual', 'textarea', true]
+            ] },
+            { t: 'Tipo de contrato', modo: 'datos', ayuda: 'Un cambio de inquilino es un contrato nuevo; una renovación es el mismo inquilino que continúa (cambian las declaraciones de posesión y de depósito).', campos: [
                 ['tipoContrato', 'Tipo', 'tcontrato'], ['entradaLocal', 'Entrada del local (como irá en el contrato, p. ej. «calle ... número ... (con letra)»)', 'texto'],
                 ['posesionDesde', 'En posesión del local desde', 'fecha', false, 'renovacion'], ['depositoAnterior', 'Depósito entregado en el contrato anterior', 'dinero', false, 'renovacion']
             ] },
-            { t: 'Arrendatario', ayuda: 'Datos del inquilino, como irán en el contrato.', campos: [
+            { t: 'Arrendatario', modo: 'datos', ayuda: 'Datos del inquilino, como irán en el contrato.', campos: [
                 ['tipoPersona', 'Tipo de persona', 'tipo'], ['razonSocial', 'Nombre completo o razón social', 'texto'],
                 ['rfc', 'RFC', 'texto'], ['curp', 'CURP', 'texto', false, 'fisica'],
                 ['nombreComercial', 'Nombre comercial', 'texto'], ['giro', 'Giro o proyecto', 'texto'],
@@ -122,30 +152,22 @@
                 ['correosNotificacion', 'Correos de notificación (uno por renglón)', 'lineas'],
                 ['correosFacturacion', 'Correos para enviar las facturas (uno por renglón)', 'lineas'],
                 ['direccion', 'Dirección fiscal (una línea por renglón)', 'lineas', true],
+                ['proyecto', 'Descripción del proyecto o negocio, horarios y necesidades del local', 'textarea', true],
                 ['constitucion', 'Constitución de la sociedad (escritura, notario, registro; como irá en la declaración)', 'textarea', true, 'moral']
             ] },
-            { t: 'Representante legal', solo: 'moral', ayuda: 'Persona moral: quien firma el contrato.', campos: [
+            { t: 'Representante legal', modo: 'datos', solo: 'moral', ayuda: 'Persona moral: quien firma el contrato.', campos: [
                 ['representante', 'Nombre completo', 'texto'], ['repRfc', 'RFC', 'texto'], ['repCurp', 'CURP', 'texto'],
                 ['poderRepresentante', 'Poder del representante (escritura, notario, folio; como irá en la declaración)', 'textarea', true]
             ] },
-            { t: 'Socios', solo: 'moral', ayuda: 'Persona moral: socios o accionistas. Palomea los socios que deben salir en la hoja de datos, aunque estén en blanco (así se ve que faltan); los que no palomees no se exportan.', campos:
+            { t: 'Socios', modo: 'datos', solo: 'moral', ayuda: 'Persona moral: socios o accionistas. Palomea los socios que deben salir en la hoja de datos, aunque estén en blanco (así se ve que faltan); los que no palomees no se exportan.', campos:
                 NS.flatMap(n => [[`socio${n}Mostrar`, 'Mostrar en la hoja de datos', 'check'], [`socio${n}`, `Socio ${n} · nombre completo`, 'texto'], [`socio${n}Rfc`, 'RFC', 'texto'], [`socio${n}Curp`, 'CURP', 'texto']]) },
-            { t: 'Vigencia', ayuda: 'Fechas y plazo del contrato nuevo.', campos: [
-                ['firma', 'Fecha de firma', 'fecha'], ['inicio', 'Inicio', 'fecha'], ['anios', 'Plazo', 'plazo'],
-                ['fechaLimite', 'Fecha límite de pago', 'texto'], ['incrementoTipo', 'Tipo de incremento anual', 'texto'],
-                ['mesesGracia', 'Periodo de gracia (meses; 0 = sin gracia)', 'numero']
-            ], calc: ['fin', 'incremento'] },
-            { t: 'Renta y depósito', ayuda: 'Si el mantenimiento va aparte, escribe su porcentaje (0 = incluido en la renta). El depósito se calcula sobre la renta sin mantenimiento.', campos: [
-                ['renta', 'Renta mensual (sin IVA y sin mantenimiento)', 'dinero'], ['mantenimientoPct', 'Mantenimiento aparte (% de la renta; 0 = incluido)', 'numero'],
-                ['moratoriosContrato', 'Intereses moratorios', 'texto'], ['mesesDeposito', 'Meses de depósito', 'numero']
-            ], calc: ['rentaIva', 'deposito'] },
-            { t: 'Garantía y obligados solidarios', ayuda: 'Datos que se imprimen en las declaraciones y cláusulas del contrato. Agrega o quita obligados con los botones; palomea los que deben salir en la hoja de datos, aunque estén en blanco. El inmueble y su escritura (abajo) aplican a los obligados.',
+            { t: 'Garantía y obligados solidarios', modo: 'datos', ayuda: 'Datos que se imprimen en las declaraciones y cláusulas del contrato. Agrega o quita obligados con los botones; palomea los que deben salir en la hoja de datos, aunque estén en blanco. El inmueble y su escritura (abajo) aplican a los obligados.',
               campos: [['garantia', 'Garantía', 'texto', true]].concat(NO.flatMap(n => [[`obligado${n}Mostrar`, 'Mostrar en la hoja de datos', 'check'], [`obligado${n}`, `Obligado solidario ${n} · nombre completo`, 'texto'], [`obligado${n}Rfc`, 'RFC', 'texto'], [`obligado${n}Curp`, 'CURP', 'texto'], [`obligado${n}Domicilio`, 'Domicilio', 'texto', true]]).concat([
                 ['osInmueble', 'Inmueble en garantía (calle, colonia, municipio)', 'textarea', true],
                 ['osEscritura', 'Escritura del inmueble (como irá: «la escritura pública número ... folio real ... cuenta catastral ...»)', 'textarea', true]
             ])) }
         ];
-        const CALC = { fin: 'Fin del contrato', incremento: 'Primer incremento de renta', rentaIva: 'Renta mensual con IVA (16 %)', deposito: 'Depósito requerido' };
+        const CALC = { fin: 'Fin del contrato', incremento: 'Primer incremento de renta', rentaIva: 'Renta mensual con IVA (16 %)', deposito: 'Depósito requerido', incrementoExpl: 'Explicación del incremento' };
 
         async function iniciar() {
             if (!procId) { location.href = '../nuevos-contratos/' + (idLegado ? '?local=' + encodeURIComponent(idLegado) : ''); return; }
@@ -174,13 +196,16 @@
             const base = {
                 tipoContrato: 'nuevo', mantenimientoPct: 0, mesesGracia: 0, entradaLocal: '', tipoPersona: '', inicio: c.fin ? sumaDia(c.fin, 1) : hoyISO(), anios: 5, firma: '', fechaLimite: c.fechaLimite || '',
                 renta: Number(c.total) || 0, incrementoTipo: 'INPC + 2', mesesDeposito: c.mesesDeposito ?? 1,
-                periodoGracia: c.periodoGracia || '', moratoriosContrato: c.moratoriosContrato || ''
+                moratoriosContrato: c.moratoriosContrato || '', fechaPropuesta: hoyISO(), vigenciaActiva: true, vigenciaDias: 15
             };
             const v = { ...base, ...(borr.datos || {}) };
+            // Periodo de gracia: un solo dato. Los procesos anteriores pueden traerlo como texto de la propuesta (periodoGracia)
+            const g0 = borr.datos || {};
+            v.mesesGracia = Number(g0.mesesGracia) > 0 ? g0.mesesGracia : (parseFloat(g0.periodoGracia ?? (g0.tipoContrato === 'renovacion' ? 0 : c.periodoGracia)) || 0);
+            v.rentaIva = r2((+v.renta || 0) * (1 + IVA));
+            let modo = qs.get('activar') === '1' ? 'datos' : ['propuesta', 'datos'].includes(qs.get('modo')) ? qs.get('modo') : (String(g0.razonSocial || '').trim() ? 'datos' : 'propuesta');
             // Renovación = mismas condiciones: el incremento sale del contrato actual (no el «INPC + 2» por defecto de un inquilino nuevo)
             if ((borr.datos || {}).tipoContrato === 'renovacion' && (borr.datos || {}).incrementoTipo === undefined && c.incrementoTipo) v.incrementoTipo = c.incrementoTipo;
-            let versionPdf = borr.versionPdf || 0;
-            const pagos = [...(borr.pagos || [])];   // solo lectura: los pagos se registran en la ficha del proceso
             let sucio = false;
             // Renovación = mismo inquilino: el borrador arranca con lo que ya consta en el contrato actual (una sola vez, solo campos vacíos)
             // El «detalle de la garantía» ya no se captura aparte: si un proceso solo lo trae, se pasa al campo del inmueble en garantía (no se pierde)
@@ -199,8 +224,9 @@
                 v.precargaBorrador = true; precargado = true;
             }
 
-            const entrada = ([k, et, tipo, ancho, solo]) => {
+            const entrada = ([k, et, tipo, ancho, solo, md]) => {
                 const idc = 'p_' + k, val = esc(v[k] ?? '');
+                if (tipo === 'chk') return `<div class="ancho"><label class="chk-lin"><input type="checkbox" id="${idc}" ${v[k] === true || v[k] === 'true' ? 'checked' : ''}> ${et}</label></div>`;
                 let ctl;
                 if (tipo === 'check') {
                     const mm = k.match(/^(socio|obligado)(\d+)Mostrar$/), pref = mm[1], n = mm[2], explicita = v[k] === true || v[k] === false || v[k] === 'true' || v[k] === 'false';
@@ -215,56 +241,63 @@
                 else if (tipo === 'numero') ctl = `<input type="number" id="${idc}" step="any" min="0" value="${val}">`;
                 else if (tipo === 'plazo') ctl = `<select id="${idc}">${[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(n => `<option value="${n}" ${+v.anios === n ? 'selected' : ''}>${n} año${n > 1 ? 's' : ''}</option>`).join('')}</select>`;
                 else ctl = `<input type="text" id="${idc}" value="${val}">`;
-                return `<div${ancho ? ' class="ancho"' : ''}${solo ? ` data-solo="${solo}"` : ''}><label for="${idc}">${et}</label>${ctl}</div>`;
+                return `<div${ancho ? ' class="ancho"' : ''}${solo ? ` data-solo="${solo}"` : ''}${md ? ` data-modo="${md}"` : ''}><label for="${idc}">${et}</label>${ctl}${k === 'inicio' ? `<label class="chk-lin" style="margin-top:6px"><input type="checkbox" id="p_inicioPorDefinir" ${v.inicioPorDefinir === true || v.inicioPorDefinir === 'true' ? 'checked' : ''}> Por definir</label>` : ''}</div>`;
             };
             const hayDatosSocio = n => ['', 'Rfc', 'Curp'].some(sf => String(v['socio' + n + sf] ?? '').trim()) || v['socio' + n + 'Mostrar'] === true || v['socio' + n + 'Mostrar'] === 'true';
-            const cuentaSocios = Math.max(1, ...NS.filter(hayDatosSocio));   // filas visibles al abrir: hasta el último socio con datos
-            const seccionSocios = s => `<div class="sec" data-solo="${s.solo}"><h2>${s.t}</h2><p class="ayuda">${s.ayuda}</p>
+            const cuentaSocios = Math.max(4, ...NS.filter(hayDatosSocio));   // filas visibles al abrir: cuatro, o hasta el último socio con datos
+            const seccionSocios = s => `<div class="sec" data-solo="${s.solo}" data-modo="${s.modo}"><h2>${s.t}</h2><p class="ayuda">${s.ayuda}</p>
                 <div id="listaSocios">${NS.map(n => `<div class="socio-fila" data-n="${n}"${n > cuentaSocios ? ' hidden' : ''}>${s.campos.filter(f => new RegExp('^socio' + n + '(Mostrar|Rfc|Curp)?$').test(f[0])).map(entrada).join('')}<div class="q-socio"><button type="button" class="btn-sec btn-basura" data-quitar-socio="${n}" title="Quitar este socio" aria-label="Quitar a este socio"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16"/><path d="M9 7V4.5h6V7"/><path d="M6.5 7l1 13h9l1-13"/><path d="M10 11v6M14 11v6"/></svg></button></div></div>`).join('')}</div>
                 <div class="acciones" style="margin-top:6px"><button type="button" class="btn-sec" id="btnAgregarSocio">Agregar socio</button><span class="err" id="socMsg"></span></div></div>`;
             const hayDatosObl = n => ['', 'Rfc', 'Curp', 'Domicilio'].some(sf => String(v['obligado' + n + sf] ?? '').trim()) || v['obligado' + n + 'Mostrar'] === true || v['obligado' + n + 'Mostrar'] === 'true';
             const cuentaObl = Math.max(1, ...NO.filter(hayDatosObl));
-            const seccionObligados = s => `<div class="sec"><h2>${s.t}</h2><p class="ayuda">${s.ayuda}</p>
+            const seccionObligados = s => `<div class="sec" data-modo="${s.modo}"><h2>${s.t}</h2><p class="ayuda">${s.ayuda}</p>
                 <div class="grid" style="margin-bottom:14px">${s.campos.filter(f => f[0] === 'garantia').map(entrada).join('')}</div>
                 <div id="listaObligados">${NO.map(n => `<div class="obligado-fila" data-n="${n}"${n > cuentaObl ? ' hidden' : ''}>${s.campos.filter(f => new RegExp('^obligado' + n + '(Mostrar|Rfc|Curp|Domicilio)?$').test(f[0])).map(entrada).join('')}<div class="q-socio"><button type="button" class="btn-sec btn-basura" data-quitar-obligado="${n}" title="Quitar este obligado solidario" aria-label="Quitar a este obligado solidario"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16"/><path d="M9 7V4.5h6V7"/><path d="M6.5 7l1 13h9l1-13"/><path d="M10 11v6M14 11v6"/></svg></button></div></div>`).join('')}</div>
                 <div class="acciones" style="margin:6px 0 14px"><button type="button" class="btn-sec" id="btnAgregarObligado">Agregar obligado solidario</button><span class="err" id="oblMsg"></span></div>
                 <div class="grid">${s.campos.filter(f => f[0] === 'osInmueble' || f[0] === 'osEscritura').map(entrada).join('')}</div></div>`;
-            const seccionHtml = s => s.t === 'Garantía y obligados solidarios' ? seccionObligados(s) : s.t === 'Socios' ? seccionSocios(s) : `<div class="sec"${s.solo ? ` data-solo="${s.solo}"` : ''}><h2>${s.t}</h2>${s.ayuda ? `<p class="ayuda">${s.ayuda}</p>` : ''}
-                <div class="grid${s.t === 'Socios' ? ' socios' : ''}">${s.orden ? s.orden.map(x => x.startsWith('calc:') ? `<div><label>${CALC[x.slice(5)]}</label><div class="calc" id="c_${x.slice(5)}"></div></div>` : entrada(s.campos.find(f => f[0] === x))).join('') : s.campos.map(entrada).join('') + (s.calc || []).map(k => `<div><label>${CALC[k]}</label><div class="calc" id="c_${k}"></div></div>`).join('')}</div></div>`;
+            const selIncremento = () => `<div><label for="p_incrementoModo">${CALC.incremento}</label><select id="p_incrementoModo">${[['', ''], ['aniversario', 'Al primer aniversario'], ['definir', 'Por definir']].map(([x, t]) => `<option value="${x}" ${(v.incrementoModo || '') === x ? 'selected' : ''}>${t}</option>`).join('')}</select></div>`;
+            const seccionHtml = s => s.t === 'Garantía y obligados solidarios' ? seccionObligados(s) : s.t === 'Socios' ? seccionSocios(s) : `<div class="sec"${s.solo ? ` data-solo="${s.solo}"` : ''}${s.modo ? ` data-modo="${s.modo}"` : ''}><h2>${s.t}</h2>${s.ayuda ? `<p class="ayuda">${s.ayuda}</p>` : ''}
+                <div class="grid${s.t === 'Socios' ? ' socios' : ''}">${s.orden ? s.orden.map(x => x.startsWith('calc:') ? `<div><label>${CALC[x.slice(5)]}</label><div class="calc" id="c_${x.slice(5)}"></div></div>` : entrada(s.campos.find(f => f[0] === x))).join('') : s.campos.map(entrada).join('') + (s.calc || []).map(k => k === 'incremento' ? selIncremento() : `<div><label>${CALC[k]}</label><div class="calc" id="c_${k}"></div></div>`).join('')}</div></div>`;
 
-            const nota = 'Los datos son los del proceso (propuesta y cuestionario).';
+            const m2 = Number(c.m2) || 0;
+            const activando = qs.get('activar') === '1';   // sin enlace todavía desde otra pantalla
             app.innerHTML = `
-                <a class="volver" href="${hrefProceso}">Volver al proceso</a>
-                <h1>Contrato nuevo · Local ${esc(locales)}</h1>
-                <p class="sub">Sustituye al contrato actual de este local. ${nota} Se guarda solo conforme lo llenas. <span id="estadoGuardado" style="font-weight:600"></span></p>
-                <div class="actual">Contrato actual: <b>${esc(c.razonSocial || '-')}</b>${c.nombreComercial ? ' (' + esc(c.nombreComercial) + ')' : ''} · renta <b>${dinero(c.total)}</b> sin IVA · vigente hasta <b>${fechaTxt(c.fin) || '-'}</b>. No cambia nada de él hasta que actives el contrato nuevo. <a href="propuesta.html?proceso=${encodeURIComponent(procId)}">Ver propuesta</a></div>
-                ${SECCIONES.map(seccionHtml).join('')}
-                <div class="revision" id="antesActivar"><h2>Antes de activar</h2><ul id="revision"></ul><p class="sub" style="margin:8px 0 0;font-size:12px">La fecha de firma y los pagos (depósito y primera renta) se registran en <a href="${hrefProceso}">el proceso</a>, en «Firma y pagos».</p></div>
-                <div class="acciones" style="justify-content:space-between;align-items:center">
-                    <button class="btn-sec" id="btnCaratula" title="La hoja de datos con lo capturado aquí, como quedará en la carátula del contrato">PDF de la hoja de datos</button>
-                    <span class="err" id="msg"></span>
-                    <button class="btn-sec" id="btnPdf" disabled title="Por ahora no está disponible">PDF del contrato</button>
+                <a class="volver" href="${activando ? './' : hrefProceso}">${activando ? 'Volver a Contratos' : 'Volver al proceso'}</a>
+                <h1>Local ${esc(locales)} · propuesta y contrato</h1>
+                <p class="sub">Lo que se captura sirve para la propuesta y para el contrato. Se guarda solo conforme lo llenas. <span id="estadoGuardado" style="font-weight:600"></span></p>
+                <div class="actual">Contrato actual: <b>${esc(c.razonSocial || '-')}</b>${c.nombreComercial ? ' (' + esc(c.nombreComercial) + ')' : ''}${m2 ? ' · ' + m2.toLocaleString('es-MX') + ' m²' : ''} · renta <b>${dinero(c.total)}</b> sin IVA · vigente hasta <b>${fechaTxt(c.fin) || '-'}</b>. No cambia nada de él hasta que actives el contrato nuevo.</div>
+                <div class="barra-modo">
+                    <div class="modos"><button type="button" data-ir="propuesta">PROPUESTA</button><button type="button" data-ir="datos">HOJA DE DATOS</button></div>
+                    <label class="chk-lin"><input type="checkbox" id="verTodos"> Mostrar en gris los campos del otro modo</label>
+                    <button class="btn" id="btnExportar"></button>
+                    <div class="botones">
+                        <span class="err" id="msg"></span>
+                        ${activando ? '<button class="btn" id="btnActivar" data-modo="datos">Activar contrato</button>' : ''}
+                    </div>
                 </div>
-                <p class="sub" style="margin-top:14px;font-size:12px">Al activar, el contrato nuevo se crea con su propio id, hereda del local los m², el acceso, el tubo de agua, la basura y los servicios de CFE, y el contrato actual pasa a «Terminado» sin borrarse (facturas, pagos y depósito se conservan). Queda nota en el historial de los dos.</p>`;
+                ${SECCIONES.map(seccionHtml).join('')}
+                <div class="revision" id="antesActivar" data-modo="datos"><h2>Antes de activar</h2><ul id="revision"></ul><p class="sub" style="margin:8px 0 0;font-size:12px">La fecha de firma se captura arriba, en «Vigencia».</p></div>
+                <p class="sub" data-modo="datos" style="margin-top:14px;font-size:12px">Al activar, el contrato nuevo se crea con su propio id, hereda del local los m², el acceso, el tubo de agua, la basura y los servicios de CFE, y el contrato actual pasa a «Terminado» sin borrarse (conserva sus facturas y pagos). En una renovación, el depósito pagado pasa al contrato nuevo. Queda nota en el historial de los dos.</p>`;
 
             const $ = x => document.getElementById(x);
             activarSelectoresFecha(app, { atras: 2, adelante: 12 });
-            const campos = SECCIONES.flatMap(s => s.campos.map(f => f[0]));
+            const campos = [...SECCIONES.flatMap(s => s.campos.map(f => f[0])), 'inicioPorDefinir', 'incrementoModo'];
             const val = k => ($('p_' + k)?.value ?? '').trim();
 
             function calcular() {
                 const inicio = val('inicio') || v.inicio, anios = +val('anios') || 1, renta = +val('renta') || 0, meses = +val('mesesDeposito') || 0;
-                return { inicio, anios, renta, meses, fin: sumaDia(sumaMeses(inicio, anios * 12), -1), incr: sumaMeses(inicio, 12), deposito: r2(meses * renta), conIva: r2(renta * (1 + IVA)) };
+                const porDefinir = $('p_inicioPorDefinir').checked;   // la fecha guardada se conserva, pero no se usa
+                return { inicio, anios, renta, meses, porDefinir, fin: porDefinir ? '' : sumaDia(sumaMeses(inicio, anios * 12), -1), incr: porDefinir ? '' : sumaMeses(inicio, 12), deposito: r2(meses * renta), conIva: r2(renta * (1 + IVA)), incrTexto: val('incrementoModo') === 'aniversario' ? 'Al primer aniversario' : (val('incrementoModo') === 'definir' || porDefinir) ? 'Por definir' : fechaTxt(sumaMeses(inicio, 12)) };
             }
             function revision(d) {
                 const tp = val('tipoPersona');
                 const req = [
                     [!!tp, 'Tipo de persona'], [!!val('razonSocial'), 'Nombre o razón social'], [!!val('rfc'), 'RFC'],
-                    [!!val('firma'), 'Fecha de firma'], [!!val('inicio'), 'Fecha de inicio'], [d.renta > 0, 'Renta mensual'],
-                    [normalizarCorreos(lineas(val('correosFacturacion'))).length > 0, 'Correos de facturación'],
-                    [pagos.some(p => p.concepto === 'deposito'), 'Depósito en garantía registrado'], [pagos.some(p => p.concepto === 'primera_renta'), 'Primera renta registrada']
+                    [!!val('firma'), 'Fecha de firma'], [!!val('inicio') && !d.porDefinir, 'Fecha de inicio'], [d.renta > 0, 'Renta mensual'],
+                    [normalizarCorreos(lineas(val('correosFacturacion'))).length > 0, 'Correos de facturación']
                 ];
                 const avisos = [];
+                if (val('incrementoModo') === 'definir') avisos.push('El primer incremento está como «por definir»: el contrato se activará con la fecha del primer aniversario.');
                 if (tp === 'moral' && !val('representante')) avisos.push('Falta el representante legal.');
                 if (!val('garantia')) avisos.push('No hay garantía capturada.');
                 const rd = resumenDocumentos({ datos: datos(), documentos: borr.documentos || {} });
@@ -278,16 +311,30 @@
             }
             function pintar() {
                 const d = calcular();
-                $('c_fin').textContent = fechaTxt(d.fin); $('c_incremento').textContent = fechaTxt(d.incr);
-                $('c_rentaIva').textContent = dinero(d.conIva);
+                $('c_fin').textContent = d.porDefinir ? 'Por definir' : fechaTxt(d.fin);
+                $('p_incrementoModo').options[0].textContent = d.porDefinir ? 'Según la fecha de inicio (por definir)' : fechaTxt(d.incr);
+                const btnInicio = $('p_inicio').nextElementSibling?.querySelector('button');
+                if (btnInicio) { btnInicio.disabled = d.porDefinir; btnInicio.style.opacity = d.porDefinir ? '.45' : ''; }
                 $('c_deposito').textContent = dinero(d.deposito) + (d.meses ? ` (${d.meses} mes${d.meses === 1 ? '' : 'es'} de renta)` : '');
                 const tp = val('tipoPersona'), tc = val('tipoContrato') || 'nuevo';
                 app.querySelectorAll('[data-solo]').forEach(el => { const so = el.dataset.solo; el.style.display = (so === 'renovacion' || so === 'nuevo') ? (so === tc ? '' : 'none') : (tp && so !== tp ? 'none' : ''); });
+                $('c_incrementoExpl').textContent = explicacionIncremento(val('incrementoTipo')) || '-';
+                $('p_vigenciaDias').disabled = !$('p_vigenciaActiva').checked;   // sin vigencia, el PDF no menciona la fecha límite
+                const verTodos = $('verTodos').checked;
+                app.querySelectorAll('[data-ir]').forEach(b => b.classList.toggle('act', b.dataset.ir === modo));
+                app.querySelectorAll('[data-modo]').forEach(el => {
+                    const deOtro = el.dataset.modo !== modo, boton = el.tagName === 'BUTTON';
+                    el.classList.toggle('fuera-modo', deOtro && (!verTodos || boton));
+                    el.classList.toggle('apagado', deOtro && verTodos && !boton);
+                    el.inert = deOtro;   // en gris se ve, pero no se edita
+                });
+                $('btnExportar').textContent = modo === 'propuesta' ? 'PDF de la propuesta' : 'PDF de la hoja de datos';
                 revision(d);
             }
             function datos() {
                 const g = {}; campos.forEach(k => { const el = $('p_' + k); g[k] = el.type === 'checkbox' ? el.checked : (el.value ?? '').trim(); }); if (v.precargaBorrador) g.precargaBorrador = true;
-                // Compatibilidad: el texto «un renglón por obligado» y el obligado único (os*) se derivan de las filas, porque los usan el PDF del contrato, la activación y el checklist
+                g.periodoGracia = String(+g.mesesGracia || 0);
+                // Compatibilidad: el texto «un renglón por obligado» y el obligado único (os*) se derivan de las filas, porque los usan la activación y el checklist
                 const conNombre = NO.filter(n => (g['obligado' + n] || '').trim());
                 g.obligadosSolidarios = conNombre.map(n => [g['obligado' + n], g['obligado' + n + 'Curp'] && 'CURP ' + g['obligado' + n + 'Curp'], g['obligado' + n + 'Rfc'] && 'RFC ' + g['obligado' + n + 'Rfc'], g['obligado' + n + 'Domicilio']].filter(Boolean).join(' · ')).join('\n');
                 const p1 = conNombre[0] || 1;
@@ -303,11 +350,15 @@
                 clearTimeout(temporizador); pone('Guardando…');
                 try {
                     const dd = datos();
-                    await setDoc(refProc, { datos: dd, interesado: dd.razonSocial || dd.nombreComercial || '', versionPdf, actualizadoEn: serverTimestamp(), actualizadoPor: getCurrentUser()?.email || '' }, { merge: true });
+                    await setDoc(refProc, { datos: dd, interesado: dd.razonSocial || dd.nombreComercial || dd.dirigidaA || '', actualizadoEn: serverTimestamp(), actualizadoPor: getCurrentUser()?.email || '' }, { merge: true });
                     sucio = false; pone('Guardado', 'var(--exito)');
                 } catch (e) { console.error(e); pone('No se pudo guardar. Revisa tu conexión.', 'var(--peligro)'); }
             }
-            campos.forEach(k => $('p_' + k).addEventListener('input', () => { sucio = true; pone('Cambios sin guardar…'); clearTimeout(temporizador); temporizador = setTimeout(guardar, 900); pintar(); }));
+            campos.forEach(k => $('p_' + k).addEventListener('input', () => {
+                // Renta sin IVA y con IVA se ajustan una a la otra
+                if (k === 'renta') $('p_rentaIva').value = r2((+val('renta') || 0) * (1 + IVA));
+                if (k === 'rentaIva') $('p_renta').value = r2((+val('rentaIva') || 0) / (1 + IVA));
+                sucio = true; pone('Cambios sin guardar…'); clearTimeout(temporizador); temporizador = setTimeout(guardar, 900); pintar(); }));
             window.addEventListener('pagehide', () => { if (sucio) guardar(); });
             // Agregar y quitar filas (socios y obligados solidarios): se muestran u ocultan filas; al quitar una, las de abajo suben y la última queda vacía
             const listaDinamica = ({ pref, ns, sufijos, max, btn, msg, quitar, singular }) => {
@@ -341,7 +392,15 @@
             };
             listaDinamica({ pref: 'socio', ns: NS, sufijos: ['', 'Rfc', 'Curp', 'Mostrar'], max: MAX_SOCIOS, btn: 'btnAgregarSocio', msg: 'socMsg', quitar: 'data-quitar-socio', singular: 'este socio' });
             listaDinamica({ pref: 'obligado', ns: NO, sufijos: ['', 'Rfc', 'Curp', 'Domicilio', 'Mostrar'], max: MAX_OBL, btn: 'btnAgregarObligado', msg: 'oblMsg', quitar: 'data-quitar-obligado', singular: 'este obligado solidario' });
-            if (precargado) guardar();   // deja registrado que ya se precargó con el contrato actual
+            // Deja registrado que ya se precargó con el contrato actual (solo al ver los datos del contrato)
+            const registrarPrecarga = () => { if (precargado && modo === 'datos') { precargado = false; guardar(); } };
+            app.querySelectorAll('[data-ir]').forEach(b => b.addEventListener('click', () => {
+                modo = b.dataset.ir;
+                const u = new URL(location.href); u.searchParams.set('modo', modo); history.replaceState(null, '', u);
+                pintar(); registrarPrecarga();
+            }));
+            $('verTodos').addEventListener('change', pintar);
+            registrarPrecarga();
             pintar();
 
             // PDF de la hoja de datos: lo capturado aquí es lo que después se vuelve la carátula del contrato (locales/caratula.html)
@@ -366,38 +425,43 @@
                 #hoja.caratula table.hoja-tabla { width: 100%; border-collapse: collapse; }
                 #hoja.caratula table.hoja-tabla > thead { display: table-header-group; }
                 #hoja.caratula table.hoja-tabla > tbody > tr > td, #hoja.caratula table.hoja-tabla > thead > tr > td { width: auto; padding: 0; border: 0; background: none; font: inherit; color: inherit; font-weight: inherit; white-space: normal; }
-                #hoja.caratula table.hoja-tabla > thead .lf-cab { margin-bottom: 14px !important; }
+                #hoja.caratula table.hoja-tabla > thead .lf-cab { box-sizing: border-box; min-height: 66px; margin-bottom: 14px !important; }
                 /* En la 1.ª hoja el título va a la izquierda, en el renglón del logo; las siguientes hojas solo repiten el logo con su línea */
-                #hoja.caratula .cab-titulo { margin: -68px 0 26px !important; height: 42px; display: flex; flex-direction: column; justify-content: center; font-family: Roboto, Arial, sans-serif; }
+                #hoja.caratula .cab-titulo { margin: -80px 0 26px !important; height: 54px; display: flex; flex-direction: column; justify-content: center; font-family: Roboto, Arial, sans-serif; }
                 #hoja.caratula .cab-titulo h1 { margin: 0 0 3px; font-size: 18px; line-height: 1.15; font-weight: 900; color: #1b2430; }
                 #hoja.caratula .cab-titulo p { margin: 0; color: #5f6670; font-size: 10.5px; line-height: 1.35; }
             }`;
             function htmlCaratula() {
                 const g = datos(), d = calcular(), moral = g.tipoPersona === 'moral', renov = g.tipoContrato === 'renovacion';
+                const esMoral = g.tipoPersona !== 'fisica';   // sin definir se trata como moral, para que se vea todo lo que falta
                 const f = x => /^\d{4}-\d{2}-\d{2}$/.test(x || '') ? fechaTxt(x) : (x || '');
                 // Tercer elemento de un renglón = dato obligatorio: si falta, el renglón sale con la celda en amarillo
                 const filas = rows => rows.filter(r => r[2] || String(r[1] ?? '').trim()).map(r => `<tr><td>${esc(r[0])}</td><td${String(r[1] ?? '').trim() ? '' : ' class="falta"'}>${esc(r[1])}</td></tr>`).join('');
                 const vacio = x => String(x ?? '').trim() ? '' : ' class="falta"';
                 const sec = (t, rows) => { const h = filas(rows); return h ? `<h2>${t}</h2><table>${h}</table>` : ''; };
                 const hoy = fechaTxt(hoyISO());
-                return cabeceraExport('Hoja de datos', [`Local ${esc(locales)} · ${esc(g.razonSocial || '')}`, `Contrato de arrendamiento · ${renov ? 'Renovación' : 'Contrato nuevo'} · elaborada el ${esc(hoy)}`], '../css/logo-export.png')
+                return cabeceraExport('Hoja de datos', [`Local ${esc(locales)}${g.razonSocial ? ' · ' + esc(g.razonSocial) : ''}`, `Contrato de arrendamiento · ${renov ? 'Renovación' : 'Contrato nuevo'} · elaborada el ${esc(hoy)}`], '../css/logo-export.png')
                 + sec('Arrendatario', [
-                    ['Razón social o nombre', g.razonSocial, true], ['RFC', g.rfc, true], ['Tipo de persona', moral ? 'Persona moral' : g.tipoPersona === 'fisica' ? 'Persona física' : '', true],
-                    ['Constitución', moral ? g.constitucion : '', moral], ['Representante legal', moral ? g.representante : '', moral], ['Poder del representante', moral ? g.poderRepresentante : '', moral],
+                    ['Razón social o nombre', g.razonSocial, true], ['RFC', g.rfc, true], ['Tipo de persona', moral ? 'Persona moral' : g.tipoPersona === 'fisica' ? 'Persona física' : '', true], ['CURP', g.tipoPersona === 'fisica' ? g.curp : '', g.tipoPersona === 'fisica'],
+                    ['Constitución', esMoral ? g.constitucion : '', esMoral], ['Representante legal', esMoral ? g.representante : '', esMoral], ['RFC del representante', esMoral ? g.repRfc : '', esMoral], ['CURP del representante', esMoral ? g.repCurp : '', esMoral], ['Poder del representante', esMoral ? g.poderRepresentante : '', esMoral],
                     ['Local', `${locales}${c.m2 ? ' · ' + Number(c.m2).toLocaleString('es-MX') + ' m²' : ''}`], ['Entrada del local', g.entradaLocal || c.acceso, true],
-                    ['Nombre comercial', g.nombreComercial], ['Giro', g.giro, true], ['Teléfono de contacto', g.telefono],
+                    ['Nombre comercial', g.nombreComercial, true], ['Giro', g.giro, true], ['Teléfono de contacto', g.telefono, true],
                     ['Correos de notificación', lineas(g.correosNotificacion).join('\n'), true], ['Correos de facturación', lineas(g.correosFacturacion).join('\n'), true],
                     ['Dirección fiscal', lineas(g.direccion).join('\n'), true]
                 ])
                 + (() => {
                     const mostrar = n => g[`socio${n}Mostrar`] === undefined ? !!(g[`socio${n}`] || '').trim() : (g[`socio${n}Mostrar`] === true || g[`socio${n}Mostrar`] === 'true');
-                    const so = NS.filter(n => moral && mostrar(n));
+                    let so = esMoral ? NS.filter(mostrar) : [];
+                    if (esMoral && so.length < 4) {   // la hoja lleva siempre cuatro socios: los lugares sin capturar salen en amarillo
+                        const libres = NS.filter(n => !so.includes(n) && !['', 'Rfc', 'Curp'].some(sf => String(g['socio' + n + sf] || '').trim()));
+                        so = [...so, ...libres.slice(0, 4 - so.length)].sort((a, b) => a - b);
+                    }
                     return so.length ? `<table class="tsocios"><thead><tr><th class="ts">Socios</th><th>RFC</th><th>CURP</th></tr></thead><tbody>${so.map(n => `<tr><td${vacio(g[`socio${n}`])}>${esc(g[`socio${n}`] || '') || `<span class="ph">Socio ${n}</span>`}</td><td${vacio(g[`socio${n}Rfc`])}>${esc(g[`socio${n}Rfc`] || '') || '&nbsp;'}</td><td${vacio(g[`socio${n}Curp`])}>${esc(g[`socio${n}Curp`] || '') || '&nbsp;'}</td></tr>`).join('')}</tbody></table>` : '';
                 })()
                 + sec('Vigencia', [
                     ['Tipo de contrato', renov ? 'Renovación' : 'Contrato nuevo (cambio de inquilino)'], ['En posesión del local desde', renov ? f(g.posesionDesde) : ''],
-                    ['Fecha de firma', f(g.firma), true], ['Plazo', `${d.anios} año${d.anios > 1 ? 's' : ''} forzosos`], ['Inicio', f(d.inicio)], ['Fin', f(d.fin)],
-                    ['Incremento de renta', `Cada año de vigencia; primer incremento: ${f(d.incr)}`], ['Tipo de incremento', g.incrementoTipo], ['Fecha límite de pago', g.fechaLimite]
+                    ['Fecha de firma', f(g.firma), true], ['Plazo', `${d.anios} año${d.anios > 1 ? 's' : ''} forzosos`], ['Inicio', d.porDefinir ? 'Por definir' : f(d.inicio)], ['Fin', d.porDefinir ? 'Por definir' : f(d.fin)],
+                    ['Incremento de renta', `Cada año de vigencia; primer incremento: ${d.incrTexto.replace(/^(Al|Por)/, m => m.toLowerCase())}`], ['Tipo de incremento', g.incrementoTipo], ['Fecha límite de pago', g.fechaLimite]
                 ])
                 + sec('Renta y depósito', [
                     ['Renta mensual (sin IVA)', d.renta ? dinero(d.renta) : ''], ['Renta mensual con IVA (16 %)', d.renta ? dinero(d.conIva) : ''],
@@ -410,11 +474,12 @@
                 ])
                 + (() => {
                     const mostrarO = n => g[`obligado${n}Mostrar`] === undefined ? !!(g[`obligado${n}`] || '').trim() : (g[`obligado${n}Mostrar`] === true || g[`obligado${n}Mostrar`] === 'true');
-                    const oo = NO.filter(mostrarO);
+                    let oo = NO.filter(mostrarO);
+                    if (!oo.length && (!g.garantia || /propiedad|obligado/i.test(g.garantia))) oo = [1];   // falta el obligado solidario: en amarillo
                     return oo.length ? `<table class="tsocios"><thead><tr><th class="ts">Obligados solidarios</th><th>RFC</th><th>CURP</th></tr></thead><tbody>${oo.map(n => `<tr><td${vacio(g[`obligado${n}`])}>${esc(g[`obligado${n}`] || '') || `<span class="ph">Obligado solidario ${n}</span>`}${g[`obligado${n}Domicilio`] ? `<div class="dom">${esc(g[`obligado${n}Domicilio`])}</div>` : ''}</td><td${vacio(g[`obligado${n}Rfc`])}>${esc(g[`obligado${n}Rfc`] || '') || '&nbsp;'}</td><td${vacio(g[`obligado${n}Curp`])}>${esc(g[`obligado${n}Curp`] || '') || '&nbsp;'}</td></tr>`).join('')}</tbody></table>` : '';
                 })();
             }
-            $('btnCaratula').addEventListener('click', async () => {
+            const imprimirHojaDatos = async () => {
                 if (sucio) await guardar();
                 if (!document.getElementById('estilosCaratula')) { const st = document.createElement('style'); st.id = 'estilosCaratula'; st.textContent = CSS_CARATULA; document.head.appendChild(st); }
                 hoja.className = 'caratula';
@@ -434,52 +499,37 @@
                 const previo = document.title; document.title = nombreArchivo(['Hoja de datos', `Local ${locales}`, val('nombreComercial') || val('razonSocial')]);
                 window.print();
                 document.title = previo;
-            });
-
-            // PDF del contrato (desactivado por ahora: el botón está en gris): la plantilla está en Firestore (contratos_plantillas); si no existe, sale un documento de prueba
-            const PLANTILLA = 'arrendamiento-local2';
-            $('btnPdf').addEventListener('click', async () => {
-                const btn = $('btnPdf'); btn.disabled = true;
-                try {
-                    versionPdf += 1;
-                    let pl = null;
-                    try { const sp2 = await getDoc(doc(db, 'contratos_plantillas', PLANTILLA)); if (sp2.exists()) pl = sp2.data(); } catch (e) { console.warn('No se pudo leer la plantilla', e); }
-                    let nombre;
-                    if (pl) {
-                        if (!document.getElementById('estilosContrato')) { const st = document.createElement('style'); st.id = 'estilosContrato'; st.textContent = ESTILOS_CONTRATO; document.head.appendChild(st); }
-                        hoja.className = 'contrato';
-                        hoja.innerHTML = htmlContrato(pl, datos(), c, '../css/logo-export.png');
-                        nombre = `CONTRATO LOCAL ${locales}_V${versionPdf}`;
-                    } else {
-                        hoja.className = '';
-                        nombre = `DOCUMENTO DE PRUEBA_V${versionPdf}`;
-                        hoja.innerHTML = `<div><h1>${esc(nombre)}</h1><p>Local ${esc(locales)} · no hay plantilla en Firestore</p></div>`;
-                    }
-                    await guardar();
-                    const img = hoja.querySelector('img');
-                    if (img && !img.complete) await new Promise(r => { img.onload = img.onerror = r; setTimeout(r, 1500); });
-                    const previo = document.title; document.title = nombre;
-                    window.print();
-                    document.title = previo;
-                } finally { btn.disabled = false; }
+            };
+            const pdfP = pdfPropuesta({ hoja, val: k => val(k === 'periodoGracia' ? 'mesesGracia' : k), calcular, c, locales, m2 });
+            $('btnExportar').addEventListener('click', () => {
+                if (modo === 'datos') imprimirHojaDatos();
+                else pdfP.propuesta({ vigente: $('p_vigenciaActiva').checked, renovacion: val('tipoContrato') === 'renovacion' });
             });
 
             // Activación
-            // Se abre desde la ficha del proceso («Activar contrato», con ?activar=1): esta página ya no lleva el botón
+            // Solo con ?activar=1 aparece el botón «Activar contrato»; hoy ninguna pantalla enlaza ahí (falta decidir desde dónde de Contratos)
             const abrirActivacion = () => {
                 const d = calcular(), r = revision(d);
                 if (r.faltan.length) { $('msg').textContent = 'Falta: ' + r.faltan.map(x => x[1]).join(', ') + '.'; return; }
                 if (r.malos.length) { $('msg').textContent = 'Revisa los correos de facturación.'; return; }
                 $('msg').textContent = '';
                 const salida = sumaDia(d.inicio, -1);
+                const renov = val('tipoContrato') === 'renovacion';
+                // Depósito: en una renovación pasa al contrato nuevo; en un cambio de inquilino se queda con quien lo pagó
+                const mant = (+val('mantenimientoPct') || 0) / 100;
+                const dep = depositoDeRenovacion(c, { total: r2(d.renta * (1 + mant)), mantenimientoPct: mant, depositoBase: mant > 0 ? 'sin' : 'con', mesesDeposito: d.meses }).cuenta;
+                const textoDep = !renov ? 'El depósito del inquilino actual se queda en su contrato; no pasa al nuevo.'
+                    : !dep.cuentan.length ? '<b>El contrato actual no tiene pagos de depósito registrados</b>, así que el nuevo quedará sin pagos. Si hubo depósito, regístralo en Depósitos antes de activar.'
+                    : `El depósito ya pagado (${dinero(dep.pagado)}) pasa al contrato nuevo, con su historial. ${dep.saldo > 0 ? 'Quedará por cobrar ' + dinero(dep.saldo) + '.' : dep.saldo < 0 ? 'Habrá un excedente de ' + dinero(-dep.saldo) + '.' : 'Queda cubierto.'}`;
                 const fondo = document.createElement('div');
                 fondo.className = 'modal-fondo';
                 fondo.innerHTML = `<div class="modal" role="dialog" aria-label="Activar contrato">
                     <h3>Activar el contrato nuevo</h3>
                     <div class="resumen"><b>${esc(val('razonSocial'))}</b> · Local ${esc(locales)}<br>Inicio ${fechaTxt(d.inicio)} · ${d.anios} año${d.anios > 1 ? 's' : ''} · fin ${fechaTxt(d.fin)}<br>Renta ${dinero(d.renta)} + IVA · depósito ${dinero(d.deposito)}<br>Reemplaza a <b>${esc(c.razonSocial)}</b></div>
-                    <p>El contrato de <b>${esc(c.razonSocial)}</b> pasará a «Terminado». Fecha de salida del inquilino actual:</p>
+                    <p>El contrato de <b>${esc(c.razonSocial)}</b> pasará a «Terminado». ${renov ? 'Último día del contrato actual' : 'Fecha de salida del inquilino actual'}:</p>
                     <input type="date" id="fSalida" value="${salida}" style="margin-bottom:6px">
-                    <p style="font-size:12px;color:var(--tinta-suave)">Sus facturas, pagos y depósito se conservan. Después conviene revisar el seguro, el titular de CFE y el medidor de agua del local.</p>
+                    <p style="font-size:12px;color:var(--tinta-suave)">${textoDep}</p>
+                    <p style="font-size:12px;color:var(--tinta-suave)">Las facturas y los pagos de renta se conservan en el contrato anterior.${renov ? '' : ' Después conviene revisar el seguro, el titular de CFE y el medidor de agua del local.'}</p>
                     <div class="pie"><span class="err" id="aMsg"></span><button class="btn-sec" data-x>Cancelar</button><button class="btn" id="aOk">Activar</button></div></div>`;
                 fondo.addEventListener('click', e => { if (e.target === fondo || e.target.hasAttribute('data-x')) fondo.remove(); });
                 document.body.appendChild(fondo);
@@ -491,12 +541,13 @@
                     catch (err) { console.error(err); aMsg.textContent = 'No se pudo activar: ' + err.message; e.target.disabled = false; }
                 });
             };
+            $('btnActivar')?.addEventListener('click', abrirActivacion);
             if (qs.get('activar') === '1') abrirActivacion();
 
             async function activar(d, salidaF) {
                 const user = getCurrentUser();
                 if (sucio) await guardar();
-                const g = datos(), moral = g.tipoPersona === 'moral';
+                const g = datos(), moral = g.tipoPersona === 'moral', renov = g.tipoContrato === 'renovacion';
                 const mantPct = +g.mantenimientoPct || 0, totalConMant = r2(d.renta * (1 + mantPct / 100));
                 // id propio del contrato nuevo: contrato_{locales}_{año de inicio}, con sufijo si ya existe
                 let nuevoId = `contrato_${(c.locales || [c.id]).join('-')}_${d.inicio.slice(0, 4)}`, n = 1;
@@ -526,11 +577,19 @@
                     facturacion: { activo: true, razonSocialFactura: g.razonSocial, correos: normalizarCorreos(lineas(g.correosFacturacion)),
                         metodoPago: fcViejo.metodoPago || 'PUE', conceptoRenta: fcViejo.conceptoRenta || 'RENTA', basura: !!fcViejo.basura,
                         tubos: (fcViejo.tubos || []).map(t => ({ ...t })), notas: '' },
-                    reemplazaA: c.id, origen: 'cambio_inquilino', creadoPor: user.email, creadoEn: serverTimestamp()
+                    reemplazaA: c.id, origen: renov ? 'renovacion' : 'cambio_inquilino', creadoPor: user.email, creadoEn: serverTimestamp()
                 };
+                // Se relee el contrato actual para pasar el depósito tal como está en este momento
+                let notaDep = '';
+                if (renov) {
+                    const actual = (await getDoc(doc(db, 'contratos', c.id))).data();
+                    const dep = depositoDeRenovacion({ id: c.id, ...actual }, nuevo);
+                    Object.assign(nuevo, dep.campos);
+                    notaDep = `; depósito trasladado: ${dep.cuenta.cuentan.length} pago(s), ${dinero(dep.cuenta.pagado)}`;
+                }
                 const batch = writeBatch(db);
                 batch.set(doc(db, 'contratos', nuevoId), nuevo);
-                batch.set(doc(collection(db, 'contratos', nuevoId, 'historial')), { antes: null, despues: { alta: 'Contrato nuevo que reemplaza a ' + c.id }, por: user.email, en: serverTimestamp(), nota: 'Alta por cambio de inquilino' });
+                batch.set(doc(collection(db, 'contratos', nuevoId, 'historial')), { antes: null, despues: { alta: 'Contrato nuevo que reemplaza a ' + c.id + notaDep }, por: user.email, en: serverTimestamp(), nota: renov ? 'Alta por renovación' : 'Alta por cambio de inquilino' });
                 batch.update(doc(db, 'contratos', c.id), { estado: 'terminado', terminadoEn: salidaF, reemplazadoPor: nuevoId, editadoPor: user.email, editadoEn: serverTimestamp() });
                 batch.set(doc(collection(db, 'contratos', c.id, 'historial')), { antes: { estado: c.estado ?? null }, despues: { estado: 'terminado', terminadoEn: salidaF, reemplazadoPor: nuevoId }, por: user.email, en: serverTimestamp(), nota: 'Contrato reemplazado por ' + nuevoId });
                 batch.set(refProc, { estado: 'activado', contratoNuevoId: nuevoId, activadoEn: serverTimestamp(), activadoPor: user.email }, { merge: true });

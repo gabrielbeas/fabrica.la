@@ -620,13 +620,15 @@
 
             // Lista lateral de cuentas con el botón Dashboard arriba; se usa en el dashboard y en los movimientos
             function asideHtml() {
-                const enDash = st.vista === 'dashboard', enCfg = st.vista === 'config', sinSel = enDash || enCfg;
+                const enDash = st.vista === 'dashboard', enCfg = st.vista === 'config', enRep = st.vista === 'reporte', sinSel = enDash || enCfg || enRep;
                 return `<aside class="cuentas">
                             <button class="btn-dash ${enDash ? 'act' : ''}" data-dash="1">Dashboard</button>
                             <h2>Cuentas</h2>
                             <div class="fila total ${!sinSel && st.cuenta === 'todas' ? 'act' : ''}" data-cuenta="todas"><span>Todas las cuentas</span><span class="num">${dinero(saldoTotal())}</span></div>
                             <div class="fila grupo"><span>▾ Bancos y efectivo</span><span class="num">${dinero(saldoTotal())}</span></div>
                             ${CUENTAS.map(c => `<div class="fila sub ${!sinSel && st.cuenta === c.id ? 'act' : ''}" data-cuenta="${c.id}"><span>${esc(c.nombre)}</span><span class="num">${dinero(saldoDe(c))}</span></div>`).join('')}
+                            <h2 style="margin-top:22px">Reportes</h2>
+                            <div class="fila sub ${enRep ? 'act' : ''}" data-rep="roca1909"><span>ROCA1909</span></div>
                             <button class="btn-dash btn-cfg ${enCfg ? 'act' : ''}" data-cfg="1">Configuración</button>
                             ${enCfg ? `<div class="cfg-sub">${[['cuentas', 'Cuentas'], ['etiquetas', 'Etiquetas'], ['categorias', 'Categorías'], ['beneficiarios', 'Beneficiarios']].map(([k, t]) => `<button class="${st.cfgSec === k ? 'act' : ''}" data-sec="${k}">${t}</button>`).join('')}</div>` : ''}
                         </aside>`;
@@ -634,6 +636,7 @@
             function ligarAside() {
                 app.querySelectorAll('aside [data-sec]').forEach(e => e.addEventListener('click', () => { st.cfgSec = e.dataset.sec; pintar(); }));
                 app.querySelectorAll('[data-cfg]').forEach(e => e.addEventListener('click', () => { st.vista = 'config'; pintar(); }));
+                app.querySelectorAll('[data-rep]').forEach(e => e.addEventListener('click', () => { st.vista = 'reporte'; pintar(); }));
                 app.querySelectorAll('[data-dash]').forEach(e => e.addEventListener('click', () => { st.vista = 'dashboard'; pintar(); }));
                 app.querySelectorAll('aside [data-cuenta]').forEach(e => e.addEventListener('click', () => { st.cuenta = e.dataset.cuenta; st.sel.clear(); st.vista = 'movimientos'; pintar(); }));
             }
@@ -642,6 +645,7 @@
                 programarSync();
                 if (st.vista === 'config') { pintarConfig(); return; }
                 if (st.vista === 'dashboard') { pintarDashboard(); return; }
+                if (st.vista === 'reporte') { pintarReporte(); return; }
                 if (esMovil()) { pintarMovil(); return; }
                 const cuentaAct = CUENTAS.find(c => c.id === st.cuenta);
                 const lista = orden(filtrados());
@@ -824,6 +828,143 @@
             }
 
             // ---------- DASHBOARD: pantalla de entrada del módulo ----------
+            // Reporte ROCA1909: todo gasto con la categoría ROCA en cualquier cuenta, más el efectivo de Caja Chica
+            // de la plaza Roca 1909 (lo pagado con tarjeta ya está en la cuenta de Clara, así no se cuenta doble)
+            let cajaRoca = null;
+            const repOrden = { col: 'fecha', dir: -1 };
+            async function cargaCajaRoca() {
+                const snapCaja = await getDocs(collection(db, 'caja_chica_movimientos'));
+                cajaRoca = snapCaja.docs.map(d => ({ ...d.data(), docId: d.id }))
+                    .filter(m => m.tipo === 'gasto' && m.plaza === 'Roca 1909' && m.estado !== 'rechazado' && (m.metodoPago || 'efectivo') === 'efectivo')
+                    .map(m => ({ caja: m.docId, fecha: m.fecha, beneficiario: m.proveedor || m.descripcion || '', nota: m.proveedor && m.proveedor !== m.descripcion ? m.descripcion || '' : '', origen: 'Caja Chica, efectivo', monto: Number(m.importe) || 0 }));
+            }
+            function filasRoca() {
+                const nombre = id => (CUENTAS.find(c => c.id === id) || {}).nombre || id;
+                const deCuentas = MOVS.filter(m => !m.excluido && m.monto < 0 && /(^|:)ROCA/i.test(m.categoria || ''))
+                    .map(m => ({ id: m.id, fecha: m.fecha, beneficiario: m.beneficiario || '', nota: m.nota || '', origen: nombre(m.cuenta), monto: -m.monto }));
+                const { col, dir } = repOrden;
+                return deCuentas.concat(cajaRoca || []).sort((a, b) => dir * (col === 'monto' ? a.monto - b.monto : String(a[col]).localeCompare(String(b[col]), 'es')) || b.fecha.localeCompare(a.fecha));
+            }
+            const sumaRoca = l => Math.round(l.reduce((a, m) => a + m.monto, 0) * 100) / 100;
+            const porOrigen = l => [...new Set(l.map(m => m.origen))].sort().map(o => [o, sumaRoca(l.filter(m => m.origen === o))]);
+            const repSel = new Set();   // gastos seleccionados en el reporte (se suman abajo)
+            const llaveRep = m => m.caja ? 'c' + m.caja : 'm' + m.id;
+            // Por mes; el orden elegido aplica dentro de cada mes (por fecha, también ordena los meses)
+            function mesesRep(lista) {
+                const claves = [...new Set(lista.map(m => m.fecha.slice(0, 7)))].sort();
+                if (!(repOrden.col === 'fecha' && repOrden.dir === 1)) claves.reverse();
+                return claves.map(k => ({ k, titulo: `${cap(MESES[+k.slice(5) - 1])} ${k.slice(0, 4)}`, movs: lista.filter(m => m.fecha.startsWith(k)) }));
+            }
+            const fechaRep = f => `${+f.slice(8, 10)} ${MESES[+f.slice(5, 7) - 1].slice(0, 3)} ${f.slice(0, 4)}`;
+
+            function pintarReporte() {
+                if (!cajaRoca) {
+                    app.innerHTML = `<div class="layout">${asideHtml()}<div>Cargando el reporte…</div></div>`;
+                    ligarAside();
+                    cargaCajaRoca().then(() => { if (st.vista === 'reporte') pintarReporte(); })
+                        .catch(e => { console.error(e); if (st.vista === 'reporte') app.querySelector('.layout > div').textContent = 'No se pudo leer Caja Chica.'; });
+                    return;
+                }
+                const lista = filasRoca();
+                const th = (col, titulo, der) => `<th data-ord="${col}" tabindex="0" style="cursor:pointer;user-select:none;white-space:nowrap;padding:8px;border-bottom:1px solid var(--linea);font-size:11px;text-transform:uppercase;text-align:${der ? 'right' : 'left'}">${titulo} <span style="font-size:8px;opacity:${repOrden.col === col ? 1 : .4}">${repOrden.col === col ? (repOrden.dir === 1 ? '▲' : '▼') : '▲▼'}</span></th>`;
+                const td = 'style="padding:8px;border-bottom:1px solid var(--linea);vertical-align:top"';
+                const dato = (t, v) => `<div style="border:1px solid var(--linea);border-radius:10px;padding:10px 14px"><div style="font-size:12px;color:var(--tinta-suave)">${esc(t)}</div><div class="num" style="font-size:18px;font-weight:700">${dinero(v)}</div></div>`;
+                app.innerHTML = `<div class="layout">${asideHtml()}<div style="min-width:0;width:100%;max-width:980px;margin:0 auto">
+                    <div class="cab-h"><h1>ROCA1909</h1><div class="barra"><button class="btn-sec" id="bRepPdf">Exportar PDF</button></div></div>
+                    <p style="color:var(--tinta-suave);margin:0 0 12px">Gastos con categoría ROCA en todas las cuentas y efectivo de Caja Chica de la plaza Roca 1909.</p>
+                    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-bottom:16px">${dato('Total gastado', sumaRoca(lista))}${porOrigen(lista).map(([o, v]) => dato(o, v)).join('')}</div>
+                    <div style="overflow-x:auto"><table style="width:100%;min-width:720px;table-layout:fixed;border-collapse:collapse;font-size:13px;overflow-wrap:break-word"><colgroup><col style="width:5%"><col style="width:12%"><col style="width:26%"><col style="width:29%"><col style="width:15%"><col style="width:13%"></colgroup>
+                        <thead><tr><th style="padding:8px;border-bottom:1px solid var(--linea);text-align:left"><input type="checkbox" data-todos aria-label="Seleccionar todos"></th>${th('fecha', 'Fecha')}${th('beneficiario', 'Beneficiario')}${th('nota', 'Notas')}${th('origen', 'Cuenta')}${th('monto', 'Importe', true)}</tr></thead>
+                        <tbody>${mesesRep(lista).map(g => `<tr style="background:var(--fondo-hundido);font-weight:700"><td ${td}><input type="checkbox" data-mes="${g.k}" aria-label="Seleccionar ${g.titulo}"></td><td ${td} colspan="4">${g.titulo}</td><td class="num" ${td.replace('top', 'top;text-align:right;white-space:nowrap')}>${dinero(sumaRoca(g.movs))}</td></tr>`
+                            + g.movs.map(m => `<tr class="mov" tabindex="0" title="${m.caja ? 'Abrir en Caja Chica' : 'Abrir el movimiento'}" ${m.caja ? `data-caja="${m.caja}"` : `data-mid="${m.id}"`}><td ${td} data-casilla><input type="checkbox" data-sel="${llaveRep(m)}" data-en="${g.k}" aria-label="Seleccionar gasto"></td><td ${td.replace('top', 'top;white-space:nowrap')}>${fechaRep(m.fecha)}</td><td ${td}>${esc(m.beneficiario)}</td><td ${td}>${esc(m.nota)}</td><td ${td}>${esc(m.origen)}</td><td class="num" ${td.replace('top', 'top;text-align:right;white-space:nowrap')}>${dinero(m.monto)}</td></tr>`).join('')).join('')}</tbody>
+                    </table></div>
+                    <div id="repTotalSel" hidden style="position:sticky;bottom:0;z-index:4;display:flex;justify-content:space-between;align-items:center;gap:12px;background:var(--accion);color:var(--on-accion);border-radius:10px;padding:12px 16px;margin-top:8px"></div>
+                    <p style="font-size:12px;color:var(--tinta-suave)">${lista.length} gasto${lista.length === 1 ? '' : 's'}</p>
+                </div></div>`;
+                ligarAside();
+                // Selección: todos, un mes completo o gastos sueltos; se actualiza sin redibujar
+                const casillas = [...app.querySelectorAll('[data-sel]')];
+                [...repSel].forEach(k => { if (!lista.some(m => llaveRep(m) === k)) repSel.delete(k); });
+                const pintarSel = () => {
+                    casillas.forEach(c => { c.checked = repSel.has(c.dataset.sel); });
+                    const marca = (caja, grupo) => { const n = grupo.filter(c => c.checked).length; caja.checked = n > 0 && n === grupo.length; caja.indeterminate = n > 0 && n < grupo.length; };
+                    app.querySelectorAll('[data-mes]').forEach(c => marca(c, casillas.filter(x => x.dataset.en === c.dataset.mes)));
+                    marca(app.querySelector('[data-todos]'), casillas);
+                    const sel = lista.filter(m => repSel.has(llaveRep(m))), barra = document.getElementById('repTotalSel');
+                    barra.hidden = !sel.length; barra.style.display = sel.length ? 'flex' : 'none';
+                    barra.innerHTML = `<span>${sel.length} gasto${sel.length === 1 ? '' : 's'} seleccionado${sel.length === 1 ? '' : 's'}</span><span class="num" style="font-size:20px;font-weight:700">Total ${dinero(sumaRoca(sel))}</span>`;
+                    document.getElementById('bRepPdf').textContent = sel.length ? 'Exportar selección (PDF)' : 'Exportar PDF';
+                };
+                const marcar = (grupo, on) => { grupo.forEach(c => { if (on) repSel.add(c.dataset.sel); else repSel.delete(c.dataset.sel); }); pintarSel(); };
+                casillas.forEach(c => c.addEventListener('change', () => marcar([c], c.checked)));
+                app.querySelectorAll('[data-mes]').forEach(c => c.addEventListener('change', () => marcar(casillas.filter(x => x.dataset.en === c.dataset.mes), c.checked)));
+                app.querySelector('[data-todos]').addEventListener('change', e => marcar(casillas, e.target.checked));
+                // La casilla no abre el gasto
+                app.querySelectorAll('[data-casilla]').forEach(c => { c.addEventListener('click', e => e.stopPropagation()); c.addEventListener('keydown', e => e.stopPropagation()); });
+                pintarSel();
+                // Cada gasto se abre: los de las cuentas en la misma ventana de edición; los de Caja Chica en su página
+                app.querySelectorAll('tr[data-mid], tr[data-caja]').forEach(f => {
+                    const abrir = () => {
+                        if (f.dataset.mid) { abrirMovimiento(MOVS.find(x => x.id === +f.dataset.mid)); return; }
+                        window.open(basePath() + 'caja-chica/?mov=' + encodeURIComponent(f.dataset.caja), '_blank');
+                        // Al volver a esta pestaña se relee Caja Chica, por si se editó el gasto
+                        window.addEventListener('focus', () => { cajaRoca = null; if (st.vista === 'reporte') pintarReporte(); }, { once: true });
+                    };
+                    f.addEventListener('click', abrir);
+                    f.addEventListener('keydown', e => { if (e.key === 'Enter') abrir(); });
+                });
+                app.querySelectorAll('[data-ord]').forEach(h => {
+                    const ordenar = () => { const col = h.dataset.ord; repOrden.dir = repOrden.col === col ? -repOrden.dir : 1; repOrden.col = col; pintarReporte(); };
+                    h.addEventListener('click', ordenar);
+                    h.addEventListener('keydown', e => { if (e.key === 'Enter') ordenar(); });
+                });
+                document.getElementById('bRepPdf').addEventListener('click', exportarRoca);
+            }
+
+            function exportarRoca() {
+                const todos = filasRoca(), elegidos = todos.filter(m => repSel.has(llaveRep(m)));
+                const lista = elegidos.length ? elegidos : todos;
+                let hoja = document.getElementById('hoja-reporte');
+                if (!hoja) { hoja = document.createElement('div'); hoja.id = 'hoja-reporte'; document.body.appendChild(hoja); }
+                const est = document.createElement('style');
+                est.textContent = `
+                    #hoja-reporte { display: none; }
+                    @page { size: letter portrait; margin: ${MARGEN_VERTICAL}; }
+                    @media print {
+                        body > *:not(#hoja-reporte) { display: none !important; }
+                        #hoja-reporte { display: block !important; }
+                    }
+                    ${cssDoc('#hoja-reporte')}
+                    ${CSS_CABECERA}
+                    #hoja-reporte table.hoja-tabla > thead { display: table-header-group; }
+                    #hoja-reporte table.hoja-tabla > tbody > tr, #hoja-reporte table.hoja-tabla > tbody > tr > td { break-inside: auto; page-break-inside: auto; }
+                    #hoja-reporte table.hoja-tabla > tbody > tr > td, #hoja-reporte table.hoja-tabla > thead > tr > td { padding: 0; border: 0; font: inherit; }
+                    #hoja-reporte table.hoja-tabla > thead .lf-cab { box-sizing: border-box; min-height: 66px; margin-bottom: 14px !important; }
+                    #hoja-reporte .cab-titulo { margin: -80px 0 26px !important; height: 54px; display: flex; flex-direction: column; justify-content: center; }
+                    #hoja-reporte .cab-titulo h1 { margin: 0 0 3px; font-size: 18px; line-height: 1.15; font-weight: 900; }
+                    #hoja-reporte .cab-titulo p { margin: 0; color: #5f6670; }
+                    #hoja-reporte .res { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }`;
+                const hoy = new Date().toLocaleDateString('es-MX', { day: 'numeric', month: 'long', year: 'numeric' });
+                hoja.innerHTML = `<table class="hoja-tabla">
+                    <thead><tr><td><div class="lf-cab"><img src="${basePath()}css/logo-export.png" alt="La Fábrica de Chocolate"><div></div></div></td></tr></thead>
+                    <tbody><tr><td>
+                        <div class="cab-titulo"><h1>Gastos ROCA1909</h1><p>${elegidos.length ? 'Gastos seleccionados · ' : ''}Todas las cuentas y efectivo de Caja Chica · Generado el ${hoy}</p></div>
+                        <div class="res"><div><span>Total gastado</span><b>${dinero(sumaRoca(lista))}</b></div>${porOrigen(lista).map(([o, v]) => `<div><span>${esc(o)}</span><b>${dinero(v)}</b></div>`).join('')}</div>
+                        <table><thead><tr><th>Fecha</th><th>Beneficiario</th><th>Notas</th><th>Cuenta</th><th class="n">Importe</th></tr></thead>
+                        <tbody>${mesesRep(lista).map(g => `<tr class="tot"><td colspan="4">${g.titulo}</td><td class="n">${dinero(sumaRoca(g.movs))}</td></tr>` + g.movs.map(m => `<tr><td style="white-space:nowrap">${fechaRep(m.fecha)}</td><td>${esc(m.beneficiario)}</td><td>${esc(m.nota)}</td><td>${esc(m.origen)}</td><td class="n">${dinero(m.monto)}</td></tr>`).join('')).join('')}
+                        <tr class="tot"><td colspan="4">Total (${lista.length} gastos)</td><td class="n">${dinero(sumaRoca(lista))}</td></tr></tbody></table>
+                    </td></tr></tbody></table>`;
+                const otro = document.getElementById('tr-estilo');
+                if (otro) otro.disabled = true;
+                document.head.appendChild(est);
+                const previo = document.title;
+                document.title = nombreArchivo(['Gastos ROCA1909']);
+                window.addEventListener('afterprint', () => { est.remove(); if (otro) otro.disabled = false; document.title = previo; }, { once: true });
+                const logo = hoja.querySelector('img');
+                const listo = logo.complete ? Promise.resolve() : new Promise(res => { logo.onload = logo.onerror = res; setTimeout(res, 3000); });
+                listo.then(() => window.print());
+            }
+
             function pintarDashboard() {
                 // Cuenta del dashboard: todas o una sola (selector a la izquierda de Periodo)
                 const ctaD = CUENTAS.some(c => c.id === st.ctaDash) ? st.ctaDash : 'todas';
@@ -1161,6 +1302,7 @@
                 if (!cont) {
                     cont = document.createElement('div'); cont.id = 'tr-impresion'; document.body.appendChild(cont);
                     const est = document.createElement('style');
+                    est.id = 'tr-estilo';
                     est.textContent = `
                         #tr-impresion { display: none; }
                         @media print {

@@ -7,7 +7,7 @@ import { doc, collection, query, where, getDocs, runTransaction, addDoc, serverT
 import { imprimirHojas, LOGO_URL } from './facturacion.js?v=20261204-5';
 import { CSS_CABECERA, cabeceraExport, nombreArchivo, cssDoc } from './export-cabecera.js?v=20261118-4';
 import { cuentaDeposito } from './depositos.js?v=20261112-1';
-import { dineroLegal } from './contrato-pdf.js?v=20261118-1';
+import { dineroLegal } from './numero-letra.js?v=20261214-1';
 import { correosDeContrato, abrirCorreo, CORREO_REMITENTE, urlGmail } from './correos-contrato.js?v=20261014-6';
 
 const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];

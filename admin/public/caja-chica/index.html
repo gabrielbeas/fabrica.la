@@ -257,6 +257,12 @@
       const cortes = corteSnap.docs.map(d => ({ id: d.id, ...d.data() }));
       ultimoCorte = Object.fromEntries(Object.keys(CUENTAS).map(c => [c, cortes.find(x => (x.cuenta || 'efectivo') === c) || null]));
       dibujar();
+      // Enlace directo a un gasto (?mov=id), p. ej. desde el reporte de Tesorería; se abre una sola vez
+      const pedido = new URLSearchParams(location.search).get('mov');
+      if (pedido && movimientos.some(m => m.id === pedido)) {
+        history.replaceState(null, '', location.pathname);
+        abrirDetalle(pedido);
+      }
     }
 
     // Dos cuentas: efectivo y tarjeta (tarjeta incluye transferencias). Sin método = efectivo.
