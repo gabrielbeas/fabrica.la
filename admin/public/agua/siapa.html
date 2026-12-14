@@ -193,7 +193,7 @@
                 medidores = sM.docs.map(d => ({ id: d.id, ...d.data() }));
                 // Inicio del contrato de cada tubo (si un tubo tiene varios contratos, el más antiguo).
                 // RENOVADOS: el contrato actual es renovación y el locatario ya estaba antes, así que se grafica todo su histórico.
-                const RENOVADOS = ['21'];   // 21: Proyectos Saraperos / Cine Responsable (renovaron en may 2026)
+                const RENOVADOS = ['9', '21'];   // 9: Estereo (renovación desde dic 2026); 21: Proyectos Saraperos / Cine Responsable (may 2026)
                 inicioTubo = {}; localesTubo = {};
                 sC.docs.map(d => d.data()).forEach(c => (c.facturacion?.tubos || []).forEach(({ tubo }) => {
                     const k = String(tubo).toUpperCase();
@@ -664,7 +664,7 @@
             });
             const m3 = v => v === null || v === undefined ? '-' : numero(v, 1);
             graficaLineas('gLocal', 'Consumo por local (m³ por 30 días)',
-                `Un medidor por línea (del noveno en adelante, punteada). En la tabla de abajo: pasa el mouse por un renglón para resaltar su línea, clic para ocultarla y que la escala se ajuste, clic en un encabezado para ordenar. Cada línea empieza en el inicio del contrato de su locatario; si el contrato es renovación (tubo 21), se muestra todo su histórico. El tubo 21 es compartido (50 / 50).`,
+                `Un medidor por línea (del noveno en adelante, punteada). En la tabla de abajo: pasa el mouse por un renglón para resaltar su línea, clic para ocultarla y que la escala se ajuste, clic en un encabezado para ordenar. Cada línea empieza en el inicio del contrato de su locatario; si el contrato es renovación (tubos 9 y 21), se muestra todo su histórico. El tubo 21 es compartido (50 / 50).`,
                 pers, valores, v => numero(v, 1) + ' m³', series, false, {
                     alto: 600, ocultables: true, mensual: true,
                     tabla: {
