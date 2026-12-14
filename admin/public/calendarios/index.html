@@ -82,7 +82,8 @@
         .dia.fuera .n { color: var(--tinta-tenue); }
         .dia.sel { outline: var(--trazo) solid var(--accion); outline-offset: calc(-1 * var(--trazo)); z-index: 1; }
         /* Feriado oficial (art. 74 LFT): tachado rojo de esquina a esquina, con el grosor de trazo del sistema */
-        .dia.oficial::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(to bottom right, transparent calc(50% - var(--trazo) / 2), var(--peligro) calc(50% - var(--trazo) / 2), var(--peligro) calc(50% + var(--trazo) / 2), transparent calc(50% + var(--trazo) / 2)); }
+        /* La línea es un SVG (vector): con un degradado de CSS se veía pixeleada */
+        .dia.oficial::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100%25' height='100%25'%3E%3Cline x1='0' y1='100%25' x2='100%25' y2='0' stroke='%23b3261e' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat; }
         .dia .n { font-size: 13px; font-weight: 600; color: var(--tinta-suave); display: inline-block; min-width: 24px; height: 24px; line-height: 24px; text-align: center; border-radius: 12px; }
         .dia.hoy .n { background: var(--accion); color: var(--on-accion); }
         .chip { display: block; font-size: 11px; line-height: 1.25; padding: 2px 6px; border-radius: 4px; margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; border-left: 3px solid; }
@@ -126,7 +127,9 @@
         import { isAuthenticated, esAdmin, getCurrentUser, db } from '../../../js/auth.js?v=20261117-1';
         import { collection, getDocs, getDoc, addDoc, updateDoc, deleteDoc, doc, serverTimestamp } from 'https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js';
         import { FERIADOS } from '../../../js/feriados.js?v=20261104-1';
-        import { personaDeVacacion, diasDeVacacion } from '../../../js/vacaciones.js?v=20261104-1';
+        import { personaDeVacacion, diasDeVacacion } from '../../../js/vacaciones.js?v=20261214-1';
+        import { exportarReporteCalendario } from '../../../js/reporte-calendario.js?v=20261214-1';
+        import { activarSelectoresFecha } from '../../../js/selector-fecha.js?v=20261118-1';
 
         const app = document.getElementById('app');
         let diaLimitePago = 10; // Configuración → facturacion_config/general
@@ -199,7 +202,7 @@
         }
 
         // ---------- Todos los eventos de un rango de fechas ----------
-        function eventosEntre(desde, hasta) {
+        function eventosEntre(desde, hasta, tipos = activos) {
             const ev = [];
             const dentro = f => f >= desde && f <= hasta;
             const nombreC = c => (c.locales || []).length ? `${c.nombreComercial || c.razonSocial} · local ${c.locales.join(', ')}` : (c.nombreComercial || c.razonSocial);
@@ -249,7 +252,7 @@
                 }
             });
             const orden = Object.keys(TIPOS);
-            return ev.filter(e => activos.has(e.tipo)).sort((a, b) => a.fecha.localeCompare(b.fecha) || orden.indexOf(a.tipo) - orden.indexOf(b.tipo) || (a.hora || '').localeCompare(b.hora || ''));
+            return ev.filter(e => tipos.has(e.tipo)).sort((a, b) => a.fecha.localeCompare(b.fecha) || orden.indexOf(a.tipo) - orden.indexOf(b.tipo) || (a.hora || '').localeCompare(b.hora || ''));
         }
 
         // ---------- Dibujo ----------
@@ -272,7 +275,7 @@
                         <button id="sig" aria-label="Mes siguiente">›</button>
                     </div>
                     <button class="btn-sec" id="hoyBtn">Hoy</button>
-                    <div class="derecha"><button class="btn" id="nuevo">+ Agregar evento</button></div>
+                    <div class="derecha"><button class="btn-sec" id="reporteBtn">Reporte</button><button class="btn" id="nuevo">+ Agregar evento</button></div>
                 </div>
                 <div class="filtros">
                     ${tiposVisibles.map(([k, t]) => `<span class="filtro ${activos.has(k) ? '' : 'off'}" data-tipo="${k}" title="Mostrar u ocultar"><i style="background:${t.color}"></i>${t.nombre}</span>`).join('')}
@@ -302,6 +305,7 @@
             document.getElementById('sig').addEventListener('click', () => moverMes(1));
             document.getElementById('hoyBtn').addEventListener('click', () => { mesVista = hoy.slice(0, 7); diaSel = hoy; dibujar(); });
             document.getElementById('nuevo').addEventListener('click', () => formulario(null, diaSel));
+            document.getElementById('reporteBtn').addEventListener('click', ventanaReporte);
             app.querySelectorAll('.filtro').forEach(x => x.addEventListener('click', () => {
                 activos.has(x.dataset.tipo) ? activos.delete(x.dataset.tipo) : activos.add(x.dataset.tipo); dibujar();
             }));
@@ -406,6 +410,41 @@
             el.innerHTML = `<h2>Próximos 30 días</h2>
                 ${lista.length ? lista.map(e => filaEvento(e, true)).join('') : '<div class="vacio">Nada en los próximos 30 días.</div>'}`;
             engancharEditar(el);
+        }
+
+        // ---------- Reporte en PDF ----------
+        function ventanaReporte() {
+            const anio = hoy.slice(0, 4);
+            const tipos = Object.entries(TIPOS).filter(([, t]) => admin || !t.soloAdmin);
+            ventana(`
+                <h3>Generar reporte</h3>
+                <div class="campos">
+                    <div class="ancho"><label>Qué incluir</label><div style="display:grid;grid-template-columns:1fr 1fr;gap:6px 14px">${tipos.map(([k, t]) => `<label style="display:flex;gap:8px;align-items:center;margin:0;font-size:14px;color:var(--tinta)"><input type="checkbox" class="r_tipo" value="${k}" style="width:auto" ${k === 'vacaciones' ? 'checked' : ''}> ${t.nombre}</label>`).join('')}</div></div>
+                    <div><label>Desde</label><input type="date" id="r_ini" value="${anio}-01-01"></div>
+                    <div><label>Hasta</label><input type="date" id="r_fin" value="${anio}-12-31"></div>
+                    ${admin && personal.length ? `<div class="ancho"><label>Persona (solo para vacaciones)</label><select id="r_persona"><option value="">Todas</option>${personal.map(p => `<option value="${esc(p.id)}">${esc(p.nombre)}</option>`).join('')}</select></div>` : ''}
+                </div>
+                <div class="acciones">
+                    <span class="msg err" id="r_msg"></span>
+                    <button class="btn-sec" data-cerrar>Cancelar</button>
+                    <button class="btn" id="r_generar">Generar PDF</button>
+                </div>`, fondo => {
+                activarSelectoresFecha(fondo);
+                // Para ligar vacaciones capturadas por un operario con su persona (igual que en Personal)
+                const usuarios = admin ? getDocs(collection(db, 'users')).then(sn => sn.docs.map(d => ({ uid: d.id, ...d.data() }))).catch(() => []) : Promise.resolve([]);
+                fondo.querySelector('#r_generar').addEventListener('click', async () => {
+                    const desde = fondo.querySelector('#r_ini').value, hasta = fondo.querySelector('#r_fin').value;
+                    const elegidos = [...fondo.querySelectorAll('.r_tipo:checked')].map(x => ({ clave: x.value, nombre: TIPOS[x.value].nombre }));
+                    const msg = fondo.querySelector('#r_msg');
+                    msg.textContent = !elegidos.length ? 'Elige qué incluir.' : !desde || !hasta || hasta < desde ? 'Revisa las fechas.' : '';
+                    if (msg.textContent) return;
+                    exportarReporteCalendario({
+                        tipos: elegidos, desde, hasta, personaId: fondo.querySelector('#r_persona')?.value || '',
+                        manuales, personas: admin ? personal : [], usuarios: await usuarios,
+                        eventosDe: k => eventosEntre(desde, hasta, new Set([k]))
+                    });
+                });
+            });
         }
 
         // ---------- Capturar / editar ----------

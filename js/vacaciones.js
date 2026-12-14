@@ -37,3 +37,30 @@ export const descansoDe = persona => persona?.descanso?.length ? persona.descans
 
 function deISO(f) { const [y, m, d] = f.split('-').map(Number); return new Date(y, m - 1, d); }
 function iso(d) { return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; }
+
+// ---------- Antigüedad y saldo (art. 76 LFT, reforma 2023); lo usan Personal y el reporte del Calendario ----------
+// 1 año: 12 días; +2 por año hasta 20 (5 años); de ahí +2 cada 5 años.
+export const diasLFT = n => n <= 0 ? 0 : n <= 5 ? 10 + 2 * n : 20 + 2 * Math.ceil((n - 5) / 5);
+const aniversario = (ingreso, n) => { const d = deISO(ingreso); d.setFullYear(d.getFullYear() + n); return iso(d); };
+
+export function antiguedad(ingreso, hoy) {
+    if (!ingreso) return null;
+    let n = 0;
+    while (aniversario(ingreso, n + 1) <= hoy) n++;
+    const desde = aniversario(ingreso, n);
+    const meses = Math.floor((deISO(hoy) - deISO(desde)) / (30.44 * 86400000));
+    return { anios: n, meses, texto: n || meses ? `${n ? `${n} año${n > 1 ? 's' : ''}` : ''}${n && meses ? ' y ' : ''}${meses ? `${meses} mes${meses > 1 ? 'es' : ''}` : ''}` : 'Menos de un mes' };
+}
+
+// Periodo vigente: del último aniversario al siguiente; los días ganados al cumplir ese año se toman en ese periodo.
+// Sin fecha de ingreso se cuenta el año calendario y no se sabe cuántos le corresponden.
+// `eventos` = vacaciones con `persona` y `dias` ya calculados. Tomados = hasta hoy; programados = los que siguen.
+export function saldoVacaciones(p, eventos, hoy) {
+    const a = antiguedad(p.fechaIngreso, hoy), y = +hoy.slice(0, 4);
+    const desde = a ? aniversario(p.fechaIngreso, a.anios) : `${y}-01-01`;
+    const hasta = a ? aniversario(p.fechaIngreso, a.anios + 1) : `${y + 1}-01-01`;
+    let tomados = 0, programados = 0;
+    eventos.filter(e => e.persona?.id === p.id).forEach(e => e.dias.forEach(d => { if (d >= desde && d < hasta) { if (d <= hoy) tomados++; else programados++; } }));
+    const corresponden = a ? diasLFT(a.anios) : null;
+    return { anios: a ? a.anios : null, desde, hasta, corresponden, tomados, programados, quedan: corresponden === null ? null : corresponden - tomados - programados, siguientes: a ? diasLFT(a.anios + 1) : null };
+}
