@@ -157,6 +157,11 @@
     <div class="modal-actions"><button class="btn" data-close="claraModal">Cancelar</button><button class="btn btn-primary" id="claraImportar" disabled>Importar</button></div>
   </section></div>
 
+  <div class="modal-bg" id="reporteModal" role="dialog" aria-modal="true" aria-labelledby="reporteTitulo"><section class="modal" style="width:min(100%,880px)">
+    <div class="modal-head"><h2 id="reporteTitulo">Reporte del mes</h2><div style="display:flex;gap:8px;align-items:center;flex-shrink:0"><button class="btn" id="reportePdf" type="button">Exportar PDF</button><button class="close" data-close="reporteModal" aria-label="Cerrar">×</button></div></div>
+    <div id="reporteCuerpo"></div>
+  </section></div>
+
   <div class="modal-bg" id="detalleModal" role="dialog" aria-modal="true" aria-labelledby="detalleTitulo"><section class="modal" style="width:min(100%,1040px)">
     <div class="modal-head"><h2 id="detalleTitulo">Movimiento</h2><div style="display:flex;gap:8px;align-items:center;flex-shrink:0"><span id="detalleAcciones" style="display:flex;gap:8px"></span><button class="close" data-close="detalleModal" aria-label="Cerrar">×</button></div></div>
     <div id="detalleCuerpo"></div>
@@ -321,7 +326,7 @@
       };
       const barras = meses.map((m, i) => {
         const medio = x0 + i * ancho + ancho / 2;
-        return `<g><title>${m.largo}: ${money(m.e + m.t)} (tarjeta ${money(m.t)}, efectivo ${money(m.e)})</title>
+        return `<g data-reporte="${m.k}" tabindex="0" role="button" style="cursor:pointer"><title>${m.largo}: ${money(m.e + m.t)} (tarjeta ${money(m.t)}, efectivo ${money(m.e)}). Clic para ver el reporte</title>
           <rect x="${x0 + i * ancho}" y="0" width="${ancho}" height="${base}" fill="transparent"/>
           ${barra(medio - wb - 1, m.t, 'var(--accion)')}${barra(medio + 1, m.e, '#5b9bd5')}
           <text x="${medio}" y="${H - 8}" text-anchor="middle" font-size="11" fill="var(--tinta-suave)">${m.corto}</text></g>`;
@@ -329,8 +334,8 @@
       const marca = (color, texto) => `<span style="display:inline-flex;align-items:center;gap:6px"><i style="width:10px;height:10px;border-radius:2px;background:${color}"></i>${texto}</span>`;
       const filas = meses.slice().reverse().map(m => `<tr><td>${m.largo}</td><td style="text-align:right">${money(m.t)}</td><td style="text-align:right">${money(m.e)}</td><td style="text-align:right"><b>${money(m.e + m.t)}</b></td></tr>`).join('');
       return `<section class="panel grafica-gastos" style="margin-bottom:16px">
-        <div class="panel-head"><div><h2>Gasto por mes</h2><p class="hint">Sin movimientos rechazados. El mes en curso todavía no termina.</p></div><div style="display:flex;gap:16px;font-size:13px;color:var(--tinta-suave)">${marca('var(--accion)', 'Tarjeta')}${marca('#5b9bd5', 'Efectivo')}</div></div>
-        <div style="padding:8px 16px 16px;max-width:960px;margin:0 auto"><svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Gasto de caja chica por mes">${eje}${barras}</svg>
+        <div class="panel-head"><div><h2>Gasto por mes</h2><p class="hint">Sin movimientos rechazados. El mes en curso todavía no termina. Clic en un mes para ver su reporte.</p></div><div style="display:flex;gap:16px;font-size:13px;color:var(--tinta-suave)">${marca('var(--accion)', 'Tarjeta')}${marca('#5b9bd5', 'Efectivo')}</div></div>
+        <div style="padding:8px 16px 16px;max-width:960px;margin:0 auto"><svg viewBox="0 0 ${W} ${H}" width="100%" role="group" aria-label="Gasto de caja chica por mes">${eje}${barras}</svg>
         <details style="margin-top:8px"><summary style="cursor:pointer;font-size:13px;color:var(--accion)">Ver cifras</summary><div class="table-wrap"><table><thead><tr><th>Mes</th><th style="text-align:right">Tarjeta</th><th style="text-align:right">Efectivo</th><th style="text-align:right">Total</th></tr></thead><tbody>${filas}</tbody></table></div></details></div>
       </section>`;
     }
@@ -379,7 +384,60 @@
       ['filtroTipo', 'filtroEstado', 'filtroPlaza', 'filtroMes'].forEach(id => document.getElementById(id).addEventListener('change', renderFilas));
       document.querySelectorAll('[data-reposicion]').forEach(b => b.addEventListener('click', () => abrirMovimiento('entrada', b.dataset.reposicion)));
       document.querySelectorAll('[data-editar-saldo]').forEach(b => b.addEventListener('click', () => abrirSaldos(b.dataset.editarSaldo)));
+      contenido.querySelectorAll('[data-reporte]').forEach(g => {
+        g.addEventListener('click', () => abrirReporte(g.dataset.reporte));
+        g.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); abrirReporte(g.dataset.reporte); } });
+      });
       renderFilas();
+    }
+
+    // Flechas en los títulos para ordenar una tabla: se reacomodan los renglones (data-v = valor real de la celda)
+    function ordenable(tabla) {
+      const cuerpo = tabla.tBodies[0];
+      const titulos = [...tabla.tHead.rows[0].cells];
+      titulos.forEach((th, i) => {
+        const flecha = document.createElement('span');
+        flecha.textContent = ' ▲▼'; flecha.style.cssText = 'font-size:8px;opacity:.4;white-space:nowrap';
+        th.appendChild(flecha); th.style.cursor = 'pointer'; th.style.userSelect = 'none'; th.tabIndex = 0;
+        const ordenar = () => {
+          const dir = th.getAttribute('aria-sort') === 'ascending' ? -1 : 1;
+          titulos.forEach(o => { o.removeAttribute('aria-sort'); o.lastChild.textContent = ' ▲▼'; o.lastChild.style.opacity = '.4'; });
+          th.setAttribute('aria-sort', dir === 1 ? 'ascending' : 'descending'); flecha.textContent = dir === 1 ? ' ▲' : ' ▼'; flecha.style.opacity = '1';
+          const valor = f => f.cells[i].dataset.v ?? f.cells[i].textContent.trim();
+          const filas = [...cuerpo.rows], numerico = filas.every(f => /^-?[\d.]+( %)?$/.test(valor(f)));
+          filas.sort((a, b) => dir * (numerico ? parseFloat(valor(a)) - parseFloat(valor(b)) : valor(a).localeCompare(valor(b), 'es'))).forEach(f => cuerpo.appendChild(f));
+        };
+        th.addEventListener('click', ordenar);
+        th.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); ordenar(); } });
+      });
+    }
+
+    // Reporte de un mes (se abre desde la gráfica): totales, gasto por categoría y movimientos
+    function abrirReporte(mes) {
+      const lista = movimientos.filter(m => String(m.fecha || '').startsWith(mes)).sort((a, b) => a.fecha.localeCompare(b.fecha));
+      const cuentan = lista.filter(m => m.estado !== 'rechazado');
+      const suma = l => l.reduce((t, m) => t + Number(m.importe || 0), 0);
+      const gastos = cuentan.filter(m => m.tipo === 'gasto');
+      const tarjeta = suma(gastos.filter(m => cuentaDe(m.metodoPago) === 'tarjeta')), total = suma(gastos);
+      const titulo = new Date(`${mes}-15T12:00:00`).toLocaleDateString('es-MX', { month: 'long', year: 'numeric' });
+      const categorias = [...new Set(gastos.map(m => m.categoria || 'Sin categoría'))].map(c => { const l = gastos.filter(m => (m.categoria || 'Sin categoría') === c); return { c, n: l.length, v: suma(l) }; }).sort((a, b) => b.v - a.v);
+      const dato = (etiqueta, v) => `<div><div style="font-size:12px;color:var(--tinta-suave)">${etiqueta}</div><div style="font-size:20px;font-weight:900">${money(v)}</div></div>`;
+      const der = 'style="text-align:right"';
+      document.getElementById('reporteTitulo').textContent = `Caja Chica, ${titulo}`;
+      document.getElementById('reporteCuerpo').innerHTML = `
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin:8px 0 16px">${dato('Total gastado', total)}${dato('Con tarjeta', tarjeta)}${dato('En efectivo', total - tarjeta)}${dato('Reposiciones', suma(cuentan.filter(m => m.tipo === 'entrada')))}</div>
+        <div class="table-wrap"><table><thead><tr><th>Categoría</th><th ${der}>Gastos</th><th ${der}>Importe</th><th ${der}>%</th></tr></thead><tbody>${categorias.map(x => `<tr><td>${escapeHtml(x.c)}</td><td ${der}>${x.n}</td><td ${der} data-v="${x.v}">${money(x.v)}</td><td ${der}>${total ? Math.round(x.v / total * 100) : 0} %</td></tr>`).join('')}</tbody></table></div>
+        <div class="table-wrap" style="margin-top:16px"><table><thead><tr><th>Fecha</th><th>Movimiento</th><th>Pago</th><th ${der}>Importe</th></tr></thead><tbody>${lista.map(m => `<tr data-ver="${escapeHtml(m.id)}" style="cursor:pointer${m.estado === 'rechazado' ? ';text-decoration:line-through;color:var(--tinta-suave)' : ''}"><td style="white-space:nowrap" data-v="${m.fecha}">${escapeHtml(parseDate(m.fecha))}</td><td>${escapeHtml(m.descripcion || '')}</td><td>${cuentaDe(m.metodoPago) === 'tarjeta' ? 'Tarjeta' : 'Efectivo'}</td><td style="text-align:right;white-space:nowrap" data-v="${Number(m.importe || 0)}">${m.tipo === 'entrada' ? '+' : '−'} ${money(m.importe)}</td></tr>`).join('')}</tbody></table></div>`;
+      document.querySelectorAll('#reporteCuerpo table').forEach(ordenable);
+      document.querySelectorAll('#reporteCuerpo [data-ver]').forEach(f => f.addEventListener('click', () => abrirDetalle(f.dataset.ver)));
+      // El PDF es el mismo de la lista, filtrada a este mes
+      document.getElementById('reportePdf').onclick = () => {
+        document.getElementById('buscar').value = '';
+        ['filtroTipo', 'filtroEstado', 'filtroPlaza'].forEach(id => { const f = document.getElementById(id); f.selectedIndex = 0; });
+        const f = document.getElementById('filtroMes'); f.value = mes; f.dispatchEvent(new Event('change'));
+        exportarPdf();
+      };
+      abrirModal('reporteModal');
     }
 
     // Movimientos que se ven en la lista según el mes, el tipo, el estado y la búsqueda
