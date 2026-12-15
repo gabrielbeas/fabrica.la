@@ -13,6 +13,17 @@
         * { box-sizing: border-box; }
         body { font-family: var(--font-sans); background: var(--fondo); color: var(--tinta); margin: 0; }
         .main { max-width: 1300px; margin: 0 auto; padding: 30px 20px 60px; }
+        #app.main { padding-bottom: 0; }
+        #zonaReporte.main { padding-top: 4px; }
+        #zonaReporte .r_cab { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 12px; }
+        #zonaReporte .r_cab h2 { margin: 0; }
+        #zonaReporte .r_tipos { display: flex; flex-wrap: wrap; gap: 8px 18px; margin-bottom: 14px; font-size: 14px; }
+        #zonaReporte .r_tipos label { display: inline-flex; align-items: center; gap: 7px; cursor: pointer; }
+        #zonaReporte .r_fechas { display: flex; flex-wrap: wrap; gap: 12px 16px; margin-bottom: 16px; }
+        #zonaReporte .r_fechas > div { width: 230px; max-width: 100%; }
+        #zonaReporte .r_fechas label { display: block; font-size: 12px; color: var(--tinta-suave); margin-bottom: 5px; }
+        #zonaReporte .r_fechas select, #zonaReporte .r_fechas input { width: 100%; padding: 9px 11px; border: 1px solid var(--borde-control); border-radius: var(--radio-sm); font-size: 14px; font-family: inherit; background: var(--fondo); }
+        #zonaReporte .r_hoja { border-top: 1px solid var(--linea); padding-top: 16px; }
         h1 { font-size: 26px; margin: 0 0 6px; }
         .sub { color: var(--tinta-suave); font-size: 14px; margin: 0 0 20px; }
         h2 { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--accion); margin: 0 0 12px; }
@@ -121,6 +132,7 @@
 </head>
 <body>
     <div class="main" id="app"><div class="cargando">Cargando calendario...</div></div>
+    <div class="main" id="zonaReporte"></div>
 
     <script type="module">
         import { crearNavbar } from '../../../js/navbar.js?v=20261204-1';
@@ -128,7 +140,7 @@
         import { collection, getDocs, getDoc, addDoc, updateDoc, deleteDoc, doc, serverTimestamp } from 'https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js';
         import { FERIADOS } from '../../../js/feriados.js?v=20261104-1';
         import { personaDeVacacion, diasDeVacacion } from '../../../js/vacaciones.js?v=20261214-1';
-        import { exportarReporteCalendario } from '../../../js/reporte-calendario.js?v=20261214-1';
+        import { exportarReporteCalendario, verReporteCalendario } from '../../../js/reporte-calendario.js?v=20261214-4';
         import { activarSelectoresFecha } from '../../../js/selector-fecha.js?v=20261118-1';
 
         const app = document.getElementById('app');
@@ -177,7 +189,7 @@
             user = getCurrentUser();
             admin = esAdmin();
             if (!admin) Object.entries(TIPOS).forEach(([k, t]) => { if (t.soloAdmin) activos.delete(k); });
-            cargar().then(dibujar).catch(err => {
+            cargar().then(() => { dibujar(); panelReporte(); }).catch(err => {
                 console.error(err);
                 app.innerHTML = `<h1>Calendario</h1><p class="err">No se pudo cargar: ${esc(err.message)}</p>`;
             });
@@ -275,7 +287,7 @@
                         <button id="sig" aria-label="Mes siguiente">›</button>
                     </div>
                     <button class="btn-sec" id="hoyBtn">Hoy</button>
-                    <div class="derecha"><button class="btn-sec" id="reporteBtn">Reporte</button><button class="btn" id="nuevo">+ Agregar evento</button></div>
+                    <div class="derecha"><button class="btn" id="nuevo">+ Agregar evento</button></div>
                 </div>
                 <div class="filtros">
                     ${tiposVisibles.map(([k, t]) => `<span class="filtro ${activos.has(k) ? '' : 'off'}" data-tipo="${k}" title="Mostrar u ocultar"><i style="background:${t.color}"></i>${t.nombre}</span>`).join('')}
@@ -305,7 +317,6 @@
             document.getElementById('sig').addEventListener('click', () => moverMes(1));
             document.getElementById('hoyBtn').addEventListener('click', () => { mesVista = hoy.slice(0, 7); diaSel = hoy; dibujar(); });
             document.getElementById('nuevo').addEventListener('click', () => formulario(null, diaSel));
-            document.getElementById('reporteBtn').addEventListener('click', ventanaReporte);
             app.querySelectorAll('.filtro').forEach(x => x.addEventListener('click', () => {
                 activos.has(x.dataset.tipo) ? activos.delete(x.dataset.tipo) : activos.add(x.dataset.tipo); dibujar();
             }));
@@ -325,6 +336,7 @@
             });
             dibujarPanelDia(delDia(diaSel));
             dibujarProximos();
+            actualizarReporte();
         }
 
         // ---------- Ventana de detalle ----------
@@ -412,39 +424,67 @@
             engancharEditar(el);
         }
 
-        // ---------- Reporte en PDF ----------
-        function ventanaReporte() {
+        // ---------- Reporte: panel abajo del calendario, se actualiza solo ----------
+        let usuarios = [];   // para ligar vacaciones capturadas por un operario con su persona (igual que en Personal)
+        const zona = document.getElementById('zonaReporte');
+
+        function panelReporte() {
             const anio = hoy.slice(0, 4);
+            // «Hasta» llega al año de las últimas vacaciones capturadas: las programadas para el año siguiente también salen
+            const anioFin = manuales.filter(m => m.tipo === 'vacaciones').reduce((a, m) => { const f = (m.fin || m.inicio || '').slice(0, 4); return f > a ? f : a; }, anio);
             const tipos = Object.entries(TIPOS).filter(([, t]) => admin || !t.soloAdmin);
-            ventana(`
-                <h3>Generar reporte</h3>
-                <div class="campos">
-                    <div class="ancho"><label>Qué incluir</label><div style="display:grid;grid-template-columns:1fr 1fr;gap:6px 14px">${tipos.map(([k, t]) => `<label style="display:flex;gap:8px;align-items:center;margin:0;font-size:14px;color:var(--tinta)"><input type="checkbox" class="r_tipo" value="${k}" style="width:auto" ${k === 'vacaciones' ? 'checked' : ''}> ${t.nombre}</label>`).join('')}</div></div>
-                    <div><label>Desde</label><input type="date" id="r_ini" value="${anio}-01-01"></div>
-                    <div><label>Hasta</label><input type="date" id="r_fin" value="${anio}-12-31"></div>
-                    ${admin && personal.length ? `<div class="ancho"><label>Persona (solo para vacaciones)</label><select id="r_persona"><option value="">Todas</option>${personal.map(p => `<option value="${esc(p.id)}">${esc(p.nombre)}</option>`).join('')}</select></div>` : ''}
-                </div>
-                <div class="acciones">
-                    <span class="msg err" id="r_msg"></span>
-                    <button class="btn-sec" data-cerrar>Cancelar</button>
-                    <button class="btn" id="r_generar">Generar PDF</button>
-                </div>`, fondo => {
-                activarSelectoresFecha(fondo);
-                // Para ligar vacaciones capturadas por un operario con su persona (igual que en Personal)
-                const usuarios = admin ? getDocs(collection(db, 'users')).then(sn => sn.docs.map(d => ({ uid: d.id, ...d.data() }))).catch(() => []) : Promise.resolve([]);
-                fondo.querySelector('#r_generar').addEventListener('click', async () => {
-                    const desde = fondo.querySelector('#r_ini').value, hasta = fondo.querySelector('#r_fin').value;
-                    const elegidos = [...fondo.querySelectorAll('.r_tipo:checked')].map(x => ({ clave: x.value, nombre: TIPOS[x.value].nombre }));
-                    const msg = fondo.querySelector('#r_msg');
-                    msg.textContent = !elegidos.length ? 'Elige qué incluir.' : !desde || !hasta || hasta < desde ? 'Revisa las fechas.' : '';
-                    if (msg.textContent) return;
-                    exportarReporteCalendario({
-                        tipos: elegidos, desde, hasta, personaId: fondo.querySelector('#r_persona')?.value || '',
-                        manuales, personas: admin ? personal : [], usuarios: await usuarios,
-                        eventosDe: k => eventosEntre(desde, hasta, new Set([k]))
-                    });
-                });
-            });
+            zona.innerHTML = `
+                <div class="panel">
+                    <div class="r_cab"><h2>Reporte</h2><button class="btn" id="r_pdf">Exportar PDF</button></div>
+                    <div class="r_tipos">${tipos.map(([k, t]) => `<label><input type="checkbox" class="r_tipo" value="${k}" ${k === 'vacaciones' ? 'checked' : ''}> ${t.nombre}</label>`).join('')}</div>
+                    <div class="r_fechas">
+                        <div><label>Desde</label><input type="date" id="r_ini" value="${anio}-01-01"></div>
+                        <div><label>Hasta</label><input type="date" id="r_fin" value="${anioFin}-12-31"></div>
+                        ${admin && personal.length ? `<div id="r_persona_fila"><label>Persona (vacaciones)</label><select id="r_persona"><option value="">Todas</option>${personal.map(p => `<option value="${esc(p.id)}">${esc(p.nombre)}</option>`).join('')}</select></div>` : ''}
+                    </div>
+                    <div class="r_hoja"></div>
+                </div>`;
+            activarSelectoresFecha(zona);
+            zona.addEventListener('change', actualizarReporte);
+            // Un renglón del reporte lleva a su día en el calendario
+            const irADia = el => {
+                const tr = el.closest('tr[data-fecha]');
+                if (!tr) return;
+                diaSel = tr.dataset.fecha; mesVista = diaSel.slice(0, 7);
+                activos.add(tr.dataset.tipo);
+                dibujar();
+                document.querySelector('.mes').scrollIntoView({ behavior: 'smooth', block: 'center' });
+            };
+            zona.addEventListener('click', k => irADia(k.target));
+            zona.addEventListener('keydown', k => { if (k.key === 'Enter') irADia(k.target); });
+            zona.querySelector('#r_pdf').addEventListener('click', () => { const o = opcionesReporte(); if (o) exportarReporteCalendario(o); });
+            actualizarReporte();
+            if (admin) getDocs(collection(db, 'users')).then(sn => { usuarios = sn.docs.map(d => ({ uid: d.id, ...d.data() })); actualizarReporte(); }).catch(() => {});
+        }
+
+        // Lo elegido en el panel; null si falta algo
+        function opcionesReporte() {
+            const desde = zona.querySelector('#r_ini').value, hasta = zona.querySelector('#r_fin').value;
+            const tipos = [...zona.querySelectorAll('.r_tipo:checked')].map(x => ({ clave: x.value, nombre: TIPOS[x.value].nombre }));
+            if (!tipos.length || !desde || !hasta || hasta < desde) return null;
+            return {
+                tipos, desde, hasta, personaId: zona.querySelector('#r_persona')?.value || '',
+                manuales, personas: admin ? personal : [], usuarios,
+                eventosDe: k => eventosEntre(desde, hasta, new Set([k]))
+            };
+        }
+
+        function actualizarReporte() {
+            const hoja = zona.querySelector('.r_hoja');
+            if (!hoja) return;
+            const o = opcionesReporte();
+            const fila = zona.querySelector('#r_persona_fila');
+            if (fila) fila.style.display = zona.querySelector('.r_tipo[value=vacaciones]').checked ? '' : 'none';
+            zona.querySelector('#r_pdf').disabled = !o;
+            if (o) {
+                verReporteCalendario(o, hoja);
+                hoja.querySelectorAll(`tr[data-fecha="${diaSel}"]`).forEach(tr => tr.classList.add('sel'));
+            } else hoja.innerHTML = '<div class="vacio">Elige qué incluir y revisa las fechas.</div>';
         }
 
         // ---------- Capturar / editar ----------

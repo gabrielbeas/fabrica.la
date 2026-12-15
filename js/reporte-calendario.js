@@ -8,8 +8,9 @@ const fecha = f => { if (!f) return '-'; const [y, m, d] = f.split('-'); return 
 const finDe = e => (e.fin && e.fin >= e.inicio ? e.fin : e.inicio);
 const rango = (a, b) => (a === b ? fecha(a) : `${fecha(a)} al ${fecha(b)}`);
 
-const tabla = (columnas, filas, pie) => `<table><thead><tr>${columnas.map(([t, n]) => `<th${n ? ' class="n"' : ''}>${t}</th>`).join('')}</tr></thead>
-    <tbody>${filas.length ? filas.map(f => `<tr>${f.map((x, i) => `<td${columnas[i][1] ? ' class="n"' : ''}>${x}</td>`).join('')}</tr>`).join('') : `<tr><td colspan="${columnas.length}" class="gris">Sin registros en este periodo.</td></tr>`}${pie || ''}</tbody></table>`;
+// `dias` = [{fecha, tipo}] por renglón: en pantalla el renglón lleva a ese día del calendario
+const tabla = (columnas, filas, pie, dias) => `<table><thead><tr>${columnas.map(([t, n]) => `<th${n ? ' class="n"' : ''}>${t}</th>`).join('')}</tr></thead>
+    <tbody>${filas.length ? filas.map((f, r) => `<tr${dias ? ` data-fecha="${dias[r].fecha}" data-tipo="${dias[r].tipo}" tabindex="0" title="Ver en el calendario"` : ''}>${f.map((x, i) => `<td${columnas[i][1] ? ' class="n"' : ''}>${x}</td>`).join('')}</tr>`).join('') : `<tr><td colspan="${columnas.length}" class="gris">Sin registros en este periodo.</td></tr>`}${pie || ''}</tbody></table>`;
 
 // Vacaciones: saldo de cada persona en su año de servicio vigente y los periodos que caen en las fechas del reporte.
 // Sin `personas` (el operario no puede leer Personal) solo se listan los periodos capturados.
@@ -39,7 +40,8 @@ function seccionVacaciones({ manuales, personas, usuarios, personaId, desde, has
         return [esc(e.persona?.nombre || e.titulo), fecha(e.inicio), fecha(e.fin), n, estado(e), esc(e.nota || '')];
     });
     html += `<h2>Vacaciones del periodo</h2>` + tabla([['Persona'], ['Desde'], ['Hasta'], ['Días', 1], ['Estado'], ['Nota']], filas,
-        filas.length ? `<tr class="tot"><td colspan="3">Total</td><td class="n">${total}</td><td colspan="2"></td></tr>` : '')
+        filas.length ? `<tr class="tot"><td colspan="3">Total</td><td class="n">${total}</td><td colspan="2"></td></tr>` : '',
+        delPeriodo.map(e => ({ fecha: e.inicio < desde ? desde : e.inicio, tipo: 'vacaciones' })))
         + `<p class="nota">Los días no cuentan el descanso de cada persona ni los feriados oficiales.</p>`;
     return html;
 }
@@ -47,9 +49,9 @@ function seccionVacaciones({ manuales, personas, usuarios, personaId, desde, has
 // Los demás tipos: un renglón por evento (los capturados de varios días salen una sola vez, con su rango)
 function seccionEventos(nombre, eventos) {
     const vistos = new Set();
-    const filas = eventos.filter(e => { if (!e.manual) return true; if (vistos.has(e.manual.id)) return false; vistos.add(e.manual.id); return true; })
-        .map(e => [e.manual ? rango(e.manual.inicio, finDe(e.manual)) : fecha(e.fecha), esc(e.titulo), esc(e.manual ? [e.manual.local && 'Local ' + e.manual.local, e.manual.nota].filter(Boolean).join(' · ') : e.det || '')]);
-    return `<h2>${esc(nombre)}</h2>` + tabla([['Fecha'], ['Evento'], ['Detalle']], filas);
+    const unicos = eventos.filter(e => { if (!e.manual) return true; if (vistos.has(e.manual.id)) return false; vistos.add(e.manual.id); return true; });
+    const filas = unicos.map(e => [e.manual ? rango(e.manual.inicio, finDe(e.manual)) : fecha(e.fecha), esc(e.titulo), esc(e.manual ? [e.manual.local && 'Local ' + e.manual.local, e.manual.nota].filter(Boolean).join(' · ') : e.det || '')]);
+    return `<h2>${esc(nombre)}</h2>` + tabla([['Fecha'], ['Evento'], ['Detalle']], filas, '', unicos);
 }
 
 const CSS = `
@@ -69,13 +71,16 @@ const CSS = `
     #hoja-reporte .cab-titulo p { margin: 0; color: #5f6670; font-size: 10.5px; line-height: 1.35; }
 }`;
 
+// La misma hoja en pantalla, para verla sin generar el PDF
+const CSS_VISTA = `${CSS_CABECERA}
+${cssDoc('#vista-reporte')}
+/* En pantalla todo se amplía a la letra del panel (14 px); el PDF conserva la medida de los exports */
+#vista-reporte { background: #fff; overflow-x: auto; zoom: 1.33; }
+#vista-reporte tr[data-fecha] { cursor: pointer; }
+#vista-reporte tr[data-fecha]:hover td, #vista-reporte tr[data-fecha]:focus-visible td, #vista-reporte tr.sel td { background: var(--accion-suave, #eaf0f6); }`;
+
 /** tipos = [{clave, nombre}] elegidos; eventosDe(clave) = eventos del Calendario de ese tipo entre las fechas. */
-export function exportarReporteCalendario({ tipos, desde, hasta, personaId, manuales, personas, usuarios, eventosDe }) {
-    let hoja = document.getElementById('hoja-reporte');
-    if (!hoja) {
-        const st = document.createElement('style'); st.textContent = CSS; document.head.appendChild(st);
-        hoja = document.createElement('div'); hoja.id = 'hoja-reporte'; document.body.appendChild(hoja);
-    }
+function armar({ tipos, desde, hasta, personaId, manuales, personas, usuarios, eventosDe }) {
     const soloVac = tipos.length === 1 && tipos[0].clave === 'vacaciones';
     const persona = personas.find(p => p.id === personaId);
     const titulo = soloVac ? 'Reporte de vacaciones' : 'Reporte del calendario';
@@ -83,7 +88,25 @@ export function exportarReporteCalendario({ tipos, desde, hasta, personaId, manu
     const cuerpo = tipos.map(t => t.clave === 'vacaciones'
         ? seccionVacaciones({ manuales, personas, usuarios, personaId, desde, hasta })
         : seccionEventos(t.nombre, eventosDe(t.clave))).join('');
-    hoja.innerHTML = cabeceraExport(titulo, lineas, '../css/logo-export.png') + cuerpo;
+    return { titulo, persona, html: cabeceraExport(titulo, lineas, '../css/logo-export.png') + cuerpo };
+}
+
+export function verReporteCalendario(opciones, contenedor) {
+    if (!document.getElementById('estilo-vista-reporte')) {
+        const st = document.createElement('style'); st.id = 'estilo-vista-reporte'; st.textContent = CSS_VISTA; document.head.appendChild(st);
+    }
+    contenedor.id = 'vista-reporte';
+    contenedor.innerHTML = armar(opciones).html;
+}
+
+export function exportarReporteCalendario(opciones) {
+    let hoja = document.getElementById('hoja-reporte');
+    if (!hoja) {
+        const st = document.createElement('style'); st.textContent = CSS; document.head.appendChild(st);
+        hoja = document.createElement('div'); hoja.id = 'hoja-reporte'; document.body.appendChild(hoja);
+    }
+    const { titulo, persona, html } = armar(opciones);
+    hoja.innerHTML = html;
 
     const cab = hoja.querySelector(':scope > .lf-cab');
     const envoltura = document.createElement('table'); envoltura.className = 'hoja-tabla';
