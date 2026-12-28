@@ -468,7 +468,7 @@ export function montosGBD(c, contratos, mes) {
 /** Descripción corta y detalle de una factura de GBD */
 export function conceptoGBDTxt(f) {
   if (f.tipo === 'prestamo') return { corto: `Intereses${typeof f.tasaAnual === 'number' ? ` · ${pctTxt(f.tasaAnual)} anual` : ''}`, detalle: `Préstamo de ${dinero(f.capital)}${typeof f.tasaAnual === 'number' ? ` al ${pctTxt(f.tasaAnual)} anual` : ''}` };
-  return { corto: `${typeof f.porcentaje === 'number' ? `${pctTxt(f.porcentaje)} de las rentas` : f.concepto}${f.periodo ? ` · ${f.periodo}` : ''}`, detalle: `${typeof f.porcentaje === 'number' ? `${pctTxt(f.porcentaje)} ` : ''}${f.concepto}${f.periodo ? ` (periodo ${f.periodo})` : ''}` };
+  return { corto: `${typeof f.porcentaje === 'number' ? `${pctTxt(f.porcentaje)} de las rentas` : f.concepto}${f.periodo ? ` · ${f.periodo}` : ''}`, detalle: `${typeof f.porcentaje === 'number' && !/^\d+(\.\d+)?\s*%/.test(f.concepto) ? `${pctTxt(f.porcentaje)} ` : ''}${f.concepto}${f.periodo ? ` (periodo ${f.periodo})` : ''}` };
 }
 
 /** Resumen de las facturas de GBD (apagadas tachadas y fuera de los totales). `inicio` = número de la primera. */
