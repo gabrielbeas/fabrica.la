@@ -348,6 +348,7 @@ export const ESTILO_HOJA = `
   .hc td { overflow: hidden; text-overflow: ellipsis; }
   .hc td.loc { white-space: nowrap; }
   .hc .tot td { font-size: 11px; }
+  .hc table.hc-sumas .tot td { font-size: 9px; padding-left: 3px; padding-right: 3px; }
   .hc .falta { color: #b3261e; font-weight: 700; }
   .hc .peq, .hc td.peq { color: #5f6670; font-size: 9.5px; }
   .hc .ficha { page-break-inside: avoid; break-inside: avoid; border: 1px solid #8a929c; border-radius: 6px; margin: 0 0 14px; overflow: hidden; }
@@ -413,7 +414,7 @@ export function resumenHTML(facturas, contratosPorId = {}) {
     : [3, 9, 22, 12, 8, 7.5, 7, 6.5, 8.5, 7.5, 9];
   return `
     <h2>Facturas de LAFABDECHOC S DE RL DE CV · subtotales sin IVA por concepto</h2>
-    <table class="fija">
+    <table class="fija hc-sumas">
       <colgroup>${anchos.map(w => `<col style="width:${w}%">`).join('')}</colgroup>
       <thead><tr><th>#</th><th>Locales</th><th>Receptor</th><th>RFC</th>
         <th class="n">Renta</th><th class="n">Moratorios</th><th class="n">Agua</th><th class="n">Basura</th>${conOtros ? '<th class="n">Otros</th>' : ''}
@@ -478,7 +479,7 @@ function resumenGbdHTML(gbd, inicio) {
   const anchos = [3, 18, 27, 11, 10, 10, 10, 11];
   return `
     <h2>Facturas de GABRIEL BEAS DIAZ (GBD) · subtotales sin IVA</h2>
-    <table class="fija">
+    <table class="fija hc-sumas">
       <colgroup>${anchos.map(w => `<col style="width:${w}%">`).join('')}</colgroup>
       <thead><tr><th>#</th><th>Contrato</th><th>Receptor</th><th class="n">Subtotal</th><th class="n">IVA 16%</th><th class="n">Ret. ISR</th><th class="n">Ret. IVA</th><th class="n">Total</th></tr></thead>
       <tbody>
