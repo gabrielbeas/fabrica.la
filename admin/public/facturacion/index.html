@@ -114,7 +114,7 @@
             ESTADOS, mesTxt, mesActual, mesMas, resumenCorte, dinero, esc, facturaId, IVA, r2, totales, generarFactura, contratosFacturables,
             cargarConfigGeneral, MORATORIOS_DEFAULT, cargarLecturas, cargarFacturasMes, ordenLocales, cargarTodasLasFacturas, lecturasFacturadas, actualizarAguaEnFactura, conceptoAgua,
             documentoContadores, imprimirHojas, totalesFactura, normalizarCorreos, correoValido, calcGBD, conceptoGBDTxt, montosGBD, rentaDelMes
-        } from '../../../js/facturacion.js?v=20261228-1';
+        } from '../../../js/facturacion.js?v=20261228-2';
 
         const app = document.getElementById('app');
         let mes = new URLSearchParams(location.search).get('mes') || mesActual();
@@ -263,7 +263,9 @@
                 const prendidas = ids.size + idsG.size, todas = filas.length + gbd.length;
                 // window.print() espera a que se cierre el diálogo de impresión
                 imprimirHojas(documentoContadores(mes, elegidas, porId, { resumen: conResumen, gbd }),
-                    nombreArchivo(['Facturación', mesTxt(mes), prendidas < todas ? `${prendidas} de ${todas}` : 'completa']));
+                    mes >= '2027-01'
+                        ? nombreEmision(mes, !ids.size ? 'RENTA GBD' : ids.size === 1 ? `RENTAS ${elegidas.find(f => !f._redactada)?.razonSocial || ''}` : ids.size < filas.length ? `RENTAS ${ids.size} de ${filas.length}` : 'RENTAS')
+                        : nombreArchivo(['Facturación', mesTxt(mes), prendidas < todas ? `${prendidas} de ${todas}` : 'completa']));
                 return true;
             };
             document.getElementById('exportar')?.addEventListener('click', exportarPDF);
@@ -409,6 +411,9 @@
             }));
             ordenar();
         }
+
+        // Nombre del PDF desde 2027, como los archivos de X_EMISION: 2027_01_LFdC_RENTAS (sin los caracteres que Windows no admite)
+        const nombreEmision = (mesX, que) => `${mesX.replace('-', '_')}_LFdC_${que}`.replace(/[\\/:*?"<>|]+/g, ' ').replace(/\s+/g, ' ').trim();
 
         // Basura y agua de una factura (total con IVA del concepto); null si la factura no lo lleva
         const conceptoDe = (f, t) => (f.conceptos || []).find(c => c.tipo === t || (!c.tipo && (t === 'agua' ? /AGUA/ : /BASURA/).test(c.concepto || '')));
@@ -613,7 +618,7 @@
             const apagG = new Set(corte.apagadasGBD || []);
             const gbd = Array.isArray(corte.gbd) ? (await leerFacturasGBD(corte.mes)).map(f => ({ ...f, _redactada: apagG.has(f.contratoId) })) : [];
             if (elegidas.every(f => f._redactada) && gbd.every(f => f._redactada)) throw new Error('En ese corte todos los locales estaban apagados.');
-            imprimirHojas(documentoContadores(corte.mes, elegidas, porId, { resumen: true, gbd }), nombreArchivo(['Facturación', mesTxt(corte.mes), 'corte']));
+            imprimirHojas(documentoContadores(corte.mes, elegidas, porId, { resumen: true, gbd }), corte.mes >= '2027-01' ? nombreEmision(corte.mes, 'CORTE') : nombreArchivo(['Facturación', mesTxt(corte.mes), 'corte']));
         }
 
         async function generar(faltan, contratos) {

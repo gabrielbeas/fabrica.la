@@ -244,13 +244,20 @@ export function normalizarConceptos(conceptos = []) {
     const tipo = tipoDe(c, i);
     if (tipo === 'agua' || tipo === 'agua_ajuste') {
       const t = r2(Number(c.total) || 0), sub = r2(t / (1 + IVA));
-      return { ...c, subtotal: sub, iva: r2(t - sub), total: t };
+      return respetaEmitido(c, { ...c, subtotal: sub, iva: r2(t - sub), total: t });
     }
     const sub = r2(Number(c.subtotal) || 0);
     const sinIva = Number(c.iva) === 0 && Math.abs((Number(c.total) || 0) - sub) < 0.005 && sub !== 0;
     const iva = sinIva ? 0 : r2(sub * IVA);
-    return { ...c, subtotal: sub, iva, total: r2(sub + iva) };
+    return respetaEmitido(c, { ...c, subtotal: sub, iva, total: r2(sub + iva) });
   });
+}
+/** Facturas emitidas fuera del panel (Sheets 2026): se conservan sus importes al centavo, que difieren por redondeo.
+ *  Solo mientras coincidan con el cálculo (±2 centavos); si se edita el importe, vuelve a mandar el cálculo. */
+const casi = (a, b) => Math.abs((Number(a) || 0) - (Number(b) || 0)) < 0.025;
+function respetaEmitido(original, calculado) {
+  const ok = original.emitido && ['subtotal', 'iva', 'total'].every(k => casi(original[k], calculado[k]));
+  return ok ? { ...calculado, subtotal: r2(original.subtotal), iva: r2(original.iva), total: r2(original.total) } : calculado;
 }
 /**
  * Datos del corte de un mes: totales y lo que conviene revisar antes de cerrarlo.
@@ -273,7 +280,9 @@ export function resumenCorte(facturas, facturables = []) {
 
 /** Totales de una factura: siempre la suma de sus conceptos normalizados (mismo número en pantalla, resumen y detalle) */
 export function totalesFactura(f) {
-  return totales(normalizarConceptos(f.conceptos || []));
+  const t = totales(normalizarConceptos(f.conceptos || []));
+  const e = f.emitido;
+  return e && ['subtotal', 'iva', 'total'].every(k => casi(e[k], t[k])) ? { subtotal: e.subtotal, iva: e.iva, total: e.total } : t;
 }
 /**
  * Pone en una factura existente la renta que rige en su mes (`rentaDelMes`) y deja lo demás como está
@@ -430,6 +439,7 @@ const pctTxt = f => `${+(f * 100).toFixed(4)}%`;
  * (`moratoriosPct` > 0) se agregan como un renglón más: pct × subtotal, con IVA 16 % y sin retención.
  * Total = subtotal + IVA + moratorios − retenciones.
  */
+const totalGBD = (f, t) => f.emitido && Math.abs(f.emitido.total - t) < 0.025 ? f.emitido.total : t;
 export function calcGBD(f) {
   const base = r2(Number(f.subtotal) || 0), iva = r2(Number(f.iva) || 0);
   const retIsr = r2(Number(f.retIsr) || 0), retIva = r2(Number(f.retIva) || 0);
@@ -438,7 +448,7 @@ export function calcGBD(f) {
   return {
     base, iva, retIsr, retIva, pct, moraSub, moraIva, moraTotal: r2(moraSub + moraIva),
     subtotal: r2(base + moraSub), ivaTotal: r2(iva + moraIva), retenciones: r2(retIsr + retIva),
-    total: r2(base + iva + moraSub + moraIva - retIsr - retIva)
+    total: totalGBD(f, r2(base + iva + moraSub + moraIva - retIsr - retIva))
   };
 }
 /**
