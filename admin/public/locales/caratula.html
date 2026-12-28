@@ -131,18 +131,18 @@
     <div class="main" id="app"><p style="color:var(--tinta-tenue)">Cargando...</p></div>
 
     <script type="module">
-        import { crearNavbar } from '../../../js/navbar.js?v=20261204-1';
+        import { crearNavbar } from '../../../js/navbar.js?v=20261228-1';
         import { CSS_CABECERA, cabeceraExport, nombreArchivo } from '../../../js/export-cabecera.js?v=20261118-4';
         { const stCab = document.createElement('style'); stCab.textContent = CSS_CABECERA; document.head.appendChild(stCab); }   // encabezado único de los exports
         import '../../../js/dinero-input.js?v=20261028-1';
-        import { isAuthenticated, esAdmin, getCurrentUser, db } from '../../../js/auth.js?v=20261117-1';
+        import { isAuthenticated, esAdmin, getCurrentUser, db } from '../../../js/auth.js?v=20261228-1';
         import { doc, getDoc, getDocs, updateDoc, addDoc, writeBatch, query, where, collection, serverTimestamp } from 'https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js';
-        import { actualizarRentaEnFactura, mesTxt, imprimirHojas, LOGO_URL } from '../../../js/facturacion.js?v=20261228-4';
+        import { actualizarRentaEnFactura, mesTxt, imprimirHojas, LOGO_URL } from '../../../js/facturacion.js?v=20261228-6';
         import { telefonoWhatsApp } from '../../../js/whatsapp.js?v=20261104-1';
         import { cuentaDeposito, BASES_DEPOSITO } from '../../../js/depositos.js?v=20261112-1';
-        import { requerimientoDeposito } from '../../../js/requerimiento-deposito.js?v=20261228-4';
-        import { reciboDeposito } from '../../../js/recibo-deposito.js?v=20261228-4';
-        import { exportarReporteContrato } from '../../../js/reporte-contrato.js?v=20261228-4';
+        import { requerimientoDeposito } from '../../../js/requerimiento-deposito.js?v=20261228-6';
+        import { reciboDeposito } from '../../../js/recibo-deposito.js?v=20261228-6';
+        import { exportarReporteContrato } from '../../../js/reporte-contrato.js?v=20261228-6';
         import { alertasContrato, cuandoTxt, diasHasta, nivelDe, COLOR_NIVEL, COLOR_OTRA, TEXTO_NIVEL, VENTANA_DIAS, VENTANA_INCREMENTO_DIAS } from '../../../js/alertas-contrato.js?v=20261112-2';
 
         const app = document.getElementById('app');
@@ -596,7 +596,7 @@
             vista(snap.data());
         }
 
-        const esPagada = f => f.estadoPago === 'pagado' || f.estadoPago === 'pago_tarde';
+        const esPagada = f => ['pagado', 'pago_tarde', 'gracia'].includes(f.estadoPago);
         // Pone la renta que rige en cada mes en las facturas del contrato desde el mes de `desde`.
         // Las pagadas no se tocan (se reportan). Devuelve { actualizadas: [mes], pagadas: [mes] }.
         async function propagarRentaAFacturas(contrato, desde) {

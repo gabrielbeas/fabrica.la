@@ -1,10 +1,10 @@
 // Reporte completo de un contrato (botón «EXPORTAR REPORTE» de la carátula): junta en un solo documento todo lo del
 // arrendatario que el panel guarda: datos y condiciones, renta, pagos de renta, depósito, facturas, agua, seguro, CFE,
 // historial de cambios. Se arma al momento con lo que hay en Firestore y se imprime en hoja carta (Guardar como PDF).
-import { db } from './auth.js?v=20261117-1';
+import { db } from './auth.js?v=20261228-1';
 import { collection, getDocs, query, where } from 'https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js';
 import { cuentaDeposito, BASES_DEPOSITO } from './depositos.js?v=20261112-1';
-import { LOGO_URL } from './facturacion.js?v=20261228-4';
+import { LOGO_URL } from './facturacion.js?v=20261228-6';
 import { CSS_CABECERA, cabeceraExport, nombreArchivo, cssDoc, MARGEN_VERTICAL } from './export-cabecera.js?v=20261118-4';
 
 const MESES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
@@ -19,7 +19,7 @@ const fecha = f => {
   return m ? `${+m[3]} ${MESES[+m[2] - 1]} ${m[1]}` : String(f);
 };
 const mesTxt = ym => { const m = /^(\d{4})-(\d{2})$/.exec(ym || ''); return m ? `${MESES[+m[2] - 1]} ${m[1]}` : (ym || ''); };
-const ESTADOS = { pendiente: 'Pendiente', pagado: 'Pagado', pago_tarde: 'Pago tarde', en_proceso: 'En proceso' };
+const ESTADOS = { pendiente: 'Pendiente', pagado: 'Pagado', pago_tarde: 'Pago tarde', en_proceso: 'En proceso', gracia: 'Mes de gracia' };
 
 const seccion = (titulo, cuerpo) => `<section><h2>${esc(titulo)}</h2>${cuerpo}</section>`;
 const datos = pares => {

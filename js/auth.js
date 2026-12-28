@@ -168,11 +168,12 @@ export function getSeccionesPermitidas() {
     depositos:   { id: 'depositos',   nombre: 'Depósitos',        url: b + 'depositos/' },
     nuevosContratos: { id: 'nuevosContratos', nombre: 'Nuevos contratos', url: b + 'nuevos-contratos/' },
     pagosMensuales: { id: 'pagosMensuales', nombre: 'Pagos mensuales', url: b + 'pagos-mensuales/' },
-    tesoreria:   { id: 'tesoreria',   nombre: 'Tesorería',        url: b + 'tesoreria/' }
+    tesoreria:   { id: 'tesoreria',   nombre: 'Tesorería',        url: b + 'tesoreria/' },
+    reportes:    { id: 'reportes',    nombre: 'Reportes',         url: b + 'reportes/' }
   };
 
   const porRol = {
-    admin: ['inicio', 'directorio', 'locales', 'metrajes', 'nuevosContratos', 'facturacion', 'depositos', 'pagosMensuales', 'tesoreria', 'cajaChica', 'compras', 'agua', 'siapa', 'bitacora', 'calendarios', 'cfe', 'personal'],
+    admin: ['inicio', 'directorio', 'locales', 'metrajes', 'nuevosContratos', 'facturacion', 'depositos', 'pagosMensuales', 'tesoreria', 'reportes', 'cajaChica', 'compras', 'agua', 'siapa', 'bitacora', 'calendarios', 'cfe', 'personal'],
     operario: ['inicio', 'cajaChica', 'compras', 'agua', 'bitacora', 'calendarios']
   };
 

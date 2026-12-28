@@ -45,7 +45,7 @@
         tr.fila-f:hover td { background: var(--accion-suave); }
         select.estado { padding: 5px 8px; border-radius: 12px; border: 1px solid transparent; font-size: 12px; font-weight: 600; cursor: pointer; }
         .e-pendiente { background: var(--linea); color: var(--tinta-suave); } .e-proceso { background: var(--atencion-suave); color: var(--atencion); }
-        .e-pagado { background: var(--exito); color: var(--fondo); } select.estado option { background: var(--fondo); color: var(--tinta); } .e-tarde { background: var(--peligro-suave); color: var(--peligro); }
+        .e-pagado { background: var(--exito); color: var(--fondo); } select.estado option { background: var(--fondo); color: var(--tinta); } .e-tarde { background: var(--peligro-suave); color: var(--peligro); } .e-gracia { background: var(--accion-suave); color: var(--accion); }
         .aviso { color: var(--atencion); font-size: 12px; display: block; margin-top: 3px; }
         tfoot td { font-weight: 600; background: var(--fondo-hundido); border-top: 1px solid var(--linea); }
         .vacio { border: 1px dashed var(--borde-control); border-radius: 10px; padding: 30px; text-align: center; color: var(--tinta-suave); }
@@ -106,15 +106,15 @@
 
     <script type="module">
         import { selectorMes } from '../../../js/selector-mes.js?v=20261012-1';
-        import { crearNavbar } from '../../../js/navbar.js?v=20261204-1';
+        import { crearNavbar } from '../../../js/navbar.js?v=20261228-1';
         import { nombreArchivo } from '../../../js/export-cabecera.js?v=20261118-4';
-        import { isAuthenticated, esAdmin, getCurrentUser, db } from '../../../js/auth.js?v=20261117-1';
+        import { isAuthenticated, esAdmin, getCurrentUser, db } from '../../../js/auth.js?v=20261228-1';
         import { collection, getDocs, getDoc, setDoc, doc, writeBatch, updateDoc, query, where, serverTimestamp } from 'https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js';
         import {
-            ESTADOS, mesTxt, mesActual, mesMas, resumenCorte, dinero, esc, facturaId, IVA, r2, totales, generarFactura, contratosFacturables,
+            ESTADOS, opcionesEstado, mesTxt, mesActual, mesMas, resumenCorte, dinero, esc, facturaId, IVA, r2, totales, generarFactura, contratosFacturables,
             cargarConfigGeneral, MORATORIOS_DEFAULT, cargarLecturas, cargarFacturasMes, ordenLocales, cargarTodasLasFacturas, lecturasFacturadas, actualizarAguaEnFactura, conceptoAgua,
             documentoContadores, imprimirHojas, totalesFactura, normalizarCorreos, correoValido, calcGBD, conceptoGBDTxt, montosGBD, rentaDelMes
-        } from '../../../js/facturacion.js?v=20261228-4';
+        } from '../../../js/facturacion.js?v=20261228-6';
 
         const app = document.getElementById('app');
         let mes = new URLSearchParams(location.search).get('mes') || mesActual();
@@ -203,7 +203,7 @@
                                     <td class="num">${celdaAgua(f)}</td>
                                     <td class="num"><strong class="monto">${dinero(f.total)}</strong></td>
                                     <td><select class="estado ${ESTADOS[f.estadoPago]?.clase || ''}" data-id="${esc(f.id)}">
-                                        ${Object.entries(ESTADOS).map(([k, v]) => `<option value="${k}" ${k === f.estadoPago ? 'selected' : ''}>${v.txt}</option>`).join('')}
+                                        ${opcionesEstado(f.estadoPago).map(([k, v]) => `<option value="${k}" ${k === f.estadoPago ? 'selected' : ''}>${v.txt}</option>`).join('')}
                                     </select></td>
                                 </tr>`).join('')}
                         </tbody>
@@ -487,7 +487,7 @@
                     <td class="num"><span class="monto">${dinero(c.ivaTotal)}</span></td>
                     <td class="num"><strong class="monto">${dinero(c.total)}</strong>${c.retenciones ? `<span class="det-g monto" title="Retención ISR ${dinero(c.retIsr)} + retención IVA ${dinero(c.retIva)}">ret. −${dinero(c.retenciones)}</span>` : ''}</td>
                     <td><select class="estado ${ESTADOS[f.estadoPago]?.clase || ''}" data-gbd-estado="${esc(f.id)}">
-                        ${Object.entries(ESTADOS).map(([k, v]) => `<option value="${k}" ${k === f.estadoPago ? 'selected' : ''}>${v.txt}</option>`).join('')}</select></td>
+                        ${opcionesEstado(f.estadoPago).map(([k, v]) => `<option value="${k}" ${k === f.estadoPago ? 'selected' : ''}>${v.txt}</option>`).join('')}</select></td>
                 </tr>`;
             };
             el.innerHTML = `<div class="gbd-sec">
@@ -663,7 +663,7 @@
                 let cambiadas = 0;
                 facturas.forEach(f => {
                     const c = porId[f.contratoId];
-                    if (!c) return;
+                    if (!c || f.estadoPago === 'gracia') return;
                     const nuevo = actualizarAguaEnFactura(f, c, lecturas, lecturasFacturadas(todas, c, lecturas, f.id));
                     if (JSON.stringify(f.conceptos || []) === JSON.stringify(nuevo.conceptos)) return;
                     cambiadas++;

@@ -1,5 +1,5 @@
 // Facturación mensual a locatarios: cálculo y utilidades compartidas
-import { db } from './auth.js?v=20261117-1';
+import { db } from './auth.js?v=20261228-1';
 import { CSS_CABECERA, cabeceraExport, cssDoc, MARGEN_VERTICAL, MARGEN_HORIZONTAL } from './export-cabecera.js?v=20261118-4';
 import {
   collection, getDocs, getDoc, doc, query, where
@@ -10,12 +10,17 @@ export const BASURA_DEFAULT = { subtotal: 158.28, iva: 25.32, total: 183.60 };
 // Valores por defecto de facturacion_config/general; se cambian en Configuración
 export const MORATORIOS_DEFAULT = 0.05;   // sobre la renta sin IVA
 export const DIA_LIMITE_DEFAULT = 10;     // pagos después de este día son tarde
+/** Sin nada por cobrar: pagada, o en mes de gracia (factura en $0.00) */
+export const saldada = f => ['pagado', 'pago_tarde', 'gracia'].includes(f.estadoPago);
+/** Opciones del selector de estado. «Mes de gracia» solo sale si la factura ya lo es: cambiar el estado no borra importes */
+export const opcionesEstado = actual => Object.entries(ESTADOS).filter(([k]) => k !== 'gracia' || actual === 'gracia');
 
 export const ESTADOS = {
   pendiente:   { txt: 'Pendiente',       clase: 'e-pendiente' },
   en_proceso:  { txt: 'En proceso',      clase: 'e-proceso' },
   pagado:      { txt: 'Pagado a tiempo', clase: 'e-pagado' },
-  pago_tarde:  { txt: 'Pagado tarde',    clase: 'e-tarde' }
+  pago_tarde:  { txt: 'Pagado tarde',    clase: 'e-tarde' },
+  gracia:      { txt: 'Mes de gracia',   clase: 'e-gracia' }
 };
 
 const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
@@ -264,7 +269,7 @@ function respetaEmitido(original, calculado) {
  * `facturables` = contratos que se facturan (para detectar los que no tienen factura ese mes).
  */
 export function resumenCorte(facturas, facturables = []) {
-  const pagada = f => f.estadoPago === 'pagado' || f.estadoPago === 'pago_tarde';
+  const pagada = saldada;
   const total = f => totalesFactura(f).total || 0;
   const facturado = r2(facturas.reduce((s, f) => s + total(f), 0));
   const cobrado = r2(facturas.filter(pagada).reduce((s, f) => s + total(f), 0));
@@ -421,7 +426,7 @@ export function resumenHTML(facturas, contratosPorId = {}) {
         <th class="n">Subtotal</th><th class="n">IVA 16%</th><th class="n">Total</th></tr></thead>
       <tbody>
         ${filas.map(x => `<tr>
-          <td>${x.i}</td><td class="loc">${esc(localesDe(x.f, x.c))}</td><td>${esc(x.f.razonSocial)}</td>
+          <td>${x.i}</td><td class="loc">${esc(localesDe(x.f, x.c))}</td><td>${esc(x.f.razonSocial)}${x.f.estadoPago === 'gracia' ? ' <span class="peq">· mes de gracia</span>' : ''}</td>
           <td>${x.f.rfc || x.c.rfc ? esc(x.f.rfc || x.c.rfc) : '<span class="falta">FALTA</span>'}</td>
           ${mtdR(x.f._redactada, x.renta)}${mtdR(x.f._redactada, x.mora, false, true)}${mtdR(x.f._redactada, x.agua, false, true)}
           ${mtdR(x.f._redactada, x.basura, false, true)}${conOtros ? mtdR(x.f._redactada, x.otros, false, true) : ''}
@@ -569,7 +574,7 @@ export function documentoContadores(mes, facturas, contratosPorId = {}, { resume
   // Con resumen, cada ficha conserva el número que tiene en esa lista (las de GBD siguen la numeración de los locales);
   // sin resumen se numeran seguidas. Con una sola factura en todo el documento no se numera.
   const hayNumeros = facturas.length + gbd.length > 1;
-  const fichas = facturas.map((f, i) => ({ f, i })).filter(({ f }) => !f._redactada)
+  const fichas = facturas.map((f, i) => ({ f, i })).filter(({ f }) => !f._redactada && f.estadoPago !== 'gracia')
     .map(({ f, i }, k) => ({ f, n: hayNumeros ? (resumen ? i + 1 : k + 1) : '' }));
   const fichasGbd = gbd.map((f, i) => ({ f, i })).filter(({ f }) => !f._redactada)
     .map(({ f, i }, k) => ({ f, n: hayNumeros ? (resumen ? facturas.length + i + 1 : fichas.length + k + 1) : '' }));

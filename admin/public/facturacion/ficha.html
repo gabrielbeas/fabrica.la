@@ -59,7 +59,7 @@
         .hist a.act { background: var(--accion-suave); border-radius: var(--radio-sm); }
         .pill { font-size: 11px; padding: 2px 8px; border-radius: 10px; }
         .e-pendiente { background: var(--linea); color: var(--tinta-suave); } .e-proceso { background: var(--atencion-suave); color: var(--atencion); }
-        .e-pagado { background: var(--exito); color: var(--fondo); } select.estado option { background: var(--fondo); color: var(--tinta); } .e-tarde { background: var(--peligro-suave); color: var(--peligro); }
+        .e-pagado { background: var(--exito); color: var(--fondo); } select.estado option { background: var(--fondo); color: var(--tinta); } .e-tarde { background: var(--peligro-suave); color: var(--peligro); } .e-gracia { background: var(--accion-suave); color: var(--accion); }
         .ok { color: var(--exito); } .err { color: var(--peligro); }
         #msg { font-size: 14px; }
 
@@ -74,16 +74,16 @@
 
     <script type="module">
         import { selectorMes } from '../../../js/selector-mes.js?v=20261012-1';
-        import { crearNavbar } from '../../../js/navbar.js?v=20261204-1';
+        import { crearNavbar } from '../../../js/navbar.js?v=20261228-1';
         import { nombreArchivo } from '../../../js/export-cabecera.js?v=20261118-4';
         import '../../../js/dinero-input.js?v=20261028-1';
-        import { isAuthenticated, esAdmin, getCurrentUser, db } from '../../../js/auth.js?v=20261117-1';
+        import { isAuthenticated, esAdmin, getCurrentUser, db } from '../../../js/auth.js?v=20261228-1';
         import { doc, getDoc, setDoc, updateDoc, addDoc, collection, serverTimestamp } from 'https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js';
         import {
-            IVA, ESTADOS, mesTxt, mesActual, dinero, esc, r2, facturaId, generarFactura, totales,
+            IVA, ESTADOS, opcionesEstado, mesTxt, mesActual, dinero, esc, r2, facturaId, generarFactura, totales,
             cargarConfigGeneral, cargarLecturas, cargarFacturasContrato, lecturasFacturadas,
             documentoContadores, imprimirHojas, normalizarConceptos, normalizarCorreos, correoValido, CORREO_COPIA
-        } from '../../../js/facturacion.js?v=20261228-4';
+        } from '../../../js/facturacion.js?v=20261228-6';
 
         const app = document.getElementById('app');
         const params = new URLSearchParams(location.search);
@@ -271,7 +271,7 @@
                 </table>
                 <button class="btn-mini" id="agregar" style="margin-top:10px">+ Agregar concepto</button>
                 <div class="campos">
-                    <div><label>Estado de pago</label><select id="f_estado">${Object.entries(ESTADOS).map(([k, v]) => `<option value="${k}" ${k === factura.estadoPago ? 'selected' : ''}>${v.txt}</option>`).join('')}</select></div>
+                    <div><label>Estado de pago</label><select id="f_estado">${opcionesEstado(factura.estadoPago).map(([k, v]) => `<option value="${k}" ${k === factura.estadoPago ? 'selected' : ''}>${v.txt}</option>`).join('')}</select></div>
                     <div><label>Fecha de pago</label><input type="date" id="f_fechaPago" value="${esc(factura.fechaPago || '')}"></div>
                     <div><label>Folio de la factura (CFDI)</label><input type="text" id="f_folio" maxlength="30" value="${esc(factura.folio || '')}" placeholder="Ej. F-426"></div>
                     <div class="ancho"><label>Notas de esta factura</label><textarea id="f_notas" rows="2">${esc(factura.notas || '')}</textarea></div>

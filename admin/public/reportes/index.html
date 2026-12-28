@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
+    <title>Reportes - La Fábrica de Chocolate</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='16' fill='%231f4e79'/><text x='50' y='64' text-anchor='middle' font-family='Roboto,Arial,sans-serif' font-weight='900' font-size='40' textLength='88' lengthAdjust='spacingAndGlyphs' fill='white'>LFdC</text></svg>">
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=20261006">
+    <meta name="apple-mobile-web-app-title" content="LFdC">
+    <link rel="stylesheet" href="../css/panel.css?v=20261204-1">
+    <style>
+        /* Solo lo propio de Reportes; lo demás viene de panel.css (sistema «Panel LFdC») */
+        body { margin: 0; background: var(--fondo); color: var(--tinta); font-family: var(--font-sans); font-size: 15px; line-height: 22px; }
+        .main { max-width: 1300px; margin: 0 auto; padding: 30px 20px 60px; }
+        h1 { font-size: 26px; margin: 0 0 4px; }
+        h2 { font-size: 16px; margin: 34px 0 12px; }
+        .sub { color: var(--tinta-suave); font-size: 14px; margin: 0; }
+        .cabeza { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; flex-wrap: wrap; margin-bottom: 20px; }
+        .anios { display: flex; flex-wrap: wrap; border: 1px solid var(--borde-control); border-radius: var(--radio-md); overflow: hidden; }
+        .anios button { font: inherit; font-size: 14px; border: none; border-right: 1px solid var(--linea); background: var(--fondo); color: var(--tinta); padding: 7px 14px; cursor: pointer; }
+        .anios button:last-child { border-right: none; }
+        .anios button:hover { background: var(--accion-suave); }
+        .anios button[aria-pressed="true"] { background: var(--accion); color: var(--fondo); font-weight: 700; }
+
+        .tarjetas { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px; }
+        .tarjeta { border: 1px solid var(--linea); border-radius: 10px; padding: 14px 16px; }
+        .tarjeta .et { font-size: 12px; color: var(--tinta-suave); text-transform: uppercase; letter-spacing: .04em; }
+        .tarjeta .val { font-size: 23px; font-weight: 700; margin-top: 6px; font-variant-numeric: tabular-nums; }
+        .tarjeta .det { font-size: 12px; color: var(--tinta-suave); margin-top: 4px; line-height: 17px; }
+        .tarjeta.alerta .val { color: var(--peligro); }
+        .sube { color: var(--exito); font-weight: 700; } .baja { color: var(--peligro); font-weight: 700; }
+
+        .grafica { border: 1px solid var(--linea); border-radius: 10px; padding: 14px 16px 10px; }
+        .leyenda { display: flex; gap: 16px; flex-wrap: wrap; font-size: 12px; color: var(--tinta-suave); margin: 0 0 12px; }
+        .leyenda i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; }
+        .lienzo { position: relative; height: 240px; margin: 8px 0 26px 58px; }
+        .rejilla { position: absolute; left: 0; right: 0; border-top: 1px solid var(--linea); }
+        .rejilla span { position: absolute; right: calc(100% + 8px); top: -8px; font-size: 11px; line-height: 16px; color: var(--tinta-suave); white-space: nowrap; }
+        .columnas { position: absolute; inset: 0; display: flex; align-items: stretch; }
+        .col { flex: 1 1 0; min-width: 0; position: relative; display: flex; align-items: flex-end; justify-content: center; gap: 2px; padding: 0 3%; }
+        .col:hover, .col:focus-visible { background: rgba(31, 78, 121, .07); outline: none; }
+        .col b { display: block; flex: 1 1 0; max-width: 26px; border-radius: 4px 4px 0 0; }
+        .col em { position: absolute; top: 100%; left: 50%; transform: translateX(-50%); margin-top: 6px; font-style: normal; font-size: 11px; line-height: 16px; color: var(--tinta-suave); white-space: nowrap; }
+        .lienzo.fina .col { padding: 0 1px; }
+        .globo { position: fixed; z-index: 30; pointer-events: none; background: var(--fondo-elevado); border: 1px solid var(--linea); box-shadow: 0 6px 20px rgba(27, 36, 48, .14); border-radius: var(--radio-md); padding: 8px 12px; font-size: 12px; line-height: 18px; min-width: 170px; }
+        .globo strong { display: block; margin-bottom: 2px; }
+        .globo div { display: flex; justify-content: space-between; gap: 14px; font-variant-numeric: tabular-nums; }
+        .globo i { display: inline-block; width: 8px; height: 8px; border-radius: 2px; margin-right: 6px; }
+        details { margin-top: 4px; font-size: 13px; }
+        summary { cursor: pointer; color: var(--accion); }
+
+        .tabla-wrap { overflow-x: auto; border: 1px solid var(--linea); border-radius: 10px; }
+        details .tabla-wrap { margin-top: 8px; }
+        table.rp { width: 100%; border-collapse: collapse; font-size: 13px; }
+        table.rp th { text-align: left; font-size: 11px; font-weight: 700; color: var(--tinta-suave); text-transform: uppercase; letter-spacing: .04em; padding: 9px 10px; background: var(--fondo-hundido); border-bottom: 1px solid var(--linea); white-space: nowrap; }
+        table.rp th button { font: inherit; text-transform: inherit; letter-spacing: inherit; color: inherit; background: none; border: none; padding: 0; cursor: pointer; }
+        table.rp th button:hover { color: var(--accion); }
+        table.rp td { padding: 8px 10px; border-bottom: 1px solid var(--fondo-hundido); }
+        table.rp .n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+        table.rp tr.tot td { font-weight: 700; background: var(--fondo-hundido); border-bottom: none; }
+        table.rp a { color: var(--tinta); text-decoration: none; }
+        table.rp a:hover { color: var(--accion); text-decoration: underline; }
+        .rojo { color: var(--peligro); }
+        .listas { display: grid; grid-template-columns: repeat(auto-fit, minmax(330px, 1fr)); gap: 14px; margin-top: 14px; }
+        .lista h3 { font-size: 13px; margin: 0 0 6px; }
+        .lista .tabla-wrap td:first-child { white-space: normal; }
+        .nada { color: var(--tinta-suave); font-size: 13px; border: 1px solid var(--linea); border-radius: 10px; padding: 14px 16px; }
+        .cargando { color: var(--tinta-suave); text-align: center; padding: 40px 16px; }
+        .err { color: var(--peligro); }
+        .pie { color: var(--tinta-suave); font-size: 13px; margin-top: 22px; }
+        @media (max-width: 700px) {
+            .lienzo { height: 190px; margin-left: 48px; }
+            .col em { font-size: 9px; }
+            .col { padding: 0 1px; gap: 1px; }
+            .listas { grid-template-columns: 1fr; }
+            .anios button { padding: 6px 10px; font-size: 13px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="main" id="app"><div class="cargando">Cargando...</div></div>
+
+    <script type="module">
+        import { crearNavbar } from '../../../js/navbar.js?v=20261228-1';
+        import { isAuthenticated, esAdmin, db, basePath } from '../../../js/auth.js?v=20261228-1';
+        import { ESTADOS, dinero, esc, r2, totalesFactura, calcGBD, cargarConfigGeneral, contratoEnMes, rentaDelMes } from '../../../js/facturacion.js?v=20261228-6';
+        import { cuentaDeposito } from '../../../js/depositos.js?v=20261112-1';
+        import { collection, getDocs } from 'https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js';
+
+        const app = document.getElementById('app');
+        const MESES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+        const COLOR = { actual: '#3a7abf', anterior: '#b8bfc8', cobrado: '#2e7d32', gbd: '#8a5bb0' };
+        const hoy = new Date();
+        const hoyISO = new Date(hoy.getTime() - hoy.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+        const mesHoy = hoyISO.slice(0, 7);
+        let filas = [], gbd = [], gbdAntes = [], contratos = [], diaLimite = 10, anios = [];
+        let ver = new URLSearchParams(location.search).get('anio');
+        let orden = { col: 'facturado', dir: -1 };
+
+        if (!isAuthenticated()) {
+            window.location.href = '/login.html';
+        } else {
+            crearNavbar();
+            if (!esAdmin()) app.innerHTML = '<h1>Acceso restringido</h1>';
+            else cargar();
+        }
+
+        async function cargar() {
+            try {
+                const [sf, sc, sg, config] = await Promise.all([getDocs(collection(db, 'facturas')), getDocs(collection(db, 'contratos')), getDocs(collection(db, 'facturas_gbd')), cargarConfigGeneral()]);
+                diaLimite = Number(config.diaLimitePago) || 10;
+                contratos = sc.docs.map(d => ({ id: d.id, ...d.data() }));
+                filas = sf.docs.map(d => preparar(d.data()));
+                gbd = sg.docs.map(d => d.data()).filter(f => f.tipo === 'renta').map(prepararGBD);
+                anios = [...new Set(filas.map(f => f.anio))].sort();
+                // La renta a GBD de meses anteriores a la primera factura de inquilinos no se cuenta: restaría sin tener contra qué
+                const primerMes = filas.reduce((m, f) => (!m || f.mes < m ? f.mes : m), '');
+                gbdAntes = gbd.filter(f => f.mes < primerMes).sort((a, b) => a.mes.localeCompare(b.mes));
+                gbd = gbd.filter(f => f.mes >= primerMes);
+                if (ver !== 'todo') ver = anios.includes(+ver) ? +ver : (anios.includes(hoy.getFullYear()) ? hoy.getFullYear() : anios.at(-1));
+                render();
+            } catch (err) {
+                console.error(err);
+                app.innerHTML = `<p class="err">No se pudo cargar: ${esc(err.message)}</p>`;
+            }
+        }
+
+        // Una factura reducida a lo que usa el reporte. «Vencida» = sin pagar y ya pasó el día límite de su mes.
+        function preparar(f) {
+            const total = totalesFactura(f).total || 0;
+            const tarde = f.estadoPago === 'pago_tarde';
+            const pagada = f.estadoPago === 'pagado' || tarde;
+            const saldada = pagada || f.estadoPago === 'gracia';
+            const vencida = !saldada && (f.mes < mesHoy || (f.mes === mesHoy && hoy.getDate() > diaLimite));
+            return { mes: f.mes, anio: +f.mes.slice(0, 4), m: +f.mes.slice(5, 7), total, pagada, tarde, saldada, vencida,
+                contratoId: f.contratoId, nombre: f.razonSocial || ESTADOS[f.estadoPago]?.txt || '', locales: f.locales || [] };
+        }
+
+        function sumar(lista) {
+            const s = { facturado: 0, cobrado: 0, porCobrar: 0, vencido: 0, aTiempo: 0, tarde: 0, vencidas: 0 };
+            lista.forEach(f => {
+                s.facturado += f.total;
+                if (f.pagada) s.cobrado += f.total; else if (!f.saldada) s.porCobrar += f.total;
+                if (f.vencida) s.vencido += f.total;
+                if (f.total > 0) {
+                    if (f.tarde) s.tarde++; else if (f.pagada) s.aTiempo++; else if (f.vencida) s.vencidas++;
+                }
+            });
+            ['facturado', 'cobrado', 'porCobrar', 'vencido'].forEach(k => { s[k] = r2(s[k]); });
+            const exigibles = s.aTiempo + s.tarde + s.vencidas;
+            s.pct = exigibles ? s.aTiempo / exigibles * 100 : null;
+            return s;
+        }
+
+        // Renta que se paga a GBD (sin el préstamo). «costo» = lo que se le paga más las retenciones que van al SAT.
+        function prepararGBD(f) {
+            const c = calcGBD(f);
+            return { mes: f.mes, anio: +f.mes.slice(0, 4), m: +f.mes.slice(5, 7), total: c.total, ret: c.retenciones, costo: r2(c.total + c.retenciones),
+                sinIva: c.subtotal, pagada: f.estadoPago === 'pagado' || f.estadoPago === 'pago_tarde' };
+        }
+
+        function sumarGBD(lista) {
+            const s = { pagado: 0, ret: 0, costo: 0, costoFacturado: 0, porPagar: 0 };
+            lista.forEach(f => {
+                s.costoFacturado += f.costo;
+                if (f.pagada) { s.pagado += f.total; s.ret += f.ret; s.costo += f.costo; } else s.porPagar += f.total;
+            });
+            Object.keys(s).forEach(k => { s[k] = r2(s[k]); });
+            return s;
+        }
+
+        const resta = n => n > 0 ? `−${dinero(n)}` : dinero(0);
+
+        // Aviso de la renta a GBD que queda fuera (de todos los años o de uno)
+        function notaGBDAntes(anio) {
+            const l = gbdAntes.filter(f => anio === undefined || f.anio === anio);
+            if (!l.length) return '';
+            const s = sumarGBD(l), a = l[0], z = l.at(-1);
+            const mesTxtCorto = f => `${MESES[f.m - 1]} ${f.anio}`;
+            const rango = a.mes === z.mes ? mesTxtCorto(a) : `${a.anio === z.anio ? MESES[a.m - 1] : mesTxtCorto(a)}–${mesTxtCorto(z)}`;
+            return `<p style="margin:8px 0 0;font-size:12px;color:var(--tinta-suave)">No se cuenta la renta a GBD de ${rango} (${dinero(s.pagado)} pagados y ${dinero(s.ret)} de retenciones${s.porPagar > 0 ? `, ${dinero(s.porPagar)} por pagar` : ''}): el panel no tiene rentas cobradas de esos meses.</p>`;
+        }
+
+        function tarjetasGBD(cobrado, g, detPagado) {
+            const queda = r2(cobrado - g.costo);
+            return `<div class="tarjetas" style="margin-top:14px">
+                ${tarjeta('Pagado a GBD', dinero(g.pagado), detPagado + (g.porPagar > 0 ? `${detPagado ? ' · ' : ''}${dinero(g.porPagar)} por pagar` : ''))}
+                ${tarjeta('Retenciones de esa renta', dinero(g.ret), 'ISR e IVA, para el SAT')}
+                ${tarjeta('Queda de lo cobrado', dinero(queda), cobrado > 0 ? `Cobrado menos renta y retenciones: ${Math.round(queda / cobrado * 100)} %` : 'Todavía no hay cobros')}
+            </div>`;
+        }
+
+        const mesesDe = a => [...new Set(filas.filter(f => f.anio === a).map(f => f.m))].sort((x, y) => x - y);
+        const rangoTxt = ms => !ms.length ? '' : ms.length === 1 ? MESES[ms[0] - 1] : `${MESES[ms[0] - 1]}–${MESES[ms.at(-1) - 1]}`;
+        const etiquetaAnio = a => { const ms = mesesDe(a); return ms.length === 12 ? String(a) : `${a} (${rangoTxt(ms)})`; };
+        const corto = n => n >= 1e6 ? `$${+(n / 1e6).toFixed(1)} M` : n >= 1e3 ? `$${Math.round(n / 1e3)} mil` : `$${Math.round(n)}`;
+        const pctTxt = p => p === null ? '–' : `${Math.round(p)} %`;
+
+        // ---------- Gráfica de barras agrupadas (una barra por serie, lado a lado) ----------
+        function grafica(id, grupos, series, { fina = false } = {}) {
+            const max = Math.max(1, ...grupos.flatMap(g => g.valores.map(v => v || 0)));
+            const base = 10 ** Math.floor(Math.log10(max / 4));
+            const paso = [1, 2, 2.5, 5, 10].map(x => x * base).find(x => x * 4 >= max);
+            const tope = paso * Math.ceil(max / paso);
+            const lineas = [];
+            for (let v = 0; v <= tope + 1; v += paso) lineas.push(`<div class="rejilla" style="bottom:${v / tope * 100}%"><span>${corto(v)}</span></div>`);
+            return `${series.length > 1 ? `<div class="leyenda">${series.map(s => `<span><i style="background:${s.color}"></i>${esc(s.nombre)}</span>`).join('')}</div>` : ''}
+                <div class="lienzo ${fina ? 'fina' : ''}" id="${id}">${lineas.join('')}<div class="columnas">${grupos.map((g, i) => `
+                    <div class="col" tabindex="0" data-i="${i}" aria-label="${esc(g.titulo + ': ' + series.map((s, k) => `${s.nombre} ${g.valores[k] === null ? 'sin datos' : dinero(g.valores[k])}`).join(', '))}">
+                        ${series.map((s, k) => `<b style="background:${s.color};height:${(g.valores[k] || 0) / tope * 100}%"></b>`).join('')}
+                        ${g.eje ? `<em>${esc(g.eje)}</em>` : ''}
+                    </div>`).join('')}</div></div>`;
+        }
+
+        function globos(id, grupos, series) {
+            const cont = document.getElementById(id);
+            if (!cont) return;
+            let globo = null;
+            const quitar = () => { globo?.remove(); globo = null; };
+            cont.querySelectorAll('.col').forEach(col => {
+                const g = grupos[+col.dataset.i];
+                const mostrar = () => {
+                    quitar();
+                    globo = document.createElement('div');
+                    globo.className = 'globo';
+                    globo.innerHTML = `<strong>${esc(g.titulo)}</strong>${series.map((s, k) => `<div><span><i style="background:${s.color}"></i>${esc(s.nombre)}</span><span>${g.valores[k] === null ? '–' : dinero(g.valores[k])}</span></div>`).join('')}`;
+                    document.body.appendChild(globo);
+                    const r = col.getBoundingClientRect(), w = globo.offsetWidth;
+                    globo.style.left = `${Math.max(8, Math.min(window.innerWidth - w - 8, r.left + r.width / 2 - w / 2))}px`;
+                    globo.style.top = `${Math.max(8, r.top - globo.offsetHeight + 24)}px`;
+                };
+                col.addEventListener('pointerenter', mostrar);
+                col.addEventListener('focus', mostrar);
+                col.addEventListener('pointerleave', quitar);
+                col.addEventListener('blur', quitar);
+            });
+        }
+
+        // ---------- Por contrato (un mismo subarrendatario con dos contratos sale en dos filas) ----------
+        function porContrato(lista) {
+            const grupos = new Map();
+            [...lista].sort((a, b) => a.mes.localeCompare(b.mes)).forEach(f => {
+                const g = grupos.get(f.contratoId) || { lista: [] };
+                Object.assign(g, { nombre: f.nombre, contratoId: f.contratoId });
+                g.lista.push(f);
+                grupos.set(f.contratoId, g);
+            });
+            return [...grupos.values()].map(g => {
+                const locales = [...new Set(g.lista.flatMap(f => f.locales).map(String))].sort((a, b) => parseInt(a) - parseInt(b));
+                return { ...g, ...sumar(g.lista), localesTxt: locales.join(', '), primero: parseInt(locales[0]) || 999 };
+            });
+        }
+
+        const COLUMNAS = [
+            ['nombre', 'Subarrendatario', ''], ['primero', 'Locales', ''], ['facturado', 'Facturado', 'n'], ['cobrado', 'Cobrado', 'n'],
+            ['porCobrar', 'Por cobrar', 'n'], ['tarde', 'Pagos tarde', 'n'], ['pct', 'A tiempo', 'n']
+        ];
+
+        function tablaContratos(lista, listaGBD) {
+            const rs = porContrato(lista), t = sumar(lista), g = sumarGBD(listaGBD);
+            rs.sort((a, b) => (typeof a[orden.col] === 'string' ? a[orden.col].localeCompare(b[orden.col], 'es') : (a[orden.col] ?? -1) - (b[orden.col] ?? -1)) * orden.dir);
+            const conContrato = new Set(contratos.map(c => c.id));
+            return `<div class="tabla-wrap"><table class="rp">
+                <thead><tr>${COLUMNAS.map(([k, txt, cl]) => `<th class="${cl}"><button type="button" data-orden="${k}">${txt}${orden.col === k ? (orden.dir > 0 ? ' ▲' : ' ▼') : ''}</button></th>`).join('')}</tr></thead>
+                <tbody>${rs.map(r => `<tr>
+                    <td>${conContrato.has(r.contratoId) ? `<a href="${basePath()}locales/caratula.html?id=${encodeURIComponent(r.contratoId)}">${esc(r.nombre)}</a>` : esc(r.nombre)}</td>
+                    <td>${esc(r.localesTxt)}</td><td class="n">${dinero(r.facturado)}</td><td class="n">${dinero(r.cobrado)}</td>
+                    <td class="n ${r.vencido > 0 ? 'rojo' : ''}">${dinero(r.porCobrar)}</td><td class="n">${r.tarde}</td><td class="n">${pctTxt(r.pct)}</td></tr>`).join('')}
+                    <tr class="tot"><td colspan="2">Total</td><td class="n">${dinero(t.facturado)}</td><td class="n">${dinero(t.cobrado)}</td><td class="n">${dinero(t.porCobrar)}</td><td class="n">${t.tarde}</td><td class="n">${pctTxt(t.pct)}</td></tr>
+                    <tr><td colspan="2">Renta a GBD y retenciones</td><td class="n">${resta(g.costoFacturado)}</td><td class="n">${resta(g.costo)}</td><td colspan="3"></td></tr>
+                    <tr class="tot"><td colspan="2">Queda</td><td class="n">${dinero(r2(t.facturado - g.costoFacturado))}</td><td class="n">${dinero(r2(t.cobrado - g.costo))}</td><td colspan="3"></td></tr>
+                </tbody></table></div>`;
+        }
+
+        // ---------- Tarjetas ----------
+        const tarjeta = (et, val, det, clase = '') => `<div class="tarjeta ${clase}"><div class="et">${et}</div><div class="val">${val}</div><div class="det">${det}</div></div>`;
+
+        // Cambio contra el año anterior, solo sobre los meses que existen en los dos
+        function cambio(actual, antes, anterior, rango) {
+            if (!antes) return `Sin ${anterior} para comparar`;
+            const p = (actual - antes) / antes * 100;
+            return `<span class="${p >= 0 ? 'sube' : 'baja'}">${p >= 0 ? '+' : ''}${p.toFixed(1)} %</span> contra ${anterior} (${rango})`;
+        }
+
+        // ---------- Vista de un año ----------
+        function vistaAnio(a) {
+            const delAnio = filas.filter(f => f.anio === a), t = sumar(delAnio);
+            const prev = a - 1, hayPrev = anios.includes(prev);
+            const comunes = hayPrev ? mesesDe(a).filter(m => mesesDe(prev).includes(m)) : [];
+            const enComunes = y => sumar(filas.filter(f => f.anio === y && comunes.includes(f.m)));
+            const act = enComunes(a), ant = enComunes(prev), rango = rangoTxt(comunes);
+            const comp = k => cambio(act[k], ant[k], prev, rango);
+            // Lo cobrado solo se compara en meses que ya vencieron: un mes recién emitido no es una caída
+            const exigible = m => { const mes = `${a}-${String(m).padStart(2, '0')}`; return mes < mesHoy || (mes === mesHoy && hoy.getDate() > diaLimite); };
+            const vencidos = comunes.filter(exigible);
+            const cobradoEn = y => sumar(filas.filter(f => f.anio === y && vencidos.includes(f.m))).cobrado;
+            const compCobrado = hayPrev && !vencidos.length ? 'Todavía no vence ningún mes para comparar' : cambio(cobradoEn(a), cobradoEn(prev), prev, rangoTxt(vencidos));
+            const puntos = act.pct !== null && ant.pct !== null ? Math.round(act.pct - ant.pct) : null;
+            const series = [...(hayPrev ? [{ nombre: String(prev), color: COLOR.anterior }] : []), { nombre: String(a), color: COLOR.actual }];
+            const delMes = (y, m) => { const l = filas.filter(f => f.anio === y && f.m === m); return l.length ? sumar(l).facturado : null; };
+            const grupos = MESES.map((m, i) => ({ eje: m, titulo: `${m} ${a}`, valores: [...(hayPrev ? [delMes(prev, i + 1)] : []), delMes(a, i + 1)] }));
+            const gbdAnio = gbd.filter(f => f.anio === a), g = sumarGBD(gbdAnio);
+            const pagadoEn = y => sumarGBD(gbd.filter(f => f.anio === y && vencidos.includes(f.m))).pagado;
+            const compGBD = !hayPrev ? '' : !vencidos.length ? 'Todavía no vence ningún mes para comparar' : cambio(pagadoEn(a), pagadoEn(prev), prev, rangoTxt(vencidos)).replace(/ class="(sube|baja)"/, '');
+            const seriesGBD = [{ nombre: 'Cobrado', color: COLOR.cobrado }, { nombre: 'Pagado a GBD', color: COLOR.gbd }];
+            const porMes = MESES.map((m, i) => {
+                const l = delAnio.filter(f => f.m === i + 1), lg = gbdAnio.filter(f => f.m === i + 1);
+                const c = l.length ? sumar(l).cobrado : null, x = lg.length ? sumarGBD(lg) : null;
+                return { eje: m, titulo: `${m} ${a}`, valores: [c, x ? x.pagado : null], ret: x ? x.ret : null, queda: l.length || lg.length ? r2((c || 0) - (x ? x.costo : 0)) : null };
+            });
+            const celda = v => `<td class="n">${v === null ? '–' : dinero(v)}</td>`;
+            return {
+                html: `
+                    <div class="tarjetas">
+                        ${tarjeta(`Facturado ${etiquetaAnio(a)}`, dinero(t.facturado), comp('facturado'))}
+                        ${tarjeta('Cobrado', dinero(t.cobrado), compCobrado)}
+                        ${tarjeta('Por cobrar', dinero(t.porCobrar), t.vencido > 0 ? `${dinero(t.vencido)} ya vencido` : t.porCobrar > 0 ? 'Todavía no vence' : 'Todo cobrado', t.vencido > 0 ? 'alerta' : '')}
+                        ${tarjeta('Pagado a tiempo', pctTxt(t.pct), `${t.tarde} pago${t.tarde === 1 ? '' : 's'} tarde${puntos === null ? '' : ` · ${puntos >= 0 ? '+' : ''}${puntos} puntos contra ${prev}`}`)}
+                    </div>
+                    ${tarjetasGBD(t.cobrado, g, compGBD)}
+                    ${notaGBDAntes(a)}
+                    <h2>Facturado por mes</h2>
+                    <div class="grafica">${grafica('g-mes', grupos, series)}
+                        <details><summary>Ver en tabla</summary><div class="tabla-wrap"><table class="rp">
+                            <thead><tr><th>Mes</th>${series.map(s => `<th class="n">${s.nombre}</th>`).join('')}</tr></thead>
+                            <tbody>${grupos.map(g => `<tr><td>${g.eje}</td>${g.valores.map(v => `<td class="n">${v === null ? '–' : dinero(v)}</td>`).join('')}</tr>`).join('')}</tbody>
+                        </table></div></details>
+                    </div>
+                    <h2>Cobrado y renta a GBD por mes · ${a}</h2>
+                    <div class="grafica">${grafica('g-gbd', porMes, seriesGBD)}
+                        <details><summary>Ver en tabla</summary><div class="tabla-wrap"><table class="rp">
+                            <thead><tr><th>Mes</th><th class="n">Cobrado</th><th class="n">Pagado a GBD</th><th class="n">Retenciones</th><th class="n">Queda</th></tr></thead>
+                            <tbody>${porMes.map(x => `<tr><td>${x.eje}</td>${celda(x.valores[0])}${celda(x.valores[1])}${celda(x.ret)}${celda(x.queda)}</tr>`).join('')}</tbody>
+                        </table></div></details>
+                    </div>
+                    <h2>Por contrato · ${a}</h2>
+                    ${tablaContratos(delAnio, gbdAnio)}`,
+                activar: () => { globos('g-mes', grupos, series); globos('g-gbd', porMes, seriesGBD); }
+            };
+        }
+
+        // ---------- Vista histórica ----------
+        function vistaTodo() {
+            const t = sumar(filas);
+            const g = sumarGBD(gbd);
+            const porAnio = anios.map(a => ({ a, ...sumar(filas.filter(f => f.anio === a)), gbd: sumarGBD(gbd.filter(f => f.anio === a)) }));
+            const series = [{ nombre: 'Facturado', color: COLOR.actual }, { nombre: 'Cobrado', color: COLOR.cobrado }, { nombre: 'Pagado a GBD', color: COLOR.gbd }];
+            const gAnios = porAnio.map(x => ({ eje: String(x.a), titulo: etiquetaAnio(x.a), valores: [x.facturado, x.cobrado, x.gbd.pagado] }));
+            const serieMes = [{ nombre: 'Facturado', color: COLOR.actual }, { nombre: 'Pagado a GBD', color: COLOR.gbd }];
+            const meses = [...new Set(filas.map(f => f.mes))].sort();
+            const gMeses = meses.map((mes, i) => ({ eje: i === 0 || mes.endsWith('-01') ? mes.slice(0, 4) : '', titulo: `${MESES[+mes.slice(5) - 1]} ${mes.slice(0, 4)}`, valores: [sumar(filas.filter(f => f.mes === mes)).facturado, sumarGBD(gbd.filter(f => f.mes === mes)).pagado] }));
+            return {
+                html: `
+                    <div class="tarjetas">
+                        ${tarjeta('Facturado desde ' + gMeses[0].titulo, dinero(t.facturado), `${meses.length} meses`)}
+                        ${tarjeta('Cobrado', dinero(t.cobrado), t.facturado ? `${(t.cobrado / t.facturado * 100).toFixed(1)} % de lo facturado` : '')}
+                        ${tarjeta('Por cobrar', dinero(t.porCobrar), t.vencido > 0 ? `${dinero(t.vencido)} ya vencido` : 'Nada vencido', t.vencido > 0 ? 'alerta' : '')}
+                        ${tarjeta('Pagado a tiempo', pctTxt(t.pct), `${t.tarde} pagos tarde`)}
+                    </div>
+                    ${tarjetasGBD(t.cobrado, g, '')}
+                    ${notaGBDAntes()}
+                    <h2>Por año</h2>
+                    <div class="grafica">${grafica('g-anios', gAnios, series)}</div>
+                    <div class="tabla-wrap" style="margin-top:14px"><table class="rp">
+                        <thead><tr><th>Año</th><th class="n">Facturado</th><th class="n">Cobrado</th><th class="n">Por cobrar</th><th class="n">Pagado a GBD</th><th class="n">Retenciones</th><th class="n">Queda</th><th class="n">Pagos tarde</th><th class="n">A tiempo</th></tr></thead>
+                        <tbody>${porAnio.map(x => `<tr><td>${etiquetaAnio(x.a)}</td><td class="n">${dinero(x.facturado)}</td><td class="n">${dinero(x.cobrado)}</td><td class="n">${dinero(x.porCobrar)}</td><td class="n">${dinero(x.gbd.pagado)}</td><td class="n">${dinero(x.gbd.ret)}</td><td class="n">${dinero(r2(x.cobrado - x.gbd.costo))}</td><td class="n">${x.tarde}</td><td class="n">${pctTxt(x.pct)}</td></tr>`).join('')}</tbody>
+                    </table></div>
+                    <h2>Facturado y renta a GBD mes a mes</h2>
+                    <div class="grafica">${grafica('g-todos', gMeses, serieMes, { fina: true })}</div>
+                    <h2>Por contrato · desde ${gMeses[0].titulo}</h2>
+                    ${tablaContratos(filas, gbd)}`,
+                activar: () => { globos('g-anios', gAnios, series); globos('g-todos', gMeses, serieMes); }
+            };
+        }
+
+        // ---------- Hoy (no cambia con el año) ----------
+        const diasHasta = f => Math.round((new Date(f + 'T00:00:00') - new Date(hoyISO + 'T00:00:00')) / 86400000);
+        const fechaCorta = f => `${+f.slice(8)} ${MESES[+f.slice(5, 7) - 1]} ${f.slice(0, 4)}`;
+        const esFecha = f => /^\d{4}-\d{2}-\d{2}$/.test(f || '');
+
+        function seccionHoy() {
+            // Fuera: los contratos de GBD y el local propio
+            const rentables = contratos.filter(c => !/gbd/i.test(c.tipo || ''));
+            const activos = rentables.filter(c => !c.propio && c.estado !== 'terminado' && contratoEnMes(c, mesHoy));
+            const num = (a, b) => parseInt(a) - parseInt(b);
+            const todos = [...new Set(rentables.flatMap(c => c.locales || []).map(String))].sort(num);
+            const propios = new Set(rentables.filter(c => c.propio).flatMap(c => c.locales || []).map(String));
+            const ocupados = new Set(activos.flatMap(c => c.locales || []).map(String));
+            const deRenta = todos.filter(l => !propios.has(l)), libres = deRenta.filter(l => !ocupados.has(l));
+            const renta = r2(activos.reduce((s, c) => s + rentaDelMes(c, mesHoy).renta, 0));
+            const depositos = activos.map(c => ({ c, saldo: cuentaDeposito(c).saldo })).filter(x => x.saldo > 0.005).sort((a, b) => b.saldo - a.saldo);
+            const vencidas = filas.filter(f => f.vencida);
+            const link = c => `<a href="${basePath()}locales/caratula.html?id=${encodeURIComponent(c.id)}">${esc(c.razonSocial || c.id)}</a><div style="font-size:11px;color:var(--tinta-suave)">Locales ${esc((c.locales || []).join(', '))}</div>`;
+            const proximos = (campo, dias) => activos.filter(c => esFecha(c[campo]) && diasHasta(c[campo]) <= dias).sort((a, b) => a[campo].localeCompare(b[campo]));
+            const cuando = f => { const d = diasHasta(f); return d < 0 ? `<span class="rojo">hace ${-d} días</span>` : d === 0 ? 'hoy' : `en ${d} días`; };
+            const lista = (titulo, cabeza, filasHtml, vacio) => `<div class="lista"><h3>${titulo}</h3>${filasHtml.length
+                ? `<div class="tabla-wrap"><table class="rp"><thead><tr>${cabeza}</tr></thead><tbody>${filasHtml.join('')}</tbody></table></div>`
+                : `<div class="nada">${vacio}</div>`}</div>`;
+            const porFecha = campo => c => `<tr><td>${link(c)}</td><td>${fechaCorta(c[campo])}</td><td class="n">${cuando(c[campo])}</td></tr>`;
+            const gbdMes = gbd.filter(f => f.mes === mesHoy);
+            const gbdHoy = r2(gbdMes.reduce((s, f) => s + f.total, 0)), gbdSinIva = r2(gbdMes.reduce((s, f) => s + f.sinIva, 0));
+            const atrasados = [...gbdAntes, ...gbd].filter(f => f.mes < mesHoy && !f.pagada).map(f => f.mes).sort();
+            const mesTexto = m => `${MESES[+m.slice(5) - 1]} ${m.slice(0, 4)}`;
+            const estadoGBD = !gbdMes.length ? 'Sin factura de GBD este mes' : gbdMes.every(f => f.pagada) ? 'Pagada' : 'Por pagar';
+            return `
+                <h2>Hoy · ${fechaCorta(hoyISO)}</h2>
+                <div class="tarjetas">
+                    ${tarjeta('Locales rentados', `${deRenta.length - libres.length} de ${deRenta.length}`, libres.length ? `Libres: ${esc(libres.join(', '))}` : 'Sin locales libres')}
+                    ${tarjeta('Renta mensual vigente', dinero(renta), gbdSinIva ? `Sin IVA; la renta a GBD es ${dinero(gbdSinIva)}` : 'Sin IVA, contratos activos')}
+                    ${tarjeta(`Renta a GBD de ${mesTexto(mesHoy)}`, dinero(gbdHoy), estadoGBD + (atrasados.length ? `. Sin marcar como pagadas: ${atrasados.map(mesTexto).join(', ')}` : ''))}
+                    ${tarjeta('Depósitos por cobrar', dinero(r2(depositos.reduce((s, x) => s + x.saldo, 0))), `${depositos.length} contrato${depositos.length === 1 ? '' : 's'} con saldo`)}
+                    ${tarjeta('Facturas vencidas', dinero(sumar(vencidas).vencido), vencidas.length ? `${vencidas.length} sin pagar, de todos los años` : 'Ninguna', vencidas.length ? 'alerta' : '')}
+                </div>
+                <div class="listas">
+                    ${lista('Contratos que vencen (180 días)', '<th>Contrato</th><th>Fin</th><th class="n">Cuándo</th>', proximos('fin', 180).map(porFecha('fin')), 'Ningún contrato vence en los próximos 180 días.')}
+                    ${lista('Incrementos de renta (90 días)', '<th>Contrato</th><th>Fecha</th><th class="n">Cuándo</th>', proximos('incremento', 90).map(porFecha('incremento')), 'Sin incrementos en los próximos 90 días.')}
+                    ${lista('Depósitos pendientes', '<th>Contrato</th><th class="n">Saldo</th>', depositos.map(x => `<tr><td>${link(x.c)}</td><td class="n">${dinero(x.saldo)}</td></tr>`), 'Todos los depósitos están cubiertos.')}
+                </div>`;
+        }
+
+        function render() {
+            document.querySelectorAll('.globo').forEach(g => g.remove());
+            const vista = ver === 'todo' ? vistaTodo() : vistaAnio(ver);
+            app.innerHTML = `
+                <div class="cabeza">
+                    <div><h1>Reportes</h1><p class="sub">Facturación y cobranza de los locales y renta a GBD, con IVA.</p></div>
+                    <div class="anios" role="group" aria-label="Periodo">${[...anios, 'todo'].map(a => `<button type="button" data-anio="${a}" aria-pressed="${a === ver}">${a === 'todo' ? 'Todo' : a}</button>`).join('')}</div>
+                </div>
+                ${vista.html}
+                ${seccionHoy()}
+                <p class="pie">Sale de las facturas del panel y de las facturas de GBD; el préstamo no se incluye. «Queda» es lo cobrado menos la renta a GBD y sus retenciones, sin descontar otros gastos. «A tiempo» cuenta las facturas ya exigibles; el límite de pago es el día ${diaLimite}.</p>`;
+            vista.activar();
+            app.querySelectorAll('[data-anio]').forEach(b => b.addEventListener('click', () => {
+                ver = b.dataset.anio === 'todo' ? 'todo' : +b.dataset.anio;
+                history.replaceState(null, '', '?anio=' + ver);
+                render();
+            }));
+            app.querySelectorAll('[data-orden]').forEach(b => b.addEventListener('click', () => {
+                const col = b.dataset.orden;
+                orden = { col, dir: orden.col === col ? -orden.dir : (col === 'nombre' || col === 'primero' ? 1 : -1) };
+                const y = window.scrollY;
+                render();
+                window.scrollTo(0, y);
+            }));
+        }
+    </script>
+</body>
+</html>
