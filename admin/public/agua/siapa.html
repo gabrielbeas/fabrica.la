@@ -731,6 +731,8 @@
                 const m3 = fs.reduce((s, f) => s + f.p.m3, 0), imp = fs.reduce((s, f) => s + f.p.importe, 0);
                 return { a, n: fs.length, m3, siapa: m3 ? imp / m3 : null, cobros: [...new Set(fs.map(f => f.cobro).filter(v => v !== null))].sort((x, y) => x - y) };
             });
+            // Emisión de cada periodo: la del primer recibo que termina en esa lectura
+            const emisionDe = fecha => recibos.filter(x => x.periodoAl === fecha && x.emision).map(x => x.emision).sort()[0];
             document.getElementById('tCosto').innerHTML = `
                 <div class="tabla-wrap" style="margin-top:12px">
                     <table class="tabla-movil">
@@ -740,9 +742,10 @@
                 </div>
                 <div class="tabla-wrap" style="margin-top:12px">
                     <table class="tabla-movil">
-                        <thead><tr><th>Periodo</th><th class="num">m³</th><th class="num">Importe SIAPA</th><th class="num">SIAPA por m³</th><th class="num">Cobras por m³</th><th class="num">Diferencia por m³</th></tr></thead>
+                        <thead><tr><th>Periodo</th><th>Emisión</th><th class="num">m³</th><th class="num">Importe SIAPA</th><th class="num">SIAPA por m³</th><th class="num">Cobras por m³</th><th class="num">Diferencia por m³</th></tr></thead>
                         <tbody>${[...filas].reverse().map(f => `<tr>
                             <td><strong>${fechaCorta(f.p.fechaLectura)}</strong>${f.p.nota ? ` <span class="nota-pill" title="${esc(NOTA_TXT)}">${esc(f.p.nota)}</span>` : ''}</td>
+                            <td>${fechaCorta(emisionDe(f.p.fechaLectura))}</td>
                             <td class="num">${numero(f.p.m3)}</td>
                             <td class="num">${pesos(f.p.importe)}</td>
                             <td class="num">${dinero(f.siapa)}</td>
@@ -975,7 +978,7 @@
                 </div>
                 <label style="display:flex;gap:8px;align-items:flex-start;margin-top:14px;font-size:14px;cursor:pointer">
                     <input type="checkbox" id="r_costo" checked style="margin-top:3px">
-                    <span>Cobrar a los locatarios este costo real por m³: <b id="r_costoTxt">–</b> (importe ÷ m³). Se pone en Configuración y lo toman las lecturas nuevas; la diferencia de las lecturas ya cobradas de este periodo se carga o abona sola en la factura siguiente como «Ajuste de agua».</span>
+                    <span>Cobrar a los locatarios este costo real por m³: <b id="r_costoTxt">–</b> (importe ÷ m³). Se pone en Configuración y lo toman las lecturas nuevas; lo ya cobrado no cambia.</span>
                 </label>`}
                 <div class="pie">
                     <span class="msg" id="vmsg"></span>
