@@ -547,6 +547,7 @@
             const saldoDe = c => Math.round((c.saldoInicial + MOVS.filter(m => m.cuenta === c.id && m.fecha <= HOY).reduce((s, m) => s + m.monto, 0)) * 100) / 100;
             // El libro de depósitos en garantía (3_DEPÓSITOS) son copias de lo ya cobrado en las otras cuentas: se muestra como reporte y «todas las cuentas» no lo incluye
             const libroDep = () => CUENTAS.find(c => /dep[oó]sitos/i.test(c.nombre));
+            const nomVista = c => (c === libroDep() ? 'DEPÓSITOS' : c.nombre);
             const cuentasReales = () => { const d = libroDep(); return CUENTAS.filter(c => c !== d); };
             const deReales = () => { const d = libroDep()?.id; return m => m.cuenta !== d; };
             const saldoTotal = () => cuentasReales().reduce((s, c) => s + saldoDe(c), 0);
@@ -591,11 +592,11 @@
                             <div class="m-pill"><button class="m-nuevo" id="mNuevo"><span class="m-mas">+</span> Nuevo</button><button class="m-menu-b" id="mMenuB" aria-label="Más opciones">&#8942;</button>
                                 <div class="m-menu" id="mMenu" hidden><button data-m="imp">Importar CSV</button><button data-m="exp">Exportar PDF</button><button data-m="dash">Dashboard</button><button data-m="cfg">Configuración</button></div></div>
                         </div>
-                        <h1 class="m-tit">${cuentaAct ? esc(cuentaAct.nombre) : 'Todas las cuentas'}</h1>
+                        <h1 class="m-tit">${cuentaAct ? esc(nomVista(cuentaAct)) : 'Todas las cuentas'}</h1>
                         <div class="m-saldo num">${dinero(cuentaAct ? saldoDe(cuentaAct) : saldoTotal())}</div>
                         <div class="m-sub">Saldo a hoy</div>
                     </div>
-                    <div class="m-chips">${cuentasReales().map(c => [c.id, c.nombre]).concat(libroDep() ? [[libroDep().id, 'Depósitos']] : []).map(([k, t]) => `<button class="chip ${st.cuenta === k ? 'act' : ''}" data-mc="${k}">${esc(t)}</button>`).join('')}</div>
+                    <div class="m-chips">${cuentasReales().map(c => [c.id, c.nombre]).concat(libroDep() ? [[libroDep().id, 'DEPÓSITOS']] : []).map(([k, t]) => `<button class="chip ${st.cuenta === k ? 'act' : ''}" data-mc="${k}">${esc(t)}</button>`).join('')}</div>
                     <h2 class="m-h2">Movimientos</h2>
                     <div class="m-busca"><input type="search" id="mQ" placeholder="Buscar movimientos" value="${esc(st.q)}"><button class="m-filtro ${hayFiltro ? 'on' : ''}" id="mFiltroB" aria-label="Filtros">&#9776;</button></div>
                     <div class="m-filtros" id="mFiltros" ${st.mFiltros ? '' : 'hidden'}>
@@ -636,7 +637,7 @@
                 const act = v => st.vista === v ? 'act' : '', dep = libroDep();
                 return `<nav class="teso-fija" aria-label="Tesorería"><div class="teso-barra">
                             <div class="teso-fila"><h2>Cuentas</h2><div class="teso-des" data-des="cuentas">${cuentasReales().map(c => `<button class="cta-b ${st.vista === 'movimientos' && st.cuenta === c.id ? 'act' : ''}" data-cuenta="${esc(c.id)}"><small>${esc(c.nombre)}</small><span class="num">${dinero(saldoDe(c))}</span></button>`).join('') || '<span class="teso-vacia">Todavía no hay cuentas. Se agregan en Configuración.</span>'}</div></div>
-                            <div class="teso-fila"><h2>Reportes</h2><div class="teso-des" data-des="reportes"><button class="${act('dashboard')}" data-dash="1">Dashboard</button>${dep ? `<button class="${st.vista === 'movimientos' && st.cuenta === dep.id ? 'act' : ''}" data-cuenta="${esc(dep.id)}">Depósitos <span class="num">${dinero(saldoDe(dep))}</span></button>` : ''}<button class="${act('reporte')}" data-rep="roca1909">ROCA1909</button><button class="fin ${act('config')}" data-cfg="1">Configuración</button></div></div>
+                            <div class="teso-fila"><h2>Reportes</h2><div class="teso-des" data-des="reportes"><button class="${act('dashboard')}" data-dash="1">Dashboard</button>${dep ? `<button class="${st.vista === 'movimientos' && st.cuenta === dep.id ? 'act' : ''}" data-cuenta="${esc(dep.id)}">DEPÓSITOS <span class="num">${dinero(saldoDe(dep))}</span></button>` : ''}<button class="${act('reporte')}" data-rep="roca1909">ROCA1909</button><button class="fin ${act('config')}" data-cfg="1">Configuración</button></div></div>
                         </div></nav>`;
             }
             // Al cambiar de vista desde la barra se empieza desde arriba
@@ -717,7 +718,7 @@
                             <div class="cab-h"><h1>Tesorería</h1><div class="barra"><button class="btn-sec" id="bImp">Importar CSV</button><button class="btn-sec" id="bExp">Exportar PDF</button><button class="btn" id="bNuevo">Nuevo</button></div></div>
                             <div class="tabs">${[['todos', 'Todos'], ['gastos', 'Gastos'], ['ingresos', 'Ingresos']].map(([k, t]) => `<button class="tab ${st.tab === k ? 'act' : ''}" data-tab="${k}">${t}</button>`).join('')}</div>
                             <div class="caja">
-                                <div class="cab-mov"><h3>${cuentaAct ? 'Movimientos de ' + esc(cuentaAct.nombre) : CUENTAS.length ? 'Movimientos de todas las cuentas' : 'Movimientos'}</h3>
+                                <div class="cab-mov"><h3>${cuentaAct ? 'Movimientos de ' + esc(nomVista(cuentaAct)) : CUENTAS.length ? 'Movimientos de todas las cuentas' : 'Movimientos'}</h3>
                                     <div class="barra">
                                         <input type="search" id="q" placeholder="Buscar" value="${esc(st.q)}">
                                         <select id="fFecha" aria-label="Fecha">${[['todo', 'Fecha: todas'], ['mes', 'Este mes'], ['pasado', 'Mes pasado'], ['90', 'Últimos 90 días']].map(([k, t]) => `<option value="${k}" ${st.fecha === k ? 'selected' : ''}>${t}</option>`).join('')}</select>
@@ -1138,12 +1139,12 @@
                 app.innerHTML = `
                     ${barraHtml()}<section><div class="dash">
                         <div class="cab-h"><h1>Tesorería</h1><div class="barra">
-                            <select id="dCta" aria-label="Cuenta"><option value="todas">Todas las cuentas</option>${CUENTAS.map(c => `<option value="${esc(c.id)}" ${ctaD === c.id ? 'selected' : ''}>${esc(c.nombre)}</option>`).join('')}</select>
+                            <select id="dCta" aria-label="Cuenta"><option value="todas">Todas las cuentas</option>${CUENTAS.map(c => `<option value="${esc(c.id)}" ${ctaD === c.id ? 'selected' : ''}>${esc(nomVista(c))}</option>`).join('')}</select>
                             <select id="dPer" aria-label="Periodo"><option value="" disabled ${todo || anio ? '' : 'selected'}>Periodo…</option><option value="todo" ${todo ? 'selected' : ''}>Todo el histórico</option>${aniosConDatos.slice().reverse().map(y => `<option value="${y}" ${anio && st.mesDash === y ? 'selected' : ''}>${y}</option>`).join('')}</select>
                             <select id="dMes" aria-label="Mes"><option value="" disabled ${todo || anio ? 'selected' : ''}>Por mes…</option>${opcMeses.map(k => `<option value="${k}" ${!todo && !anio && k === mes ? 'selected' : ''}>${cap(MESES[+k.slice(5) - 1])} ${k.slice(0, 4)}</option>`).join('')}</select></div></div>
                         <div class="dash-grid" id="dGrid">
                         <div class="kpis ancho2" data-w="kpis">
-                            <div class="kpi"><span class="kpi-t">${ctaD === 'todas' ? 'Saldo total a hoy' : 'Saldo a hoy'}</span><span class="kpi-v num">${dinero(saldoD)}</span><small>${ctaD === 'todas' ? ctasD.length + ' cuenta' + (ctasD.length === 1 ? '' : 's') : esc(ctasD[0].nombre)}</small></div>
+                            <div class="kpi"><span class="kpi-t">${ctaD === 'todas' ? 'Saldo total a hoy' : 'Saldo a hoy'}</span><span class="kpi-v num">${dinero(saldoD)}</span><small>${ctaD === 'todas' ? ctasD.length + ' cuenta' + (ctasD.length === 1 ? '' : 's') : esc(nomVista(ctasD[0]))}</small></div>
                             <div class="kpi"><span class="kpi-t">Ingresos ${lblPer}</span><span class="kpi-v num ingreso">${dinero(ing)}</span>${comp(ing, ingAnt, true)}</div>
                             <div class="kpi"><span class="kpi-t">Gastos ${lblPer}</span><span class="kpi-v num">${dinero(gas)}</span>${comp(gas, gasAnt, false)}</div>
                             <div class="kpi"><span class="kpi-t">${todo ? 'Resultado del histórico' : anio ? 'Resultado de ' + st.mesDash : 'Resultado del mes'}</span><span class="kpi-v num ${ing - gas >= 0 ? 'ingreso' : 'neg'}">${(ing - gas >= 0 ? '+' : '') + dinero(ing - gas)}</span><small>${delMes.length} movimiento${delMes.length === 1 ? '' : 's'}</small></div>
@@ -1161,7 +1162,7 @@
                         <div class="caja grafica ancho2" data-w="barras"><div class="cab-mov"><h3>${todo ? 'Ingresos y gastos por mes, todo el histórico' : anio ? 'Ingresos y gastos por mes, ' + st.mesDash : 'Ingresos y gastos, últimos 12 meses'}</h3>
                             <span class="leyenda"><i style="background:var(--exito)"></i>Ingresos <i style="background:var(--accion)"></i>Gastos</span></div>
                             <svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Ingresos y gastos por mes"><line x1="0" x2="${W}" y1="${H - pb}" y2="${H - pb}" stroke="var(--linea)"/>${barras}</svg></div>
-                        <div class="caja grafica ancho2" data-w="saldo"><div class="cab-mov"><h3>${ctaD === 'todas' ? 'Saldo total' : 'Saldo de ' + esc(ctasD[0].nombre)} al cierre de cada mes</h3></div>
+                        <div class="caja grafica ancho2" data-w="saldo"><div class="cab-mov"><h3>${ctaD === 'todas' ? 'Saldo total' : 'Saldo de ' + esc(nomVista(ctasD[0]))} al cierre de cada mes</h3></div>
                             <svg viewBox="0 0 ${W} ${HL + 20}" width="100%" role="img" aria-label="Saldo total por mes"><path d="${linea}" fill="none" stroke="var(--accion)" stroke-width="2"/>${ptsSvg}${etqLin}</svg></div>
                             <div class="caja ancho2" data-w="categorias"><div class="cab-mov"><h3>Gastos por categoría</h3><small class="mod-ayuda">${perTxt}</small></div>
                                 ${seccionDona(itemsCat, gas, 'Gastos', 'data-cat', 'Sin gastos en este periodo')}</div>
@@ -1205,7 +1206,7 @@
                         <div class="mod-campo" data-per="mes"><label for="xMes">Mes</label><select id="xMes">${meses.map(k => `<option value="${k}" ${k === (meses.includes(mesHoy) ? mesHoy : meses[0]) ? 'selected' : ''}>${nomMes(k)}</option>`).join('')}</select></div>
                         <div class="mod-campo" data-per="rango" hidden><label for="xDesde">Desde</label><input type="date" id="xDesde" value="${mesHoy}-01"></div>
                         <div class="mod-campo" data-per="rango" hidden><label for="xHasta">Hasta</label><input type="date" id="xHasta" value="${HOY}"></div>
-                        <div class="mod-campo"><label for="xCta">Cuenta</label><select id="xCta"><option value="todas">Todas las cuentas</option>${CUENTAS.map(c => `<option value="${esc(c.id)}" ${st.cuenta === c.id ? 'selected' : ''}>${esc(c.nombre)}</option>`).join('')}</select></div>
+                        <div class="mod-campo"><label for="xCta">Cuenta</label><select id="xCta"><option value="todas">Todas las cuentas</option>${CUENTAS.map(c => `<option value="${esc(c.id)}" ${st.cuenta === c.id ? 'selected' : ''}>${esc(nomVista(c))}</option>`).join('')}</select></div>
                         <div class="mod-campo"><label for="xTipo">Movimientos</label><select id="xTipo">${[['todos', 'Todos'], ['gastos', 'Solo gastos'], ['ingresos', 'Solo ingresos']].map(([k, t]) => `<option value="${k}" ${st.tab === k ? 'selected' : ''}>${t}</option>`).join('')}</select></div>
                         <div class="mod-campo ancho"><label>Hoja: carta (US Letter)</label>
                             <div class="seg" id="xOrient"><button type="button" data-o="landscape" class="act">Horizontal</button><button type="button" data-o="portrait">Vertical</button></div></div>
@@ -1275,7 +1276,7 @@
                 const saldoFin = todos.filter(m => m.fecha <= r.hasta).reduce((a, m) => Math.round((a + m.monto) * 100) / 100, cuentas.reduce((a, c) => a + (Number(c.saldoInicial) || 0), 0));
                 const ingresos = movs.filter(m => m.monto > 0).reduce((a, m) => a + m.monto, 0);
                 const gastos = movs.filter(m => m.monto < 0).reduce((a, m) => a + m.monto, 0);
-                const nomCta = id => (CUENTAS.find(c => c.id === id) || {}).nombre || id;
+                const nomCta = id => { const c = CUENTAS.find(x => x.id === id); return c ? nomVista(c) : id; };
                 const varias = cta === 'todas' && cuentas.length > 1;
                 const filtrosTxt = [cta === 'todas' ? 'Todas las cuentas' : nomCta(cta), tipo === 'gastos' ? 'Solo gastos' : tipo === 'ingresos' ? 'Solo ingresos' : 'Gastos e ingresos'].join(' · ');
                 // Agrupado por mes
@@ -1310,7 +1311,7 @@
                         <tbody>${filas}</tbody>
                         <tfoot><tr><td colspan="${antesMonto}">Total del periodo (ingresos ${dinero(ingresos)} · gastos ${dinero(gastos)})</td><td class="n">${d(ingresos + gastos)}</td>${conSaldo ? '<td></td>' : ''}</tr></tfoot>
                     </table>
-                    <p class="pie" ${conSaldo ? '' : 'hidden'}>Saldos al inicio y al final: de ${cta === 'todas' ? 'todas las cuentas' + (libroDep() ? ' (sin el libro de Depósitos)' : '') : 'la cuenta'}, con todos sus movimientos. La columna Saldo es el saldo de ${varias ? 'todas las cuentas' : 'la cuenta'} después de cada movimiento.</p>
+                    <p class="pie" ${conSaldo ? '' : 'hidden'}>Saldos al inicio y al final: de ${cta === 'todas' ? 'todas las cuentas' + (libroDep() ? ' (sin DEPÓSITOS)' : '') : 'la cuenta'}, con todos sus movimientos. La columna Saldo es el saldo de ${varias ? 'todas las cuentas' : 'la cuenta'} después de cada movimiento.</p>
                 </div>`;
                 let cont = document.getElementById('tr-impresion');
                 if (!cont) {
@@ -1547,7 +1548,7 @@
                 const thO = (k, col, txt, cls = '', estilo = '') => `<th class="ord ${cls} ${ordDe(k).col === col ? 'act' : ''}" data-ord="${k}|${col}" ${estilo ? `style="${estilo}"` : ''}>${txt}<span class="flecha">${ordDe(k).col === col ? (ordDe(k).dir > 0 ? '▲' : '▼') : '▲▼'}</span></th>`;
                 const etqs = CAT.etiquetas.filter(t => !q('etq') || t.toLowerCase().includes(q('etq'))).sort(cmpPor('etq', (t, c) => (c === 'movs' ? n('etq', t) : t)));
                 const bens = CAT.beneficiarios.filter(b => !q('ben') || b.toLowerCase().includes(q('ben'))).sort(cmpPor('ben', (b, c) => (c === 'movs' ? n('ben', b) : b)));
-                const cuentasOrd = CUENTAS.slice().sort(cmpPor('cta', (c, col) => (col === 'ini' ? c.saldoInicial : col === 'movs' ? MOVS.filter(m => m.cuenta === c.id).length : col === 'saldo' ? saldoDe(c) : c.nombre)));
+                const cuentasOrd = cuentasReales().sort(cmpPor('cta', (c, col) => (col === 'ini' ? c.saldoInicial : col === 'movs' ? MOVS.filter(m => m.cuenta === c.id).length : col === 'saldo' ? saldoDe(c) : c.nombre)));
                 // Movimientos de una categoría contando los de todas sus subcategorías
                 const totalCat = c => n('cat', catNombre(c)) + catHijos(c).reduce((a, h) => a + totalCat(h), 0);
                 const getCat = (c, col) => (col === 'movs' ? totalCat(c) : col === 'tipo' ? (c.tipo === 'ingreso' ? 'Ingreso' : 'Gasto') : c.nombre);
@@ -1656,8 +1657,8 @@
                             <div class="mod-campo"><label>Fecha</label><input type="date" id="mFecha" value="${m.fecha}"></div>
                             <div class="mod-campo"><label for="mMonto">Monto</label><input id="mMonto" data-dinero value="${Math.abs(m.monto) || ''}" placeholder="$0.00"></div>
                             <div class="mod-campo"><label>Tipo</label><div class="seg"><button type="button" data-tipo="gasto" class="${m.monto > 0 ? '' : 'act'}">Gasto</button><button type="button" data-tipo="ingreso" class="${m.monto > 0 ? 'act' : ''}">Ingreso</button>${edita ? '' : '<button type="button" data-tipo="transferencia">Transferencia</button>'}</div></div>
-                            <div class="mod-campo"><label for="mCuenta" id="lCuenta">Cuenta</label><select id="mCuenta">${CUENTAS.map(c => `<option value="${c.id}" ${m.cuenta === c.id ? 'selected' : ''}>${esc(c.nombre)}</option>`).join('')}</select></div>
-                            <div class="mod-campo" id="cDestino" style="display:none"><label for="mDestino">Cuenta destino</label><select id="mDestino">${CUENTAS.map(c => `<option value="${c.id}">${esc(c.nombre)}</option>`).join('')}</select></div>
+                            <div class="mod-campo"><label for="mCuenta" id="lCuenta">Cuenta</label><select id="mCuenta">${CUENTAS.map(c => `<option value="${c.id}" ${m.cuenta === c.id ? 'selected' : ''}>${esc(nomVista(c))}</option>`).join('')}</select></div>
+                            <div class="mod-campo" id="cDestino" style="display:none"><label for="mDestino">Cuenta destino</label><select id="mDestino">${CUENTAS.map(c => `<option value="${c.id}">${esc(nomVista(c))}</option>`).join('')}</select></div>
                             <div class="mod-campo" id="cCategoria"><label for="mCatIn">Categoría</label><div class="combo"><input id="mCatIn" autocomplete="off" placeholder="Sin categoría (escribe para buscar)" value="${esc(m.categoria)}"><div class="combo-lista" id="mCatLista" role="listbox"></div></div></div>
                             <div class="mod-campo ancho"><label for="mEtq">Etiquetas</label><div class="etq-caja" id="mEtqCaja"><input id="mEtq" list="mEtqLista" placeholder="Escribe una etiqueta y presiona Enter"><datalist id="mEtqLista">${CAT.etiquetas.map(t => `<option value="${esc(t)}">`).join('')}</datalist></div></div>
                         </div>
@@ -1946,7 +1947,7 @@
                     + '<div style="display:flex;justify-content:flex-end;gap:10px;margin-top:18px"><button class="btn-sec" id="iCancelar">Cancelar</button><button class="btn" id="iCargar" disabled>Cargar movimientos</button></div></div>';
                 document.body.appendChild(fondo);
                 const $i = id => fondo.querySelector('#' + id);
-                $i('iCuenta').innerHTML = CUENTAS.map(c => '<option value="' + c.id + '" ' + (st.cuenta === c.id ? 'selected' : '') + '>' + esc(c.nombre) + '</option>').join('') + '<option value="__nueva">Cuenta nueva…</option>';
+                $i('iCuenta').innerHTML = CUENTAS.map(c => '<option value="' + c.id + '" ' + (st.cuenta === c.id ? 'selected' : '') + '>' + esc(nomVista(c)) + '</option>').join('') + '<option value="__nueva">Cuenta nueva…</option>';
                 let leido = null;
                 const cierra = () => fondo.remove();
                 fondo.addEventListener('click', e => { if (e.target === fondo) cierra(); });
