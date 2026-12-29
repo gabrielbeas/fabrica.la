@@ -552,9 +552,15 @@
             const deReales = () => { const d = libroDep()?.id; return m => m.cuenta !== d; };
             const saldoTotal = () => cuentasReales().reduce((s, c) => s + saldoDe(c), 0);
 
+            // Filtro de fecha de los movimientos y de los reportes: todo, mes, pasado, 90 (días) o un año (AAAA)
+            function pasaFecha(f, cual) {
+                if (cual === 'mes') return f.startsWith(HOY.slice(0, 7));
+                if (cual === 'pasado') { const d = new Date(HOY.slice(0, 8) + '01T12:00:00'); d.setMonth(d.getMonth() - 1); return f.startsWith(d.toISOString().slice(0, 7)); }
+                if (cual === '90') { const d = new Date(HOY + 'T12:00:00'); d.setDate(d.getDate() - 90); return f >= d.toISOString().slice(0, 10); }
+                return cual === 'todo' || f.startsWith(cual);
+            }
             function filtrados() {
-                const mes = HOY.slice(0, 7), pas = new Date(HOY + 'T12:00:00'); pas.setMonth(pas.getMonth() - 1);
-                const mesPasado = pas.toISOString().slice(0, 7), hace90 = new Date(HOY + 'T12:00:00'); hace90.setDate(hace90.getDate() - 90);
+                const mes = HOY.slice(0, 7);
                 const q = st.q.trim().toLowerCase();
                 const real = deReales();
                 return MOVS.filter(m => (st.cuenta === 'todas' ? real(m) : m.cuenta === st.cuenta)
@@ -564,7 +570,7 @@
                     && (st.rapido !== 'sinrev' || !m.revisado)
                     && (st.rapido !== 'bandera' || m.bandera)
                     && (st.rapido !== 'depos' || esDepPend(m))
-                    && (st.fecha === 'todo' || (st.fecha === 'mes' && m.fecha.startsWith(mes)) || (st.fecha === 'pasado' && m.fecha.startsWith(mesPasado)) || (st.fecha === '90' && m.fecha >= hace90.toISOString().slice(0, 10)))
+                    && pasaFecha(m.fecha, st.fecha)
                     && (!st.cat || m.categoria === st.cat || (m.categoria || '').startsWith(st.cat + ':'))
                     && (!q || [m.beneficiario, m.categoria, m.nota, m.etiquetas.join(' ')].join(' ').toLowerCase().includes(q)));
             }
@@ -877,12 +883,20 @@
                     total: 'Total gastado', columna: 'Cuenta', uno: 'gasto', varios: 'gastos'
                 }
             };
-            Object.values(REPORTES).forEach(r => { r.orden = { col: 'fecha', dir: -1 }; r.sel = new Set(); });   // orden y selección propios de cada reporte
+            Object.values(REPORTES).forEach(r => { r.orden = { col: 'fecha', dir: -1 }; r.sel = new Set(); r.filtro = { q: '', fecha: 'todo', origenes: new Set() }; });   // orden, selección y filtros propios de cada reporte
             const repAct = () => REPORTES[st.rep] || REPORTES.roca1909;
             const compara = (a, b) => String(a).localeCompare(String(b), 'es', { numeric: true });
+            const hayFiltroRep = rep => !!(rep.filtro.q.trim() || rep.filtro.fecha !== 'todo' || rep.filtro.origenes.size);
+            // sinOrigen: aplica solo búsqueda y fecha (para el importe de cada botón de local o cuenta)
+            const filtraRep = (rep, lista, sinOrigen) => {
+                const { fecha, origenes } = rep.filtro, q = rep.filtro.q.trim().toLowerCase();
+                return lista.filter(m => pasaFecha(m.fecha, fecha) && (sinOrigen || !origenes.size || origenes.has(m.origen))
+                    && (!q || [m.beneficiario, m.nota, m.origen].join(' ').toLowerCase().includes(q)));
+            };
+            const FECHAS_REP = [['todo', 'Fecha: todas'], ['mes', 'Este mes'], ['pasado', 'Mes pasado'], ['90', 'Últimos 90 días']];
             function filasRep(rep) {
                 const { col, dir } = rep.orden;
-                return rep.filas().sort((a, b) => dir * (col === 'monto' ? a.monto - b.monto : compara(a[col], b[col])) || b.fecha.localeCompare(a.fecha));
+                return filtraRep(rep, rep.filas()).sort((a, b) => dir * (col === 'monto' ? a.monto - b.monto : compara(a[col], b[col])) || b.fecha.localeCompare(a.fecha));
             }
             const cuantos = (rep, n) => `${n} ${n === 1 ? rep.uno : rep.varios}`;
             const sumaRep = l => Math.round(l.reduce((a, m) => a + m.monto, 0) * 100) / 100;
@@ -910,24 +924,40 @@
                         .catch(e => { console.error(e); const c = document.getElementById('repCarga'); if (c) c.textContent = 'No se pudo leer Caja Chica.'; });
                     return;
                 }
-                const lista = filasRep(rep);
+                const filtro = rep.filtro, base = rep.filas(), origenes = [...new Set(base.map(m => m.origen))].sort(compara), porFecha = filtraRep(rep, base, true);
+                [...filtro.origenes].forEach(o => { if (!origenes.includes(o)) filtro.origenes.delete(o); });
+                const lista = filasRep(rep), ini = hayFiltroRep(rep) ? 0 : rep.inicial(), total = Math.round((sumaRep(lista) + ini) * 100) / 100;
+                const fechas = FECHAS_REP.concat([...new Set(base.map(m => m.fecha.slice(0, 4)))].sort().reverse().map(a => [a, a]));
                 const th = (col, titulo, der) => `<th data-ord="${col}" tabindex="0" style="cursor:pointer;user-select:none;white-space:nowrap;padding:8px;border-bottom:1px solid var(--linea);font-size:11px;text-transform:uppercase;text-align:${der ? 'right' : 'left'}">${titulo} <span style="font-size:8px;opacity:${repOrden.col === col ? 1 : .4}">${repOrden.col === col ? (repOrden.dir === 1 ? '▲' : '▼') : '▲▼'}</span></th>`;
                 const td = 'style="padding:8px;border-bottom:1px solid var(--linea);vertical-align:top"';
-                const dato = (t, v) => `<div style="border:1px solid var(--linea);border-radius:10px;padding:10px 14px"><div style="font-size:12px;color:var(--tinta-suave)">${esc(t)}</div><div class="num" style="font-size:clamp(15px,4.2vw,18px);font-weight:700">${dinero(v)}</div></div>`;
                 app.innerHTML = `${barraHtml()}<div>
                     <div class="cab-h"><h1>${rep.titulo}</h1><div class="barra"><button class="btn-sec" id="bRepPdf">Exportar PDF</button></div></div>
                     <p style="color:var(--tinta-suave);margin:0 0 12px">${rep.texto}</p>
                     <div class="aviso" id="aviso"></div>
-                    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(180px,46%),1fr));gap:12px;margin-bottom:16px">${tarjetasRep(rep, lista, true).map(([o, v]) => dato(o, v)).join('')}</div>
+                    <div class="caja">
+                    <div class="cab-mov"><h3>Movimientos de ${rep.titulo}</h3><div class="barra">
+                        <input type="search" id="repQ" placeholder="Buscar" aria-label="Buscar en el reporte" value="${esc(filtro.q)}">
+                        <select id="repFecha" aria-label="Fecha">${fechas.map(([k, t]) => `<option value="${k}" ${filtro.fecha === k ? 'selected' : ''}>${t}</option>`).join('')}</select>
+                    </div></div>
+                    <div class="rapidos">${rep.columna}
+                        ${origenes.map(o => `<button class="chip ${filtro.origenes.has(o) ? 'act' : ''}" data-origen="${esc(o)}" aria-pressed="${filtro.origenes.has(o)}">${esc(o)} <b class="num" style="margin-left:4px">${dinero(sumaRep(porFecha.filter(m => m.origen === o)))}</b></button>`).join('')}
+                        ${hayFiltroRep(rep) ? '<button class="btn-sec" id="repLimpia">Quitar filtros</button>' : ''}<span style="margin-left:auto">${cuantos(rep, lista.length)}</span>
+                    </div>
                     <div style="overflow-x:auto"><table style="width:100%;min-width:720px;table-layout:fixed;border-collapse:collapse;font-size:13px;overflow-wrap:break-word"><colgroup><col style="width:5%"><col style="width:12%"><col style="width:26%"><col style="width:29%"><col style="width:15%"><col style="width:13%"></colgroup>
                         <thead><tr><th style="padding:8px;border-bottom:1px solid var(--linea);text-align:left"><input type="checkbox" data-todos aria-label="Seleccionar todos"></th>${th('fecha', 'Fecha')}${th('beneficiario', 'Beneficiario')}${th('nota', 'Notas')}${th('origen', rep.columna)}${th('monto', 'Importe', true)}</tr></thead>
-                        <tbody>${mesesRep(rep, lista).map(g => `<tr style="background:var(--fondo-hundido);font-weight:700"><td ${td}><input type="checkbox" data-mes="${g.k}" aria-label="Seleccionar ${g.titulo}"></td><td ${td} colspan="4">${g.titulo}</td><td class="num" ${td.replace('top', 'top;text-align:right;white-space:nowrap')}>${dinero(sumaRep(g.movs))}</td></tr>`
-                            + g.movs.map(m => `<tr class="mov" tabindex="0" title="${m.caja ? 'Abrir en Caja Chica' : 'Abrir el movimiento'}" ${m.caja ? `data-caja="${m.caja}"` : `data-mid="${m.id}"`}><td ${td} data-casilla><input type="checkbox" data-sel="${llaveRep(m)}" data-en="${g.k}" aria-label="Seleccionar ${rep.uno}"></td><td ${td.replace('top', 'top;white-space:nowrap')}>${fechaRep(m.fecha)}</td><td ${td}>${esc(m.beneficiario)}</td><td ${td}>${esc(m.nota)}</td><td ${td}>${esc(m.origen)}</td><td class="num" ${td.replace('top', 'top;text-align:right;white-space:nowrap')}>${dinero(m.monto)}</td></tr>`).join('')).join('') || `<tr><td colspan="6" class="vacio">Todavía no hay ${rep.varios}.</td></tr>`}</tbody>
+                        <tbody>${lista.length ? `<tr style="font-weight:700"><td ${td}></td><td ${td} colspan="4">${rep.total}${ini ? ` (con saldo inicial de ${dinero(ini)})` : ''}</td><td class="num" id="repTotal" ${td.replace('top', 'top;text-align:right;white-space:nowrap')}>${dinero(total)}</td></tr>` : ''}${mesesRep(rep, lista).map(g => `<tr style="background:var(--fondo-hundido);font-weight:700"><td ${td}><input type="checkbox" data-mes="${g.k}" aria-label="Seleccionar ${g.titulo}"></td><td ${td} colspan="4">${g.titulo}</td><td class="num" ${td.replace('top', 'top;text-align:right;white-space:nowrap')}>${dinero(sumaRep(g.movs))}</td></tr>`
+                            + g.movs.map(m => `<tr class="mov" tabindex="0" title="${m.caja ? 'Abrir en Caja Chica' : 'Abrir el movimiento'}" ${m.caja ? `data-caja="${m.caja}"` : `data-mid="${m.id}"`}><td ${td} data-casilla><input type="checkbox" data-sel="${llaveRep(m)}" data-en="${g.k}" aria-label="Seleccionar ${rep.uno}"></td><td ${td.replace('top', 'top;white-space:nowrap')}>${fechaRep(m.fecha)}</td><td ${td}>${esc(m.beneficiario)}</td><td ${td}>${esc(m.nota)}</td><td ${td}>${esc(m.origen)}</td><td class="num" ${td.replace('top', 'top;text-align:right;white-space:nowrap')}>${dinero(m.monto)}</td></tr>`).join('')).join('') || `<tr><td colspan="6" class="vacio">${base.length ? 'Ningún movimiento coincide con los filtros.' : `Todavía no hay ${rep.varios}.`}</td></tr>`}</tbody>
                     </table></div>
                     <div id="repTotalSel" hidden style="position:sticky;bottom:0;z-index:4;display:flex;justify-content:space-between;align-items:center;gap:12px;background:var(--accion);color:var(--on-accion);border-radius:10px;padding:12px 16px;margin-top:8px"></div>
-                    <p style="font-size:12px;color:var(--tinta-suave)">${cuantos(rep, lista.length)}</p>
+                    </div>
                 </div>`;
                 ligarBarra();
+                const q = document.getElementById('repQ');
+                q.addEventListener('input', () => { filtro.q = q.value; const pos = q.selectionStart; pintarReporte(); const n = document.getElementById('repQ'); n.focus(); n.setSelectionRange(pos, pos); });
+                document.getElementById('repFecha').addEventListener('change', e => { filtro.fecha = e.target.value; pintarReporte(); });
+                // Se pueden prender varios locales o cuentas a la vez
+                app.querySelectorAll('[data-origen]').forEach(b => b.addEventListener('click', () => { const o = b.dataset.origen; if (!filtro.origenes.delete(o)) filtro.origenes.add(o); pintarReporte(); }));
+                document.getElementById('repLimpia')?.addEventListener('click', () => { filtro.q = ''; filtro.fecha = 'todo'; filtro.origenes.clear(); pintarReporte(); });
                 // Selección: todos, un mes completo o gastos sueltos; se actualiza sin redibujar
                 const casillas = [...app.querySelectorAll('[data-sel]')];
                 [...repSel].forEach(k => { if (!lista.some(m => llaveRep(m) === k)) repSel.delete(k); });
@@ -970,6 +1000,7 @@
             function exportarReporte() {
                 const rep = repAct(), todos = filasRep(rep), elegidos = todos.filter(m => rep.sel.has(llaveRep(m)));
                 const lista = elegidos.length ? elegidos : todos;
+                const f = rep.filtro, filtrosPdf = [[...f.origenes].sort(compara).join(' / '), f.fecha === 'todo' ? '' : (FECHAS_REP.find(x => x[0] === f.fecha) || [0, f.fecha])[1], f.q.trim() && `Búsqueda: «${f.q.trim()}»`].filter(Boolean).join(' · ');
                 let hoja = document.getElementById('hoja-reporte');
                 if (!hoja) { hoja = document.createElement('div'); hoja.id = 'hoja-reporte'; document.body.appendChild(hoja); }
                 const est = document.createElement('style');
@@ -994,8 +1025,8 @@
                 hoja.innerHTML = `<table class="hoja-tabla">
                     <thead><tr><td><div class="lf-cab"><img src="${basePath()}css/logo-export.png" alt="La Fábrica de Chocolate"><div></div></div></td></tr></thead>
                     <tbody><tr><td>
-                        <div class="cab-titulo"><h1>${rep.pdf}</h1><p>${elegidos.length ? cap(rep.varios) + ' seleccionados · ' : ''}${rep.lineaPdf} · Generado el ${hoy}</p></div>
-                        <div class="res">${tarjetasRep(rep, lista, !elegidos.length).map(([o, v]) => `<div><span>${esc(o)}</span><b>${dinero(v)}</b></div>`).join('')}</div>
+                        <div class="cab-titulo"><h1>${rep.pdf}</h1><p>${elegidos.length ? cap(rep.varios) + ' seleccionados · ' : ''}${esc(filtrosPdf || rep.lineaPdf)} · Generado el ${hoy}</p></div>
+                        <div class="res">${tarjetasRep(rep, lista, !elegidos.length && !hayFiltroRep(rep)).map(([o, v]) => `<div><span>${esc(o)}</span><b>${dinero(v)}</b></div>`).join('')}</div>
                         <table><thead><tr><th>Fecha</th><th>Beneficiario</th><th>Notas</th><th>${rep.columna}</th><th class="n">Importe</th></tr></thead>
                         <tbody>${mesesRep(rep, lista).map(g => `<tr class="tot"><td colspan="4">${g.titulo}</td><td class="n">${dinero(sumaRep(g.movs))}</td></tr>` + g.movs.map(m => `<tr><td style="white-space:nowrap">${fechaRep(m.fecha)}</td><td>${esc(m.beneficiario)}</td><td>${esc(m.nota)}</td><td>${esc(m.origen)}</td><td class="n">${dinero(m.monto)}</td></tr>`).join('')).join('')}
                         <tr class="tot"><td colspan="4">Total (${cuantos(rep, lista.length)})</td><td class="n">${dinero(sumaRep(lista))}</td></tr></tbody></table>
