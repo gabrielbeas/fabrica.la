@@ -12,7 +12,7 @@
     <style>
         * { box-sizing: border-box; }
         body { font-family: var(--font-sans); background: var(--fondo); color: var(--tinta); margin: 0; }
-        .main { max-width: 900px; margin: 0 auto; padding: 30px 20px 60px; }
+        .main { max-width: 1300px; margin: 0 auto; padding: 30px 20px 60px; }
         .barra { display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px; }
         .barra a { color: var(--accion); text-decoration: none; font-size: 14px; }
         .btn { font: inherit; font-size: 14px; font-weight: 600; line-height: 20px; padding: 9px 18px; border-radius: var(--radio-sm); border: 1px solid var(--accion); background: var(--accion); color: var(--on-accion); cursor: pointer; }
@@ -131,7 +131,7 @@
     <div class="main" id="app"><p style="color:var(--tinta-tenue)">Cargando...</p></div>
 
     <script type="module">
-        import { crearNavbar } from '../../../js/navbar.js?v=20261229-1';
+        import { crearNavbar } from '../../../js/navbar.js?v=20261229-2';
         import { CSS_CABECERA, cabeceraExport, nombreArchivo } from '../../../js/export-cabecera.js?v=20261118-4';
         { const stCab = document.createElement('style'); stCab.textContent = CSS_CABECERA; document.head.appendChild(stCab); }   // encabezado único de los exports
         import '../../../js/dinero-input.js?v=20261028-1';

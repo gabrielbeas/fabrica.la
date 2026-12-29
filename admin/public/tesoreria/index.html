@@ -12,19 +12,34 @@
     <style>
         * { box-sizing: border-box; }
         body { font-family: var(--font-sans); background: var(--fondo); color: var(--tinta); margin: 0; }
-        .main { max-width: none; margin: 0 auto; padding: 24px 28px 60px; }
+        .main { max-width: 1300px; margin: 0 auto; padding: 24px 28px 60px; --alto-teso: 114px; }
         .proto { background: var(--ambar-suave); border-radius: 10px; padding: 10px 14px; font-size: 13px; margin-bottom: 18px; }
-        .layout { display: grid; grid-template-columns: 280px minmax(0, 1fr); gap: 22px; align-items: start; }
-        @media (max-width: 900px) { .layout { grid-template-columns: 1fr; } }
-        /* Panel de cuentas */
-        .cuentas h2 { font-size: 20px; margin: 0 0 14px; font-weight: 900; }
-        .cuentas .fila { display: flex; justify-content: space-between; gap: 10px; padding: 8px 10px; border-radius: 8px; cursor: pointer; font-size: 14px; }
-        .cuentas .fila:hover { background: var(--fondo-hundido); }
-        .cuentas .fila.act { background: var(--accion-suave); color: var(--accion); font-weight: 600; box-shadow: inset 3px 0 0 var(--accion); }
-        .cuentas .total { font-weight: 700; border-bottom: 1px solid var(--linea); border-radius: 0; margin-bottom: 8px; padding-bottom: 12px; }
-        .cuentas .grupo { font-weight: 600; margin-top: 6px; cursor: default; }
-        .cuentas .grupo:hover { background: none; }
-        .cuentas .sub { padding-left: 22px; font-size: 13px; }
+        /* Barra de Tesorería: filas «Cuentas» y «Reportes», fija bajo las pestañas del panel */
+        .teso-fija { position: sticky; top: var(--alto-pestanas, 0px); z-index: 10; background: #fff; padding: 8px 0 0; margin-bottom: 20px; }
+        .teso-barra { border: 1px solid var(--linea); border-radius: 10px; overflow: hidden; background: #fff; }
+        .teso-fija.pegada .teso-barra { box-shadow: 0 8px 18px -10px rgba(27, 36, 48, .35); }
+        .teso-fila { display: flex; height: 62px; }
+        .teso-fila + .teso-fila { height: 42px; border-top: 1px solid var(--linea); }
+        .teso-fila h2 { flex: none; width: 108px; margin: 0; padding: 0 16px; display: flex; align-items: center; font-size: 14px; font-weight: 700; background: var(--fondo-hundido); border-right: 1px solid var(--linea); }
+        .teso-des { flex: 1; min-width: 0; display: flex; overflow-x: auto; scrollbar-width: none; }
+        .teso-des::-webkit-scrollbar { display: none; }
+        .teso-des button { position: relative; flex: none; border: 0; border-right: 1px solid var(--linea); background: none; padding: 0 18px; font: inherit; font-size: 14px; font-weight: 600; color: var(--tinta); text-align: left; white-space: nowrap; cursor: pointer; }
+        .teso-des button:hover { background: var(--fondo-hundido); }
+        .teso-des button:focus-visible { outline: 2px solid var(--accion); outline-offset: -3px; }
+        .teso-des .cta-b { flex: 1 0 142px; padding: 0 16px; }
+        .teso-des .cta-b:last-child { border-right: 0; }
+        .teso-des .cta-b small { display: block; font-size: 12.5px; line-height: 18px; font-weight: 500; color: var(--tinta-suave); }
+        .teso-des .cta-b .num { display: block; font-size: 15.5px; line-height: 22px; font-weight: 700; }
+        .teso-des .fin { margin-left: auto; border-right: 0; border-left: 1px solid var(--linea); }
+        .teso-des button.act, .teso-des button.act small { color: var(--accion); }
+        .teso-des button.act { background: var(--accion-suave); }
+        .teso-des button.act::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: var(--accion); }
+        .cfg-tabs .tab { white-space: nowrap; }
+        .teso-des button > .num { margin-left: 6px; font-weight: 500; color: var(--tinta-suave); }
+        .teso-des button.act > .num { color: var(--accion); }
+        .teso-des .cta-b > .num { margin-left: 0; font-weight: 700; color: inherit; }
+        .teso-vacia { padding: 0 16px; align-self: center; font-size: 13px; color: var(--tinta-suave); }
+        @media (max-width: 700px) { .teso-fila h2 { width: 88px; padding: 0 12px; } }
         .nw { white-space: nowrap; }
         .num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
         .btn { font: inherit; font-size: 14px; font-weight: 600; line-height: 20px; padding: 9px 18px; border-radius: var(--radio-sm); border: 1px solid var(--accion); background: var(--accion); color: var(--on-accion); cursor: pointer; }
@@ -36,11 +51,6 @@
         .tabs { display: flex; gap: 6px; border-bottom: 1px solid var(--linea); margin-bottom: 16px; }
         .tab { background: none; border: none; padding: 10px 16px; font: inherit; font-size: 14px; color: var(--tinta-suave); cursor: pointer; border-bottom: 3px solid transparent; margin-bottom: -1px; }
         .tab.act { color: var(--accion); font-weight: 600; border-bottom-color: var(--accion); }
-        .tarjeta-cuenta { display: flex; justify-content: space-between; align-items: flex-end; border: 1px solid var(--linea); border-radius: 12px; padding: 18px 22px; margin-bottom: 16px; }
-        .tarjeta-cuenta h3 { margin: 0; font-size: 20px; font-weight: 900; }
-        .tarjeta-cuenta .tipo { color: var(--tinta-suave); font-size: 13px; margin-top: 4px; }
-        .tarjeta-cuenta .saldo { font-size: 26px; font-weight: 700; text-align: right; }
-        .tarjeta-cuenta .saldo small { display: block; font-size: 12px; font-weight: 400; color: var(--tinta-suave); font-family: var(--font-sans); }
         /* Movimientos */
         .caja { border: 1px solid var(--linea); border-radius: 12px; padding: 16px 18px; }
         .cab-mov { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
@@ -53,8 +63,11 @@
         .chip.act { background: var(--accion); border-color: var(--accion); color: var(--on-accion); }
         .aviso { background: var(--accion-suave); color: var(--accion); border-radius: 8px; padding: 8px 12px; font-size: 13px; margin-bottom: 12px; display: none; }
         .tabla-wrap { overflow-x: auto; }
-        .tabla-wrap.princ { overflow: auto; }
-        .tabla-wrap.princ thead th { position: sticky; top: 0; background: #fff; z-index: 3; }
+        /* La tabla baja con la página y su encabezado queda fijo debajo de la barra; si no cabe a lo ancho (.interna) lleva su propio desplazamiento */
+        .tabla-wrap.princ { overflow: visible; }
+        .tabla-wrap.princ.interna { overflow: auto; }
+        .tabla-wrap.princ thead th { position: sticky; top: calc(var(--alto-pestanas, 0px) + var(--alto-teso) - 3px); background: #fff; z-index: 3; box-shadow: inset 0 -1px 0 var(--linea); }
+        .tabla-wrap.princ.interna thead th { top: 0; }
         table { width: 100%; border-collapse: collapse; font-size: 14px; min-width: 0; }
         th { text-align: left; font-weight: 600; color: var(--tinta-suave); font-size: 12px; text-transform: uppercase; letter-spacing: .03em; padding: 10px 12px; border-bottom: 1px solid var(--linea); white-space: nowrap; user-select: none; }
         th.ord { cursor: pointer; }
@@ -147,22 +160,13 @@
         .sync { position: fixed; right: 18px; bottom: 14px; background: #fff; border: 1px solid var(--linea); border-radius: 20px; padding: 6px 14px; font-size: 12px; color: var(--tinta-suave); box-shadow: 0 4px 14px rgba(0,0,0,.12); z-index: 900; }
         .sync.err { color: var(--peligro); border-color: var(--peligro); }
         td.numm { color: var(--tinta-tenue, #9aa2ad); text-align: right; font-variant-numeric: tabular-nums; font-size: 12px; }
-        .btn-dash { width: 100%; text-align: left; background: var(--fondo-hundido); border: none; border-radius: 8px; padding: 10px 12px; margin-bottom: 18px; font: inherit; font-size: 14px; font-weight: 600; color: var(--tinta); cursor: pointer; }
-        .btn-cfg { margin: 22px 0 0; border-top: 1px solid var(--linea); border-radius: 8px; }
-        .btn-dash:hover { background: var(--accion-suave); color: var(--accion); }
-        .btn-dash.act { background: var(--accion-suave); color: var(--accion); box-shadow: inset 3px 0 0 var(--accion); }
         .cfg-sec[hidden] { display: none; }
         .grp-fila td { background: var(--fondo-hundido); cursor: pointer; }
         .grp-cnt { color: var(--tinta-suave); font-size: 13px; margin-left: 10px; }
         .grp-ed { float: right; padding: 4px 12px; font-size: 12px; }
         .sel-grupo { font: inherit; font-size: 13px; padding: 5px 8px; border: 1px solid var(--borde-control); border-radius: var(--radio-sm); background: #fff; color: var(--tinta); max-width: 190px; }
-        .cfg-sub { display: flex; flex-direction: column; margin: 4px 0 0 14px; padding-left: 10px; border-left: 2px solid var(--linea); }
-        .cfg-sub button { background: none; border: none; text-align: left; padding: 8px 10px; font: inherit; font-size: 14px; color: var(--tinta-suave); cursor: pointer; border-radius: var(--radio-sm); }
-        .cfg-sub button:hover { background: var(--fondo-hundido); color: var(--tinta); }
-        .cfg-sub button.act { color: var(--accion); font-weight: 600; background: var(--accion-suave); }
-        .cfg { max-width: 860px; margin: 0 auto; }
-        .dash { max-width: 1000px; margin: 0 auto; }
-        .grafica svg { display: block; width: 100%; max-width: 860px; height: auto; margin: 0 auto; }
+        .cfg-tabs { margin-bottom: 18px; overflow-x: auto; overflow-y: hidden; }
+        .grafica svg { display: block; width: 100%; height: auto; margin: 0 auto; }
         .dash { display: flex; flex-direction: column; gap: 16px; }
         .kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
         .kpi { border: 1px solid var(--linea); border-radius: 12px; padding: 16px 18px; display: flex; flex-direction: column; gap: 4px; }
@@ -258,8 +262,7 @@
             .kpi { padding: 12px 14px; }
             .kpi-v { font-size: 18px; }
             .caja { padding: 14px; }
-            .tarjeta-cuenta { flex-wrap: wrap; gap: 10px; padding: 14px 16px; }
-        }
+            }
         .tabla-cfg td.chk-c { width: 34px; text-align: center; }
         .tabla-cfg tr.fila-sel td { background: var(--accion-suave); }
         tr.fila-total td { font-weight: 700; background: var(--ambar-suave); border-bottom: 2px solid var(--ambar); padding-top: 11px; padding-bottom: 11px; }
@@ -274,7 +277,7 @@
     <div class="main" id="app"><div style="color:var(--tinta-suave);padding:40px 0;text-align:center">Cargando...</div></div>
 
     <script type="module">
-        import { crearNavbar } from '../../../js/navbar.js?v=20261229-1';
+        import { crearNavbar } from '../../../js/navbar.js?v=20261229-2';
         import { CSS_CABECERA, cabeceraExport, nombreArchivo, cssDoc, MARGEN_VERTICAL, MARGEN_HORIZONTAL } from '../../../js/export-cabecera.js?v=20261118-4';
         import '../../../js/dinero-input.js?v=20261028-1';
         import { selectorFecha } from '../../../js/selector-fecha.js?v=20261118-1';
@@ -516,41 +519,58 @@
             // Anchos de columna ajustables: se arrastra el borde derecho del título; se recuerdan en este navegador
             const COLS = ['chk', 'num', 'fecha', 'ban', 'rev', 'beneficiario', 'categoria', 'etq', 'nota', 'monto', 'saldo'];
             const ANCHO_BASE = { chk: 32, num: 40, fecha: 120, ban: 44, rev: 36, beneficiario: 190, categoria: 170, etq: 110, nota: 150, monto: 110, saldo: 120 };
-            const CLAVE_ANCHOS = 'tesoreria_anchos_v2';
+            const CLAVE_ANCHOS = 'tesoreria_anchos_v3';
             const FLEX = ['beneficiario', 'categoria', 'etq', 'nota'];
             function aplicaAnchos() {
                 const wrap = app.querySelector('.tabla-wrap'), tabla = wrap && wrap.querySelector('table');
                 if (!tabla || !tabla.querySelector('col[data-k]')) return;
-                const v = k => (st.anchos[k] > 0 ? st.anchos[k] : ANCHO_BASE[k]);
+                const v = k => (k === 'rev' && st.ocultaRev ? 0 : st.anchos[k] > 0 ? st.anchos[k] : ANCHO_BASE[k]);
                 const total = COLS.reduce((a, k) => a + v(k), 0), flex = FLEX.reduce((a, k) => a + v(k), 0);
-                const extra = Math.max(0, wrap.clientWidth - total);
+                // Si sobra lugar se reparte entre los textos; si falta (y no hay anchos puestos a mano) se angostan hasta 30 % para que monto y saldo se vean completos
+                const falta = COLS.every(k => st.anchos[k] > 0) ? 0 : -0.3 * flex;
+                const extra = Math.max(falta, wrap.clientWidth - total);
                 let suma = 0;
-                COLS.forEach(k => { const w = Math.round(v(k) + (FLEX.includes(k) ? extra * v(k) / flex : 0)); tabla.querySelector('col[data-k="' + k + '"]').style.width = w + 'px'; suma += w; });
+                COLS.forEach(k => { const w = Math.floor(v(k) + (FLEX.includes(k) ? extra * v(k) / flex : 0)); tabla.querySelector('col[data-k="' + k + '"]').style.width = w + 'px'; suma += w; });
                 tabla.style.width = suma + 'px';
-                // Alto de la tabla = lo que cabe en la pantalla desde su posición en la página, para que la barra horizontal siempre quede visible
-                const arriba = wrap.getBoundingClientRect().top + window.scrollY;
-                wrap.style.maxHeight = Math.max(320, window.innerHeight - arriba - 24) + 'px';
+                // Si la tabla no cabe a lo ancho lleva barra horizontal propia, con el alto que cabe debajo de la barra fija para que siempre quede visible
+                const interna = suma > wrap.clientWidth + 1;
+                wrap.classList.toggle('interna', interna);
+                const fija = app.querySelector('.teso-fija');
+                const arriba = fija ? (parseFloat(getComputedStyle(fija).top) || 0) + fija.offsetHeight : 0;
+                wrap.style.maxHeight = interna ? Math.max(320, window.innerHeight - arriba - 24) + 'px' : '';
             }
             window.addEventListener('resize', () => { if (st.vista !== 'config') aplicaAnchos(); });
             let anchosGuardados = {};
             try { anchosGuardados = JSON.parse(localStorage.getItem(CLAVE_ANCHOS) || '{}') || {}; } catch (e) { /* sin anchos guardados */ }
-            const st = { anchos: anchosGuardados, cuenta: 'todas', tab: 'todos', rapido: '', q: '', fecha: 'todo', cat: '', col: 'fecha', dir: -1, cerrados: new Set(), sel: new Set(), vista: 'dashboard', cfgSec: 'cuentas', cfgOrd: {}, mesDash: '', cfgQ: { etq: '', cat: '', ben: '' }, cfgCerrados: new Set() };
+            const st = { anchos: anchosGuardados, cuenta: '', tab: 'todos', rapido: '', q: '', fecha: 'todo', cat: '', col: 'fecha', dir: -1, cerrados: new Set(), sel: new Set(), vista: 'dashboard', cfgSec: 'cuentas', cfgOrd: {}, mesDash: '', cfgQ: { etq: '', cat: '', ben: '' }, cfgCerrados: new Set() };
 
             const saldoDe = c => Math.round((c.saldoInicial + MOVS.filter(m => m.cuenta === c.id && m.fecha <= HOY).reduce((s, m) => s + m.monto, 0)) * 100) / 100;
-            const saldoTotal = () => CUENTAS.reduce((s, c) => s + saldoDe(c), 0);
+            // El libro de depósitos en garantía (3_DEPÓSITOS) son copias de lo ya cobrado en las otras cuentas: se muestra como reporte y «todas las cuentas» no lo incluye
+            const libroDep = () => CUENTAS.find(c => /dep[oó]sitos/i.test(c.nombre));
+            const nomVista = c => (c === libroDep() ? 'DEPÓSITOS' : c.nombre);
+            const cuentasReales = () => { const d = libroDep(); return CUENTAS.filter(c => c !== d); };
+            const deReales = () => { const d = libroDep()?.id; return m => m.cuenta !== d; };
+            const saldoTotal = () => cuentasReales().reduce((s, c) => s + saldoDe(c), 0);
 
+            // Filtro de fecha de los movimientos y de los reportes: todo, mes, pasado, 90 (días) o un año (AAAA)
+            function pasaFecha(f, cual) {
+                if (cual === 'mes') return f.startsWith(HOY.slice(0, 7));
+                if (cual === 'pasado') { const d = new Date(HOY.slice(0, 8) + '01T12:00:00'); d.setMonth(d.getMonth() - 1); return f.startsWith(d.toISOString().slice(0, 7)); }
+                if (cual === '90') { const d = new Date(HOY + 'T12:00:00'); d.setDate(d.getDate() - 90); return f >= d.toISOString().slice(0, 10); }
+                return cual === 'todo' || f.startsWith(cual);
+            }
             function filtrados() {
-                const mes = HOY.slice(0, 7), pas = new Date(HOY + 'T12:00:00'); pas.setMonth(pas.getMonth() - 1);
-                const mesPasado = pas.toISOString().slice(0, 7), hace90 = new Date(HOY + 'T12:00:00'); hace90.setDate(hace90.getDate() - 90);
+                const mes = HOY.slice(0, 7);
                 const q = st.q.trim().toLowerCase();
-                return MOVS.filter(m => (st.cuenta === 'todas' || m.cuenta === st.cuenta)
+                const real = deReales();
+                return MOVS.filter(m => (st.cuenta === 'todas' ? real(m) : m.cuenta === st.cuenta)
                     && (st.tab === 'todos' || (st.tab === 'gastos' ? m.monto < 0 : m.monto > 0))
                     && (st.rapido !== 'mes' || m.fecha.startsWith(mes))
                     && (st.rapido !== 'sincat' || !m.categoria)
                     && (st.rapido !== 'sinrev' || !m.revisado)
                     && (st.rapido !== 'bandera' || m.bandera)
                     && (st.rapido !== 'depos' || esDepPend(m))
-                    && (st.fecha === 'todo' || (st.fecha === 'mes' && m.fecha.startsWith(mes)) || (st.fecha === 'pasado' && m.fecha.startsWith(mesPasado)) || (st.fecha === '90' && m.fecha >= hace90.toISOString().slice(0, 10)))
+                    && pasaFecha(m.fecha, st.fecha)
                     && (!st.cat || m.categoria === st.cat || (m.categoria || '').startsWith(st.cat + ':'))
                     && (!q || [m.beneficiario, m.categoria, m.nota, m.etiquetas.join(' ')].join(' ').toLowerCase().includes(q)));
             }
@@ -576,13 +596,13 @@
                         <div class="m-top">
                             <button class="m-circ" id="mAtras" aria-label="Volver al dashboard">&#8249;</button>
                             <div class="m-pill"><button class="m-nuevo" id="mNuevo"><span class="m-mas">+</span> Nuevo</button><button class="m-menu-b" id="mMenuB" aria-label="Más opciones">&#8942;</button>
-                                <div class="m-menu" id="mMenu" hidden><button data-m="imp">Importar CSV</button><button data-m="exp">Exportar PDF</button><button data-m="dash">Resumen</button><button data-m="cfg">Configuración</button></div></div>
+                                <div class="m-menu" id="mMenu" hidden><button data-m="imp">Importar CSV</button><button data-m="exp">Exportar PDF</button><button data-m="dash">DASHBOARD</button><button data-m="cfg">Configuración</button></div></div>
                         </div>
-                        <h1 class="m-tit">${cuentaAct ? esc(cuentaAct.nombre) : 'Todas las cuentas'}</h1>
+                        <h1 class="m-tit">${cuentaAct ? esc(nomVista(cuentaAct)) : 'Todas las cuentas'}</h1>
                         <div class="m-saldo num">${dinero(cuentaAct ? saldoDe(cuentaAct) : saldoTotal())}</div>
                         <div class="m-sub">Saldo a hoy</div>
                     </div>
-                    <div class="m-chips">${[['todas', 'Todas']].concat(CUENTAS.map(c => [c.id, c.nombre])).map(([k, t]) => `<button class="chip ${st.cuenta === k ? 'act' : ''}" data-mc="${k}">${esc(t)}</button>`).join('')}</div>
+                    <div class="m-chips">${cuentasReales().map(c => [c.id, c.nombre]).concat(libroDep() ? [[libroDep().id, 'DEPÓSITOS']] : []).map(([k, t]) => `<button class="chip ${st.cuenta === k ? 'act' : ''}" data-mc="${k}">${esc(t)}</button>`).join('')}</div>
                     <h2 class="m-h2">Movimientos</h2>
                     <div class="m-busca"><input type="search" id="mQ" placeholder="Buscar movimientos" value="${esc(st.q)}"><button class="m-filtro ${hayFiltro ? 'on' : ''}" id="mFiltroB" aria-label="Filtros">&#9776;</button></div>
                     <div class="m-filtros" id="mFiltros" ${st.mFiltros ? '' : 'hidden'}>
@@ -618,42 +638,52 @@
                 app.querySelectorAll('.m-mov').forEach(e => e.addEventListener('click', () => abrirMovimiento(MOVS.find(x => x.id === +e.dataset.id))));
             }
 
-            // Lista lateral de cuentas con el botón Dashboard arriba; se usa en el dashboard y en los movimientos
-            function asideHtml() {
-                const enDash = st.vista === 'dashboard', enCfg = st.vista === 'config', enRep = st.vista === 'reporte', sinSel = enDash || enCfg || enRep;
-                return `<aside class="cuentas">
-                            <button class="btn-dash ${enDash ? 'act' : ''}" data-dash="1">Dashboard</button>
-                            <h2>Cuentas</h2>
-                            <div class="fila total ${!sinSel && st.cuenta === 'todas' ? 'act' : ''}" data-cuenta="todas"><span>Todas las cuentas</span><span class="num">${dinero(saldoTotal())}</span></div>
-                            <div class="fila grupo"><span>▾ Bancos y efectivo</span><span class="num">${dinero(saldoTotal())}</span></div>
-                            ${CUENTAS.map(c => `<div class="fila sub ${!sinSel && st.cuenta === c.id ? 'act' : ''}" data-cuenta="${c.id}"><span>${esc(c.nombre)}</span><span class="num">${dinero(saldoDe(c))}</span></div>`).join('')}
-                            <h2 style="margin-top:22px">Reportes</h2>
-                            <div class="fila sub ${enRep ? 'act' : ''}" data-rep="roca1909"><span>ROCA1909</span></div>
-                            <button class="btn-dash btn-cfg ${enCfg ? 'act' : ''}" data-cfg="1">Configuración</button>
-                            ${enCfg ? `<div class="cfg-sub">${[['cuentas', 'Cuentas'], ['etiquetas', 'Etiquetas'], ['categorias', 'Categorías'], ['beneficiarios', 'Beneficiarios']].map(([k, t]) => `<button class="${st.cfgSec === k ? 'act' : ''}" data-sec="${k}">${t}</button>`).join('')}</div>` : ''}
-                        </aside>`;
+            // Barra fija arriba de la información: fila «Cuentas» (con su saldo) y fila «Reportes» (Dashboard, DEPÓSITOS, ROCA1909 y Configuración); va en todas las vistas
+            function barraHtml() {
+                const act = v => st.vista === v ? 'act' : '', actRep = k => st.vista === 'reporte' && st.rep === k ? 'act' : '', dep = libroDep();
+                return `<nav class="teso-fija" aria-label="Tesorería"><div class="teso-barra">
+                            <div class="teso-fila"><h2>Cuentas</h2><div class="teso-des" data-des="cuentas">${cuentasReales().map(c => `<button class="cta-b ${st.vista === 'movimientos' && st.cuenta === c.id ? 'act' : ''}" data-cuenta="${esc(c.id)}"><small>${esc(c.nombre)}</small><span class="num">${dinero(saldoDe(c))}</span></button>`).join('') || '<span class="teso-vacia">Todavía no hay cuentas. Se agregan en Configuración.</span>'}</div></div>
+                            <div class="teso-fila"><h2>Reportes</h2><div class="teso-des" data-des="reportes"><button class="${act('dashboard')}" data-dash="1">DASHBOARD</button>${dep ? `<button class="${actRep('depositos')}" data-rep="depositos">DEPÓSITOS</button>` : ''}<button class="${actRep('roca1909')}" data-rep="roca1909">ROCA1909</button><button class="fin ${act('config')}" data-cfg="1">Configuración</button></div></div>
+                        </div></nav>`;
             }
-            function ligarAside() {
-                app.querySelectorAll('aside [data-sec]').forEach(e => e.addEventListener('click', () => { st.cfgSec = e.dataset.sec; pintar(); }));
-                app.querySelectorAll('[data-cfg]').forEach(e => e.addEventListener('click', () => { st.vista = 'config'; pintar(); }));
-                app.querySelectorAll('[data-rep]').forEach(e => e.addEventListener('click', () => { st.vista = 'reporte'; pintar(); }));
-                app.querySelectorAll('[data-dash]').forEach(e => e.addEventListener('click', () => { st.vista = 'dashboard'; pintar(); }));
-                app.querySelectorAll('aside [data-cuenta]').forEach(e => e.addEventListener('click', () => { st.cuenta = e.dataset.cuenta; st.sel.clear(); st.vista = 'movimientos'; pintar(); }));
+            // Al cambiar de vista desde la barra se empieza desde arriba
+            const irA = cambios => { Object.assign(st, cambios); pintar(); window.scrollTo(window.scrollX, 0); };
+            const desX = {};   // desplazamiento lateral de cada fila (pantallas angostas), para conservarlo al redibujar
+            const marcaPegada = () => { const b = app.querySelector('.teso-fija'); if (b) b.classList.toggle('pegada', b.getBoundingClientRect().top <= (parseFloat(getComputedStyle(b).top) || 0) + 0.5 && window.scrollY > 0); };
+            window.addEventListener('scroll', marcaPegada, { passive: true });
+            function ligarBarra() {
+                const barra = app.querySelector('.teso-fija');
+                barra.querySelectorAll('[data-des]').forEach(d => {
+                    d.scrollLeft = desX[d.dataset.des] || 0;
+                    const b = d.querySelector('.act');
+                    if (b && b.offsetLeft - d.offsetLeft < d.scrollLeft) d.scrollLeft = b.offsetLeft - d.offsetLeft;
+                    else if (b && b.offsetLeft - d.offsetLeft + b.offsetWidth > d.scrollLeft + d.clientWidth) d.scrollLeft = b.offsetLeft - d.offsetLeft + b.offsetWidth - d.clientWidth;
+                    d.addEventListener('scroll', () => { desX[d.dataset.des] = d.scrollLeft; }, { passive: true });
+                });
+                barra.querySelector('[data-cfg]').addEventListener('click', () => irA({ vista: 'config' }));
+                barra.querySelectorAll('[data-rep]').forEach(e => e.addEventListener('click', () => irA({ vista: 'reporte', rep: e.dataset.rep })));
+                barra.querySelector('[data-dash]').addEventListener('click', () => irA({ vista: 'dashboard' }));
+                barra.querySelectorAll('[data-cuenta]').forEach(e => e.addEventListener('click', () => { st.sel.clear(); irA({ vista: 'movimientos', cuenta: e.dataset.cuenta }); }));
+                marcaPegada();
             }
 
             function pintar() {
                 programarSync();
+                // DEPÓSITOS se ve siempre como reporte (el mismo formato de ROCA1909), se llegue desde donde se llegue
+                if (st.vista === 'movimientos' && libroDep() && st.cuenta === libroDep().id) { st.vista = 'reporte'; st.rep = 'depositos'; }
                 if (st.vista === 'config') { pintarConfig(); return; }
                 if (st.vista === 'dashboard') { pintarDashboard(); return; }
                 if (st.vista === 'reporte') { pintarReporte(); return; }
+                // Los movimientos abren en la primera cuenta; 'todas' solo se usa al llegar desde el Dashboard con todas las cuentas
+                if (st.cuenta !== 'todas' && !CUENTAS.some(c => c.id === st.cuenta)) st.cuenta = (cuentasReales()[0] || CUENTAS[0])?.id || 'todas';
                 if (esMovil()) { pintarMovil(); return; }
                 const cuentaAct = CUENTAS.find(c => c.id === st.cuenta);
                 const lista = orden(filtrados());
                 // Saldo después de cada movimiento: orden cronológico (fecha y, a igual fecha, id), con el saldo inicial de la cuenta o de todas
                 const saldos = {}, nums = {}, contadorMes = {};
                 {
-                    let acc = st.cuenta === 'todas' ? CUENTAS.reduce((a, c) => a + c.saldoInicial, 0) : (cuentaAct?.saldoInicial || 0);
-                    MOVS.filter(m => st.cuenta === 'todas' || m.cuenta === st.cuenta)
+                    let acc = st.cuenta === 'todas' ? cuentasReales().reduce((a, c) => a + c.saldoInicial, 0) : (cuentaAct?.saldoInicial || 0);
+                    MOVS.filter(st.cuenta === 'todas' ? deReales() : m => m.cuenta === st.cuenta)
                         .sort((a, b) => (a.fecha < b.fecha ? -1 : a.fecha > b.fecha ? 1 : a.id - b.id))
                         .forEach(m => { acc = Math.round((acc + m.monto) * 100) / 100; saldos[m.id] = acc; const k = m.fecha.slice(0, 7); nums[m.id] = contadorMes[k] = (contadorMes[k] || 0) + 1; });
                 }
@@ -691,22 +721,16 @@
                 const posTabla = previo && previo.dataset.vista === vistaTabla ? { top: previo.scrollTop, left: previo.scrollLeft, pagina: window.scrollY } : null;
 
                 app.innerHTML = `
-                    <div class="layout">
-                        ${asideHtml()}
+                    ${barraHtml()}
                         <section>
-                            <div class="cab-h"><h1>Tesorería</h1><div class="barra"><button class="btn-sec" id="bResumen">Resumen</button></div></div>
+                            <div class="cab-h"><h1>Tesorería</h1><div class="barra"><button class="btn-sec" id="bImp">Importar CSV</button><button class="btn-sec" id="bExp">Exportar PDF</button><button class="btn" id="bNuevo">Nuevo</button></div></div>
                             <div class="tabs">${[['todos', 'Todos'], ['gastos', 'Gastos'], ['ingresos', 'Ingresos']].map(([k, t]) => `<button class="tab ${st.tab === k ? 'act' : ''}" data-tab="${k}">${t}</button>`).join('')}</div>
-                            <div class="tarjeta-cuenta"><div><h3>${cuentaAct ? esc(cuentaAct.nombre) : 'Todas las cuentas'}</h3><div class="tipo">${cuentaAct ? 'Manual' : CUENTAS.length + ' cuentas'}</div></div>
-                                <div class="saldo num">${dinero(cuentaAct ? saldoDe(cuentaAct) : saldoTotal())}<small>Saldo a hoy</small></div></div>
                             <div class="caja">
-                                <div class="cab-mov"><h3>Movimientos</h3>
+                                <div class="cab-mov"><h3>${cuentaAct ? 'Movimientos de ' + esc(nomVista(cuentaAct)) : CUENTAS.length ? 'Movimientos de todas las cuentas' : 'Movimientos'}</h3>
                                     <div class="barra">
                                         <input type="search" id="q" placeholder="Buscar" value="${esc(st.q)}">
                                         <select id="fFecha" aria-label="Fecha">${[['todo', 'Fecha: todas'], ['mes', 'Este mes'], ['pasado', 'Mes pasado'], ['90', 'Últimos 90 días']].map(([k, t]) => `<option value="${k}" ${st.fecha === k ? 'selected' : ''}>${t}</option>`).join('')}</select>
                                         <select id="fCat" aria-label="Categoría"><option value="">Categoría: todas</option>${categorias.map(c => `<option ${st.cat === c ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select>
-                                        <button class="btn-sec" id="bImp">Importar CSV</button>
-                                        <button class="btn-sec" id="bExp">Exportar PDF</button>
-                                        <button class="btn" id="bNuevo">Nuevo</button>
                                     </div>
                                 </div>
                                 <div class="rapidos">Filtros rápidos
@@ -719,11 +743,10 @@
                                     <tbody>${filas ? filaTotal(lista) + filas : `<tr><td colspan="11" class="vacio">${MOVS.length ? 'Ningún movimiento coincide con los filtros.' : 'Todavía no hay movimientos. Usa «Importar CSV» para cargar el CSV de Simplifi o «Nuevo» para capturar uno.'}</td></tr>`}</tbody>
                                 </table></div>
                             </div>
-                        </section>
-                    </div>`;
+                        </section>`;
 
                 const aviso = t => { const a = document.getElementById('aviso'); a.textContent = t; a.style.display = 'block'; };
-                ligarAside();
+                ligarBarra();
                 app.querySelectorAll('[data-tab]').forEach(e => e.addEventListener('click', () => { st.tab = e.dataset.tab; pintar(); }));
                 app.querySelectorAll('[data-rapido]').forEach(e => e.addEventListener('click', () => { st.rapido = st.rapido === e.dataset.rapido ? '' : e.dataset.rapido; pintar(); }));
                 app.querySelectorAll('th.ord').forEach(e => e.addEventListener('click', () => { const c = e.dataset.col; st.dir = st.col === c ? -st.dir : (c === 'fecha' || c === 'monto' ? -1 : 1); st.col = c; pintar(); }));
@@ -747,6 +770,7 @@
                 const actual = app.querySelector('.tabla-wrap.princ');
                 actual.dataset.vista = vistaTabla;
                 if (posTabla) { actual.scrollTop = posTabla.top; actual.scrollLeft = posTabla.left; window.scrollTo(window.scrollX, posTabla.pagina); }
+                else if (previo) { const tope = actual.getBoundingClientRect().top + window.scrollY - app.querySelector('.teso-fija').offsetHeight - (parseFloat(getComputedStyle(app.querySelector('.teso-fija')).top) || 0); if (window.scrollY > tope) window.scrollTo(window.scrollX, Math.max(0, tope)); }
                 const guardarAnchos = () => { try { localStorage.setItem(CLAVE_ANCHOS, JSON.stringify(st.anchos)); } catch (e) { /* sin almacenamiento */ } };
                 const bRest = document.getElementById('bRestCols');
                 const bOcRev = document.getElementById('bOcultaRev');
@@ -771,7 +795,6 @@
                         h.addEventListener('pointermove', mover); h.addEventListener('pointerup', soltar);
                     });
                 });
-                document.getElementById('bResumen').addEventListener('click', () => { st.vista = 'dashboard'; pintar(); });
                 document.getElementById('bNuevo').addEventListener('click', () => abrirMovimiento());
                 app.querySelectorAll('tr.mov').forEach(e => e.addEventListener('click', ev => { if (ev.target.closest('.rev, .chk, .banda')) return; abrirMovimiento(MOVS.find(x => x.id === +e.dataset.id)); }));
                 app.querySelectorAll('tr.mov .banda').forEach(e => e.addEventListener('click', ev => { ev.stopPropagation(); const m = MOVS.find(x => x.id === +e.closest('tr').dataset.id); m.bandera = !m.bandera; pintar(); }));
@@ -831,57 +854,110 @@
             // Reporte ROCA1909: todo gasto con la categoría ROCA en cualquier cuenta, más el efectivo de Caja Chica
             // de la plaza Roca 1909 (lo pagado con tarjeta ya está en la cuenta de Clara, así no se cuenta doble)
             let cajaRoca = null;
-            const repOrden = { col: 'fecha', dir: -1 };
             async function cargaCajaRoca() {
                 const snapCaja = await getDocs(collection(db, 'caja_chica_movimientos'));
                 cajaRoca = snapCaja.docs.map(d => ({ ...d.data(), docId: d.id }))
                     .filter(m => m.tipo === 'gasto' && m.plaza === 'Roca 1909' && m.estado !== 'rechazado' && (m.metodoPago || 'efectivo') === 'efectivo')
                     .map(m => ({ caja: m.docId, fecha: m.fecha, beneficiario: m.proveedor || m.descripcion || '', nota: m.proveedor && m.proveedor !== m.descripcion ? m.descripcion || '' : '', origen: 'Caja Chica, efectivo', monto: Number(m.importe) || 0 }));
             }
+            const nombreCta = id => (CUENTAS.find(c => c.id === id) || {}).nombre || id;
             function filasRoca() {
-                const nombre = id => (CUENTAS.find(c => c.id === id) || {}).nombre || id;
                 const deCuentas = MOVS.filter(m => !m.excluido && m.monto < 0 && /(^|:)ROCA/i.test(m.categoria || ''))
-                    .map(m => ({ id: m.id, fecha: m.fecha, beneficiario: m.beneficiario || '', nota: m.nota || '', origen: nombre(m.cuenta), monto: -m.monto }));
-                const { col, dir } = repOrden;
-                return deCuentas.concat(cajaRoca || []).sort((a, b) => dir * (col === 'monto' ? a.monto - b.monto : String(a[col]).localeCompare(String(b[col]), 'es')) || b.fecha.localeCompare(a.fecha));
+                    .map(m => ({ id: m.id, fecha: m.fecha, beneficiario: m.beneficiario || '', nota: m.nota || '', origen: nombreCta(m.cuenta), monto: -m.monto }));
+                return deCuentas.concat(cajaRoca || []);
             }
-            const sumaRoca = l => Math.round(l.reduce((a, m) => a + m.monto, 0) * 100) / 100;
-            const porOrigen = l => [...new Set(l.map(m => m.origen))].sort().map(o => [o, sumaRoca(l.filter(m => m.origen === o))]);
-            const repSel = new Set();   // gastos seleccionados en el reporte (se suman abajo)
+            // Los depósitos en garantía del libro, con su signo (una devolución resta). Todo el libro está fuera de reportes: aquí no se filtra por «excluido»
+            const localDe = m => { const e = m.etiquetas || []; return (e.find(x => /^LOCAL/i.test(x)) || e[0] || 'Sin local').replace(/\s*,\s*/g, ', '); };
+            const filasDep = () => MOVS.filter(m => m.cuenta === libroDep()?.id)
+                .map(m => ({ id: m.id, fecha: m.fecha, beneficiario: m.beneficiario || '', nota: m.nota || '', origen: localDe(m), monto: m.monto }));
+            // Todos los reportes salen del mismo molde (pantalla y PDF); aquí solo va lo que cambia de uno a otro
+            const REPORTES = {
+                depositos: {
+                    titulo: 'DEPÓSITOS', pdf: 'Depósitos en garantía', lineaPdf: 'Por local o inquilino', filas: filasDep, inicial: () => libroDep()?.saldoInicial || 0,
+                    texto: 'Depósitos en garantía recibidos, por local. Son copias de lo cobrado en las cuentas: no suman en el saldo total.',
+                    total: 'Total en depósitos', columna: 'Local o inquilino', uno: 'depósito', varios: 'depósitos'
+                },
+                roca1909: {
+                    titulo: 'ROCA1909', pdf: 'Gastos ROCA1909', lineaPdf: 'Todas las cuentas y efectivo de Caja Chica', filas: filasRoca, inicial: () => 0,
+                    texto: 'Gastos con categoría ROCA en todas las cuentas y efectivo de Caja Chica de la plaza Roca 1909.',
+                    total: 'Total gastado', columna: 'Cuenta', uno: 'gasto', varios: 'gastos'
+                }
+            };
+            Object.values(REPORTES).forEach(r => { r.orden = { col: 'fecha', dir: -1 }; r.sel = new Set(); r.filtro = { q: '', fecha: 'todo', origenes: new Set() }; });   // orden, selección y filtros propios de cada reporte
+            const repAct = () => REPORTES[st.rep] || REPORTES.roca1909;
+            const compara = (a, b) => String(a).localeCompare(String(b), 'es', { numeric: true });
+            const hayFiltroRep = rep => !!(rep.filtro.q.trim() || rep.filtro.fecha !== 'todo' || rep.filtro.origenes.size);
+            // sinOrigen: aplica solo búsqueda y fecha (para el importe de cada botón de local o cuenta)
+            const filtraRep = (rep, lista, sinOrigen) => {
+                const { fecha, origenes } = rep.filtro, q = rep.filtro.q.trim().toLowerCase();
+                return lista.filter(m => pasaFecha(m.fecha, fecha) && (sinOrigen || !origenes.size || origenes.has(m.origen))
+                    && (!q || [m.beneficiario, m.nota, m.origen].join(' ').toLowerCase().includes(q)));
+            };
+            const FECHAS_REP = [['todo', 'Fecha: todas'], ['mes', 'Este mes'], ['pasado', 'Mes pasado'], ['90', 'Últimos 90 días']];
+            function filasRep(rep) {
+                const { col, dir } = rep.orden;
+                return filtraRep(rep, rep.filas()).sort((a, b) => dir * (col === 'monto' ? a.monto - b.monto : compara(a[col], b[col])) || b.fecha.localeCompare(a.fecha));
+            }
+            const cuantos = (rep, n) => `${n} ${n === 1 ? rep.uno : rep.varios}`;
+            const sumaRep = l => Math.round(l.reduce((a, m) => a + m.monto, 0) * 100) / 100;
+            // Tarjetas: el total y su desglose por cuenta o por local
+            const tarjetasRep = (rep, lista, completo) => {
+                const ini = completo ? rep.inicial() : 0;
+                return [[rep.total, Math.round((sumaRep(lista) + ini) * 100) / 100]].concat(ini ? [['Saldo inicial', ini]] : [],
+                    [...new Set(lista.map(m => m.origen))].sort(compara).map(o => [o, sumaRep(lista.filter(m => m.origen === o))]));
+            };
             const llaveRep = m => m.caja ? 'c' + m.caja : 'm' + m.id;
             // Por mes; el orden elegido aplica dentro de cada mes (por fecha, también ordena los meses)
-            function mesesRep(lista) {
+            function mesesRep(rep, lista) {
                 const claves = [...new Set(lista.map(m => m.fecha.slice(0, 7)))].sort();
-                if (!(repOrden.col === 'fecha' && repOrden.dir === 1)) claves.reverse();
+                if (!(rep.orden.col === 'fecha' && rep.orden.dir === 1)) claves.reverse();
                 return claves.map(k => ({ k, titulo: `${cap(MESES[+k.slice(5) - 1])} ${k.slice(0, 4)}`, movs: lista.filter(m => m.fecha.startsWith(k)) }));
             }
             const fechaRep = f => `${+f.slice(8, 10)} ${MESES[+f.slice(5, 7) - 1].slice(0, 3)} ${f.slice(0, 4)}`;
 
             function pintarReporte() {
-                if (!cajaRoca) {
-                    app.innerHTML = `<div class="layout">${asideHtml()}<div>Cargando el reporte…</div></div>`;
-                    ligarAside();
+                const rep = repAct(), { orden: repOrden, sel: repSel } = rep;
+                if (rep === REPORTES.roca1909 && !cajaRoca) {
+                    app.innerHTML = `${barraHtml()}<div id="repCarga">Cargando el reporte…</div>`;
+                    ligarBarra();
                     cargaCajaRoca().then(() => { if (st.vista === 'reporte') pintarReporte(); })
-                        .catch(e => { console.error(e); if (st.vista === 'reporte') app.querySelector('.layout > div').textContent = 'No se pudo leer Caja Chica.'; });
+                        .catch(e => { console.error(e); const c = document.getElementById('repCarga'); if (c) c.textContent = 'No se pudo leer Caja Chica.'; });
                     return;
                 }
-                const lista = filasRoca();
+                const filtro = rep.filtro, base = rep.filas(), origenes = [...new Set(base.map(m => m.origen))].sort(compara), porFecha = filtraRep(rep, base, true);
+                [...filtro.origenes].forEach(o => { if (!origenes.includes(o)) filtro.origenes.delete(o); });
+                const lista = filasRep(rep), ini = hayFiltroRep(rep) ? 0 : rep.inicial(), total = Math.round((sumaRep(lista) + ini) * 100) / 100;
+                const fechas = FECHAS_REP.concat([...new Set(base.map(m => m.fecha.slice(0, 4)))].sort().reverse().map(a => [a, a]));
                 const th = (col, titulo, der) => `<th data-ord="${col}" tabindex="0" style="cursor:pointer;user-select:none;white-space:nowrap;padding:8px;border-bottom:1px solid var(--linea);font-size:11px;text-transform:uppercase;text-align:${der ? 'right' : 'left'}">${titulo} <span style="font-size:8px;opacity:${repOrden.col === col ? 1 : .4}">${repOrden.col === col ? (repOrden.dir === 1 ? '▲' : '▼') : '▲▼'}</span></th>`;
                 const td = 'style="padding:8px;border-bottom:1px solid var(--linea);vertical-align:top"';
-                const dato = (t, v) => `<div style="border:1px solid var(--linea);border-radius:10px;padding:10px 14px"><div style="font-size:12px;color:var(--tinta-suave)">${esc(t)}</div><div class="num" style="font-size:18px;font-weight:700">${dinero(v)}</div></div>`;
-                app.innerHTML = `<div class="layout">${asideHtml()}<div style="min-width:0;width:100%;max-width:980px;margin:0 auto">
-                    <div class="cab-h"><h1>ROCA1909</h1><div class="barra"><button class="btn-sec" id="bRepPdf">Exportar PDF</button></div></div>
-                    <p style="color:var(--tinta-suave);margin:0 0 12px">Gastos con categoría ROCA en todas las cuentas y efectivo de Caja Chica de la plaza Roca 1909.</p>
-                    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-bottom:16px">${dato('Total gastado', sumaRoca(lista))}${porOrigen(lista).map(([o, v]) => dato(o, v)).join('')}</div>
+                app.innerHTML = `${barraHtml()}<div>
+                    <div class="cab-h"><h1>${rep.titulo}</h1><div class="barra"><button class="btn-sec" id="bRepPdf">Exportar PDF</button></div></div>
+                    <p style="color:var(--tinta-suave);margin:0 0 12px">${rep.texto}</p>
+                    <div class="aviso" id="aviso"></div>
+                    <div class="caja">
+                    <div class="cab-mov"><h3>Movimientos de ${rep.titulo}</h3><div class="barra">
+                        <input type="search" id="repQ" placeholder="Buscar" aria-label="Buscar en el reporte" value="${esc(filtro.q)}">
+                        <select id="repFecha" aria-label="Fecha">${fechas.map(([k, t]) => `<option value="${k}" ${filtro.fecha === k ? 'selected' : ''}>${t}</option>`).join('')}</select>
+                    </div></div>
+                    <div class="rapidos">${rep.columna}
+                        ${origenes.map(o => `<button class="chip ${filtro.origenes.has(o) ? 'act' : ''}" data-origen="${esc(o)}" aria-pressed="${filtro.origenes.has(o)}">${esc(o)} <b class="num" style="margin-left:4px">${dinero(sumaRep(porFecha.filter(m => m.origen === o)))}</b></button>`).join('')}
+                        ${hayFiltroRep(rep) ? '<button class="btn-sec" id="repLimpia">Quitar filtros</button>' : ''}<span style="margin-left:auto">${cuantos(rep, lista.length)}</span>
+                    </div>
                     <div style="overflow-x:auto"><table style="width:100%;min-width:720px;table-layout:fixed;border-collapse:collapse;font-size:13px;overflow-wrap:break-word"><colgroup><col style="width:5%"><col style="width:12%"><col style="width:26%"><col style="width:29%"><col style="width:15%"><col style="width:13%"></colgroup>
-                        <thead><tr><th style="padding:8px;border-bottom:1px solid var(--linea);text-align:left"><input type="checkbox" data-todos aria-label="Seleccionar todos"></th>${th('fecha', 'Fecha')}${th('beneficiario', 'Beneficiario')}${th('nota', 'Notas')}${th('origen', 'Cuenta')}${th('monto', 'Importe', true)}</tr></thead>
-                        <tbody>${mesesRep(lista).map(g => `<tr style="background:var(--fondo-hundido);font-weight:700"><td ${td}><input type="checkbox" data-mes="${g.k}" aria-label="Seleccionar ${g.titulo}"></td><td ${td} colspan="4">${g.titulo}</td><td class="num" ${td.replace('top', 'top;text-align:right;white-space:nowrap')}>${dinero(sumaRoca(g.movs))}</td></tr>`
-                            + g.movs.map(m => `<tr class="mov" tabindex="0" title="${m.caja ? 'Abrir en Caja Chica' : 'Abrir el movimiento'}" ${m.caja ? `data-caja="${m.caja}"` : `data-mid="${m.id}"`}><td ${td} data-casilla><input type="checkbox" data-sel="${llaveRep(m)}" data-en="${g.k}" aria-label="Seleccionar gasto"></td><td ${td.replace('top', 'top;white-space:nowrap')}>${fechaRep(m.fecha)}</td><td ${td}>${esc(m.beneficiario)}</td><td ${td}>${esc(m.nota)}</td><td ${td}>${esc(m.origen)}</td><td class="num" ${td.replace('top', 'top;text-align:right;white-space:nowrap')}>${dinero(m.monto)}</td></tr>`).join('')).join('')}</tbody>
+                        <thead><tr><th style="padding:8px;border-bottom:1px solid var(--linea);text-align:left"><input type="checkbox" data-todos aria-label="Seleccionar todos"></th>${th('fecha', 'Fecha')}${th('beneficiario', 'Beneficiario')}${th('nota', 'Notas')}${th('origen', rep.columna)}${th('monto', 'Importe', true)}</tr></thead>
+                        <tbody>${lista.length ? `<tr style="font-weight:700"><td ${td}></td><td ${td} colspan="4">${rep.total}${ini ? ` (con saldo inicial de ${dinero(ini)})` : ''}</td><td class="num" id="repTotal" ${td.replace('top', 'top;text-align:right;white-space:nowrap')}>${dinero(total)}</td></tr>` : ''}${mesesRep(rep, lista).map(g => `<tr style="background:var(--fondo-hundido);font-weight:700"><td ${td}><input type="checkbox" data-mes="${g.k}" aria-label="Seleccionar ${g.titulo}"></td><td ${td} colspan="4">${g.titulo}</td><td class="num" ${td.replace('top', 'top;text-align:right;white-space:nowrap')}>${dinero(sumaRep(g.movs))}</td></tr>`
+                            + g.movs.map(m => `<tr class="mov" tabindex="0" title="${m.caja ? 'Abrir en Caja Chica' : 'Abrir el movimiento'}" ${m.caja ? `data-caja="${m.caja}"` : `data-mid="${m.id}"`}><td ${td} data-casilla><input type="checkbox" data-sel="${llaveRep(m)}" data-en="${g.k}" aria-label="Seleccionar ${rep.uno}"></td><td ${td.replace('top', 'top;white-space:nowrap')}>${fechaRep(m.fecha)}</td><td ${td}>${esc(m.beneficiario)}</td><td ${td}>${esc(m.nota)}</td><td ${td}>${esc(m.origen)}</td><td class="num" ${td.replace('top', 'top;text-align:right;white-space:nowrap')}>${dinero(m.monto)}</td></tr>`).join('')).join('') || `<tr><td colspan="6" class="vacio">${base.length ? 'Ningún movimiento coincide con los filtros.' : `Todavía no hay ${rep.varios}.`}</td></tr>`}</tbody>
                     </table></div>
                     <div id="repTotalSel" hidden style="position:sticky;bottom:0;z-index:4;display:flex;justify-content:space-between;align-items:center;gap:12px;background:var(--accion);color:var(--on-accion);border-radius:10px;padding:12px 16px;margin-top:8px"></div>
-                    <p style="font-size:12px;color:var(--tinta-suave)">${lista.length} gasto${lista.length === 1 ? '' : 's'}</p>
-                </div></div>`;
-                ligarAside();
+                    </div>
+                </div>`;
+                ligarBarra();
+                const q = document.getElementById('repQ');
+                q.addEventListener('input', () => { filtro.q = q.value; const pos = q.selectionStart; pintarReporte(); const n = document.getElementById('repQ'); n.focus(); n.setSelectionRange(pos, pos); });
+                document.getElementById('repFecha').addEventListener('change', e => { filtro.fecha = e.target.value; pintarReporte(); });
+                // Se pueden prender varios locales o cuentas a la vez
+                app.querySelectorAll('[data-origen]').forEach(b => b.addEventListener('click', () => { const o = b.dataset.origen; if (!filtro.origenes.delete(o)) filtro.origenes.add(o); pintarReporte(); }));
+                document.getElementById('repLimpia')?.addEventListener('click', () => { filtro.q = ''; filtro.fecha = 'todo'; filtro.origenes.clear(); pintarReporte(); });
                 // Selección: todos, un mes completo o gastos sueltos; se actualiza sin redibujar
                 const casillas = [...app.querySelectorAll('[data-sel]')];
                 [...repSel].forEach(k => { if (!lista.some(m => llaveRep(m) === k)) repSel.delete(k); });
@@ -892,7 +968,7 @@
                     marca(app.querySelector('[data-todos]'), casillas);
                     const sel = lista.filter(m => repSel.has(llaveRep(m))), barra = document.getElementById('repTotalSel');
                     barra.hidden = !sel.length; barra.style.display = sel.length ? 'flex' : 'none';
-                    barra.innerHTML = `<span>${sel.length} gasto${sel.length === 1 ? '' : 's'} seleccionado${sel.length === 1 ? '' : 's'}</span><span class="num" style="font-size:20px;font-weight:700">Total ${dinero(sumaRoca(sel))}</span>`;
+                    barra.innerHTML = `<span>${cuantos(rep, sel.length)} seleccionado${sel.length === 1 ? '' : 's'}</span><span class="num" style="font-size:20px;font-weight:700">Total ${dinero(sumaRep(sel))}</span>`;
                     document.getElementById('bRepPdf').textContent = sel.length ? 'Exportar selección (PDF)' : 'Exportar PDF';
                 };
                 const marcar = (grupo, on) => { grupo.forEach(c => { if (on) repSel.add(c.dataset.sel); else repSel.delete(c.dataset.sel); }); pintarSel(); };
@@ -918,12 +994,13 @@
                     h.addEventListener('click', ordenar);
                     h.addEventListener('keydown', e => { if (e.key === 'Enter') ordenar(); });
                 });
-                document.getElementById('bRepPdf').addEventListener('click', exportarRoca);
+                document.getElementById('bRepPdf').addEventListener('click', exportarReporte);
             }
 
-            function exportarRoca() {
-                const todos = filasRoca(), elegidos = todos.filter(m => repSel.has(llaveRep(m)));
+            function exportarReporte() {
+                const rep = repAct(), todos = filasRep(rep), elegidos = todos.filter(m => rep.sel.has(llaveRep(m)));
                 const lista = elegidos.length ? elegidos : todos;
+                const f = rep.filtro, filtrosPdf = [[...f.origenes].sort(compara).join(' / '), f.fecha === 'todo' ? '' : (FECHAS_REP.find(x => x[0] === f.fecha) || [0, f.fecha])[1], f.q.trim() && `Búsqueda: «${f.q.trim()}»`].filter(Boolean).join(' · ');
                 let hoja = document.getElementById('hoja-reporte');
                 if (!hoja) { hoja = document.createElement('div'); hoja.id = 'hoja-reporte'; document.body.appendChild(hoja); }
                 const est = document.createElement('style');
@@ -948,18 +1025,18 @@
                 hoja.innerHTML = `<table class="hoja-tabla">
                     <thead><tr><td><div class="lf-cab"><img src="${basePath()}css/logo-export.png" alt="La Fábrica de Chocolate"><div></div></div></td></tr></thead>
                     <tbody><tr><td>
-                        <div class="cab-titulo"><h1>Gastos ROCA1909</h1><p>${elegidos.length ? 'Gastos seleccionados · ' : ''}Todas las cuentas y efectivo de Caja Chica · Generado el ${hoy}</p></div>
-                        <div class="res"><div><span>Total gastado</span><b>${dinero(sumaRoca(lista))}</b></div>${porOrigen(lista).map(([o, v]) => `<div><span>${esc(o)}</span><b>${dinero(v)}</b></div>`).join('')}</div>
-                        <table><thead><tr><th>Fecha</th><th>Beneficiario</th><th>Notas</th><th>Cuenta</th><th class="n">Importe</th></tr></thead>
-                        <tbody>${mesesRep(lista).map(g => `<tr class="tot"><td colspan="4">${g.titulo}</td><td class="n">${dinero(sumaRoca(g.movs))}</td></tr>` + g.movs.map(m => `<tr><td style="white-space:nowrap">${fechaRep(m.fecha)}</td><td>${esc(m.beneficiario)}</td><td>${esc(m.nota)}</td><td>${esc(m.origen)}</td><td class="n">${dinero(m.monto)}</td></tr>`).join('')).join('')}
-                        <tr class="tot"><td colspan="4">Total (${lista.length} gastos)</td><td class="n">${dinero(sumaRoca(lista))}</td></tr></tbody></table>
+                        <div class="cab-titulo"><h1>${rep.pdf}</h1><p>${elegidos.length ? cap(rep.varios) + ' seleccionados · ' : ''}${esc(filtrosPdf || rep.lineaPdf)} · Generado el ${hoy}</p></div>
+                        <div class="res">${tarjetasRep(rep, lista, !elegidos.length && !hayFiltroRep(rep)).map(([o, v]) => `<div><span>${esc(o)}</span><b>${dinero(v)}</b></div>`).join('')}</div>
+                        <table><thead><tr><th>Fecha</th><th>Beneficiario</th><th>Notas</th><th>${rep.columna}</th><th class="n">Importe</th></tr></thead>
+                        <tbody>${mesesRep(rep, lista).map(g => `<tr class="tot"><td colspan="4">${g.titulo}</td><td class="n">${dinero(sumaRep(g.movs))}</td></tr>` + g.movs.map(m => `<tr><td style="white-space:nowrap">${fechaRep(m.fecha)}</td><td>${esc(m.beneficiario)}</td><td>${esc(m.nota)}</td><td>${esc(m.origen)}</td><td class="n">${dinero(m.monto)}</td></tr>`).join('')).join('')}
+                        <tr class="tot"><td colspan="4">Total (${cuantos(rep, lista.length)})</td><td class="n">${dinero(sumaRep(lista))}</td></tr></tbody></table>
                     </td></tr></tbody></table>`;
                 const otro = document.getElementById('tr-estilo');
                 if (otro) otro.disabled = true;
                 document.head.appendChild(est);
                 const previo = document.title;
-                document.title = nombreArchivo(['Gastos ROCA1909']);
-                window.addEventListener('afterprint', () => { est.remove(); if (otro) otro.disabled = false; document.title = previo; }, { once: true });
+                document.title = nombreArchivo([rep.pdf]);
+                window.addEventListener('afterprint', () => { est.remove(); hoja.remove(); if (otro) otro.disabled = false; document.title = previo; }, { once: true });
                 const logo = hoja.querySelector('img');
                 const listo = logo.complete ? Promise.resolve() : new Promise(res => { logo.onload = logo.onerror = res; setTimeout(res, 3000); });
                 listo.then(() => window.print());
@@ -968,8 +1045,8 @@
             function pintarDashboard() {
                 // Cuenta del dashboard: todas o una sola (selector a la izquierda de Periodo)
                 const ctaD = CUENTAS.some(c => c.id === st.ctaDash) ? st.ctaDash : 'todas';
-                const ctasD = ctaD === 'todas' ? CUENTAS : CUENTAS.filter(c => c.id === ctaD);
-                const enCta = m => ctaD === 'todas' || m.cuenta === ctaD;
+                const ctasD = ctaD === 'todas' ? cuentasReales() : CUENTAS.filter(c => c.id === ctaD);
+                const enCta = ctaD === 'todas' ? deReales() : m => m.cuenta === ctaD;
                 const saldoD = ctasD.reduce((s, c) => s + saldoDe(c), 0);
                 const validos = MOVS.filter(m => !m.excluido && enCta(m));
                 const mesesConDatos = [...new Set(validos.map(m => m.fecha.slice(0, 7)))].sort();
@@ -1122,20 +1199,20 @@
                 // Pendientes
                 const sinCat = validos.filter(m => !m.categoria).length, sinRev = validos.filter(m => !m.revisado).length, conBand = MOVS.filter(m => enCta(m) && m.bandera).length; const depPend = MOVS.filter(m => enCta(m) && esDepPend(m)).length;
                 app.innerHTML = `
-                    <div class="layout">${asideHtml()}<section><div class="dash">
-                        <div class="cab-h"><h1>Tesorería</h1><div class="barra">
-                            <select id="dCta" aria-label="Cuenta"><option value="todas">Todas las cuentas</option>${CUENTAS.map(c => `<option value="${esc(c.id)}" ${ctaD === c.id ? 'selected' : ''}>${esc(c.nombre)}</option>`).join('')}</select>
+                    ${barraHtml()}<section><div class="dash">
+                        <div class="cab-h"><h1>DASHBOARD</h1><div class="barra">
+                            <select id="dCta" aria-label="Cuenta"><option value="todas">Todas las cuentas</option>${CUENTAS.map(c => `<option value="${esc(c.id)}" ${ctaD === c.id ? 'selected' : ''}>${esc(nomVista(c))}</option>`).join('')}</select>
                             <select id="dPer" aria-label="Periodo"><option value="" disabled ${todo || anio ? '' : 'selected'}>Periodo…</option><option value="todo" ${todo ? 'selected' : ''}>Todo el histórico</option>${aniosConDatos.slice().reverse().map(y => `<option value="${y}" ${anio && st.mesDash === y ? 'selected' : ''}>${y}</option>`).join('')}</select>
                             <select id="dMes" aria-label="Mes"><option value="" disabled ${todo || anio ? 'selected' : ''}>Por mes…</option>${opcMeses.map(k => `<option value="${k}" ${!todo && !anio && k === mes ? 'selected' : ''}>${cap(MESES[+k.slice(5) - 1])} ${k.slice(0, 4)}</option>`).join('')}</select></div></div>
                         <div class="dash-grid" id="dGrid">
                         <div class="kpis ancho2" data-w="kpis">
-                            <div class="kpi"><span class="kpi-t">${ctaD === 'todas' ? 'Saldo total a hoy' : 'Saldo a hoy'}</span><span class="kpi-v num">${dinero(saldoD)}</span><small>${ctaD === 'todas' ? CUENTAS.length + ' cuenta' + (CUENTAS.length === 1 ? '' : 's') : esc(ctasD[0].nombre)}</small></div>
+                            <div class="kpi"><span class="kpi-t">${ctaD === 'todas' ? 'Saldo total a hoy' : 'Saldo a hoy'}</span><span class="kpi-v num">${dinero(saldoD)}</span><small>${ctaD === 'todas' ? ctasD.length + ' cuenta' + (ctasD.length === 1 ? '' : 's') : esc(nomVista(ctasD[0]))}</small></div>
                             <div class="kpi"><span class="kpi-t">Ingresos ${lblPer}</span><span class="kpi-v num ingreso">${dinero(ing)}</span>${comp(ing, ingAnt, true)}</div>
                             <div class="kpi"><span class="kpi-t">Gastos ${lblPer}</span><span class="kpi-v num">${dinero(gas)}</span>${comp(gas, gasAnt, false)}</div>
                             <div class="kpi"><span class="kpi-t">${todo ? 'Resultado del histórico' : anio ? 'Resultado de ' + st.mesDash : 'Resultado del mes'}</span><span class="kpi-v num ${ing - gas >= 0 ? 'ingreso' : 'neg'}">${(ing - gas >= 0 ? '+' : '') + dinero(ing - gas)}</span><small>${delMes.length} movimiento${delMes.length === 1 ? '' : 's'}</small></div>
                         </div>
                             <div class="caja" data-w="cuentas"><div class="cab-mov"><h3>Cuentas</h3></div>
-                                ${CUENTAS.map(c => `<div class="lin-top cta ${ctaD === c.id ? 'cta-sel' : ''}" data-cuenta="${c.id}"><span>${esc(c.nombre)}</span><span class="num">${dinero(saldoDe(c))}</span></div>`).join('')}
+                                ${cuentasReales().map(c => `<div class="lin-top cta ${ctaD === c.id ? 'cta-sel' : ''}" data-cuenta="${c.id}"><span>${esc(c.nombre)}</span><span class="num">${dinero(saldoDe(c))}</span></div>`).join('')}
                                 <div class="lin-top tot"><span>Total</span><span class="num">${dinero(saldoTotal())}</span></div>
                             </div>
                             <div class="caja" data-w="pendientes"><div class="cab-mov"><h3>Pendientes</h3></div>
@@ -1147,7 +1224,7 @@
                         <div class="caja grafica ancho2" data-w="barras"><div class="cab-mov"><h3>${todo ? 'Ingresos y gastos por mes, todo el histórico' : anio ? 'Ingresos y gastos por mes, ' + st.mesDash : 'Ingresos y gastos, últimos 12 meses'}</h3>
                             <span class="leyenda"><i style="background:var(--exito)"></i>Ingresos <i style="background:var(--accion)"></i>Gastos</span></div>
                             <svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Ingresos y gastos por mes"><line x1="0" x2="${W}" y1="${H - pb}" y2="${H - pb}" stroke="var(--linea)"/>${barras}</svg></div>
-                        <div class="caja grafica ancho2" data-w="saldo"><div class="cab-mov"><h3>${ctaD === 'todas' ? 'Saldo total' : 'Saldo de ' + esc(ctasD[0].nombre)} al cierre de cada mes</h3></div>
+                        <div class="caja grafica ancho2" data-w="saldo"><div class="cab-mov"><h3>${ctaD === 'todas' ? 'Saldo total' : 'Saldo de ' + esc(nomVista(ctasD[0]))} al cierre de cada mes</h3></div>
                             <svg viewBox="0 0 ${W} ${HL + 20}" width="100%" role="img" aria-label="Saldo total por mes"><path d="${linea}" fill="none" stroke="var(--accion)" stroke-width="2"/>${ptsSvg}${etqLin}</svg></div>
                             <div class="caja ancho2" data-w="categorias"><div class="cab-mov"><h3>Gastos por categoría</h3><small class="mod-ayuda">${perTxt}</small></div>
                                 ${seccionDona(itemsCat, gas, 'Gastos', 'data-cat', 'Sin gastos en este periodo')}</div>
@@ -1159,8 +1236,8 @@
                             <div class="caja ancho2" data-w="mingresos"><div class="cab-mov"><h3>Mayores ingresos</h3><small class="mod-ayuda">${perTxt}</small></div>
                                 ${seccionDona(itemsIng, ingTot, 'Ingresos', 'data-ben', 'Sin ingresos en este periodo')}</div>
                         </div>
-                    </div></section></div>`;
-                ligarAside();
+                    </div></section>`;
+                ligarBarra();
                 ordenarYArrastrar(document.getElementById('dGrid'));
                 const ir = (cambios = {}) => { Object.assign(st, { cuenta: ctaD, tab: 'todos', rapido: '', q: '', fecha: 'todo', cat: '' }, cambios); st.vista = 'movimientos'; pintar(); };
                 document.getElementById('dCta').addEventListener('change', e => { st.ctaDash = e.target.value; pintar(); });
@@ -1191,7 +1268,7 @@
                         <div class="mod-campo" data-per="mes"><label for="xMes">Mes</label><select id="xMes">${meses.map(k => `<option value="${k}" ${k === (meses.includes(mesHoy) ? mesHoy : meses[0]) ? 'selected' : ''}>${nomMes(k)}</option>`).join('')}</select></div>
                         <div class="mod-campo" data-per="rango" hidden><label for="xDesde">Desde</label><input type="date" id="xDesde" value="${mesHoy}-01"></div>
                         <div class="mod-campo" data-per="rango" hidden><label for="xHasta">Hasta</label><input type="date" id="xHasta" value="${HOY}"></div>
-                        <div class="mod-campo"><label for="xCta">Cuenta</label><select id="xCta"><option value="todas">Todas las cuentas</option>${CUENTAS.map(c => `<option value="${esc(c.id)}" ${st.cuenta === c.id ? 'selected' : ''}>${esc(c.nombre)}</option>`).join('')}</select></div>
+                        <div class="mod-campo"><label for="xCta">Cuenta</label><select id="xCta"><option value="todas">Todas las cuentas</option>${CUENTAS.map(c => `<option value="${esc(c.id)}" ${st.cuenta === c.id ? 'selected' : ''}>${esc(nomVista(c))}</option>`).join('')}</select></div>
                         <div class="mod-campo"><label for="xTipo">Movimientos</label><select id="xTipo">${[['todos', 'Todos'], ['gastos', 'Solo gastos'], ['ingresos', 'Solo ingresos']].map(([k, t]) => `<option value="${k}" ${st.tab === k ? 'selected' : ''}>${t}</option>`).join('')}</select></div>
                         <div class="mod-campo ancho"><label>Hoja: carta (US Letter)</label>
                             <div class="seg" id="xOrient"><button type="button" data-o="landscape" class="act">Horizontal</button><button type="button" data-o="portrait">Vertical</button></div></div>
@@ -1213,7 +1290,7 @@
                 const seleccion = () => {
                     const r = rango(), cta = M.$('xCta').value, tipo = M.$('xTipo').value;
                     const base = M.$('xPant').checked ? filtrados() : MOVS;
-                    const movs = base.filter(m => (cta === 'todas' || m.cuenta === cta)
+                    const movs = base.filter(m => (cta === 'todas' ? m.cuenta !== libroDep()?.id : m.cuenta === cta)
                         && (tipo === 'todos' || (tipo === 'gastos' ? m.monto < 0 : m.monto > 0))
                         && r.desde && r.hasta && m.fecha >= r.desde && m.fecha <= r.hasta)
                         .sort((a, b) => (a.fecha < b.fecha ? -1 : a.fecha > b.fecha ? 1 : a.id - b.id));
@@ -1251,7 +1328,7 @@
                 ? (conSaldo ? [8, 9, 17, 15, 8, 17, 13, 13] : [8, 10, 19, 16, 9, 23, 15])
                 : (conSaldo ? [8, 19, 17, 9, 21, 13, 13] : [8, 22, 19, 10, 26, 15]));
             function imprimirReporte({ r, cta, tipo, movs, conSaldo = true, orientacion = 'landscape' }) {
-                const cuentas = cta === 'todas' ? CUENTAS : CUENTAS.filter(c => c.id === cta);
+                const cuentas = cta === 'todas' ? cuentasReales() : CUENTAS.filter(c => c.id === cta);
                 const ids = new Set(cuentas.map(c => c.id));
                 // Saldo corrido real de la cuenta (o de todas): con todos sus movimientos, no solo los filtrados
                 const todos = MOVS.filter(m => ids.has(m.cuenta)).sort((a, b) => (a.fecha < b.fecha ? -1 : a.fecha > b.fecha ? 1 : a.id - b.id));
@@ -1261,8 +1338,8 @@
                 const saldoFin = todos.filter(m => m.fecha <= r.hasta).reduce((a, m) => Math.round((a + m.monto) * 100) / 100, cuentas.reduce((a, c) => a + (Number(c.saldoInicial) || 0), 0));
                 const ingresos = movs.filter(m => m.monto > 0).reduce((a, m) => a + m.monto, 0);
                 const gastos = movs.filter(m => m.monto < 0).reduce((a, m) => a + m.monto, 0);
-                const nomCta = id => (CUENTAS.find(c => c.id === id) || {}).nombre || id;
-                const varias = cta === 'todas' && CUENTAS.length > 1;
+                const nomCta = id => { const c = CUENTAS.find(x => x.id === id); return c ? nomVista(c) : id; };
+                const varias = cta === 'todas' && cuentas.length > 1;
                 const filtrosTxt = [cta === 'todas' ? 'Todas las cuentas' : nomCta(cta), tipo === 'gastos' ? 'Solo gastos' : tipo === 'ingresos' ? 'Solo ingresos' : 'Gastos e ingresos'].join(' · ');
                 // Agrupado por mes
                 const grupos = []; const por = {};
@@ -1296,7 +1373,7 @@
                         <tbody>${filas}</tbody>
                         <tfoot><tr><td colspan="${antesMonto}">Total del periodo (ingresos ${dinero(ingresos)} · gastos ${dinero(gastos)})</td><td class="n">${d(ingresos + gastos)}</td>${conSaldo ? '<td></td>' : ''}</tr></tfoot>
                     </table>
-                    <p class="pie" ${conSaldo ? '' : 'hidden'}>Saldos al inicio y al final: de ${cta === 'todas' ? 'todas las cuentas' : 'la cuenta'}, con todos sus movimientos. La columna Saldo es el saldo de ${varias ? 'todas las cuentas' : 'la cuenta'} después de cada movimiento.</p>
+                    <p class="pie" ${conSaldo ? '' : 'hidden'}>Saldos al inicio y al final: de ${cta === 'todas' ? 'todas las cuentas' + (libroDep() ? ' (sin DEPÓSITOS)' : '') : 'la cuenta'}, con todos sus movimientos. La columna Saldo es el saldo de ${varias ? 'todas las cuentas' : 'la cuenta'} después de cada movimiento.</p>
                 </div>`;
                 let cont = document.getElementById('tr-impresion');
                 if (!cont) {
@@ -1516,7 +1593,7 @@
                 if (edita) M.$('xEliminar').addEventListener('click', () => {
                     if (movs) return M.error(`No se puede eliminar: tiene ${movs} movimiento(s). Elimínalos o cámbialos de cuenta primero.`);
                     if (!confirm('¿Eliminar la cuenta?')) return;
-                    CUENTAS.splice(CUENTAS.indexOf(cta), 1); if (st.cuenta === cta.id) st.cuenta = 'todas';
+                    CUENTAS.splice(CUENTAS.indexOf(cta), 1); if (st.cuenta === cta.id) st.cuenta = '';
                     M.cierra(); pintar();
                 });
             }
@@ -1533,7 +1610,7 @@
                 const thO = (k, col, txt, cls = '', estilo = '') => `<th class="ord ${cls} ${ordDe(k).col === col ? 'act' : ''}" data-ord="${k}|${col}" ${estilo ? `style="${estilo}"` : ''}>${txt}<span class="flecha">${ordDe(k).col === col ? (ordDe(k).dir > 0 ? '▲' : '▼') : '▲▼'}</span></th>`;
                 const etqs = CAT.etiquetas.filter(t => !q('etq') || t.toLowerCase().includes(q('etq'))).sort(cmpPor('etq', (t, c) => (c === 'movs' ? n('etq', t) : t)));
                 const bens = CAT.beneficiarios.filter(b => !q('ben') || b.toLowerCase().includes(q('ben'))).sort(cmpPor('ben', (b, c) => (c === 'movs' ? n('ben', b) : b)));
-                const cuentasOrd = CUENTAS.slice().sort(cmpPor('cta', (c, col) => (col === 'ini' ? c.saldoInicial : col === 'movs' ? MOVS.filter(m => m.cuenta === c.id).length : col === 'saldo' ? saldoDe(c) : c.nombre)));
+                const cuentasOrd = cuentasReales().sort(cmpPor('cta', (c, col) => (col === 'ini' ? c.saldoInicial : col === 'movs' ? MOVS.filter(m => m.cuenta === c.id).length : col === 'saldo' ? saldoDe(c) : c.nombre)));
                 // Movimientos de una categoría contando los de todas sus subcategorías
                 const totalCat = c => n('cat', catNombre(c)) + catHijos(c).reduce((a, h) => a + totalCat(h), 0);
                 const getCat = (c, col) => (col === 'movs' ? totalCat(c) : col === 'tipo' ? (c.tipo === 'ingreso' ? 'Ingreso' : 'Gasto') : c.nombre);
@@ -1568,9 +1645,10 @@
                 }
                 const cab = (titulo, clave, boton, extra = '') => `<div class="cfg-cab"><h2>${titulo}</h2><div class="barra"><input type="search" data-q="${clave}" placeholder="Buscar" value="${esc(st.cfgQ[clave] || '')}"><button class="btn" data-nuevo="${clave}">${boton}</button></div></div>${extra}`;
                 app.innerHTML = `
-                    <div class="layout">${asideHtml()}<section><div class="cfg">
+                    ${barraHtml()}<section><div class="cfg">
                     <div class="cfg-top"><h1 style="margin:0">Configuración</h1></div>
                     <p class="sub" style="color:var(--tinta-suave);font-size:13px;margin:0 0 18px">Cuentas y catálogos de Tesorería. Etiquetas, categorías y beneficiarios se llenan solos con lo que traen los movimientos (CSV o captura); aquí los puedes crear, renombrar o eliminar.</p>
+                    <div class="tabs cfg-tabs">${[['cuentas', 'Cuentas'], ['etiquetas', 'Etiquetas'], ['categorias', 'Categorías'], ['beneficiarios', 'Beneficiarios']].map(([k, t]) => `<button class="tab ${st.cfgSec === k ? 'act' : ''}" data-ir="${k}">${t}</button>`).join('')}</div>
 
                     <section class="caja cfg-sec" data-sec="cuentas"><div class="cfg-cab"><h2>Cuentas</h2><div class="barra"><button class="btn" data-nuevo="cta">Nueva cuenta</button></div></div>
                         <div class="tabla-wrap"><table class="tabla-cfg"><thead><tr>${thO('cta', 'nombre', 'Nombre')}${thO('cta', 'ini', 'Saldo inicial', 'der', 'width:170px')}${thO('cta', 'movs', 'Movimientos', 'der', 'width:140px')}${thO('cta', 'saldo', 'Saldo a hoy', 'der', 'width:170px')}</tr></thead><tbody>
@@ -1596,8 +1674,9 @@
                             ${cuerpoBen || '<tr><td colspan="4" class="vacio">Sin beneficiarios.</td></tr>'}
                         </tbody></table></div>
                     </section>
-                    </div></section></div>`;
-                ligarAside();
+                    </div></section>`;
+                ligarBarra();
+                app.querySelectorAll('[data-ir]').forEach(e => e.addEventListener('click', () => { st.cfgSec = e.dataset.ir; pintar(); }));
                 app.querySelectorAll('.cfg-sec').forEach(s => { s.hidden = s.dataset.sec !== st.cfgSec; });
                 app.querySelectorAll('[data-cta]').forEach(e => e.addEventListener('click', () => modalCuenta(CUENTAS.find(c => c.id === e.dataset.cta))));
                 app.querySelectorAll('[data-etq]').forEach(e => e.addEventListener('click', () => modalEtiqueta(e.dataset.etq)));
@@ -1640,8 +1719,8 @@
                             <div class="mod-campo"><label>Fecha</label><input type="date" id="mFecha" value="${m.fecha}"></div>
                             <div class="mod-campo"><label for="mMonto">Monto</label><input id="mMonto" data-dinero value="${Math.abs(m.monto) || ''}" placeholder="$0.00"></div>
                             <div class="mod-campo"><label>Tipo</label><div class="seg"><button type="button" data-tipo="gasto" class="${m.monto > 0 ? '' : 'act'}">Gasto</button><button type="button" data-tipo="ingreso" class="${m.monto > 0 ? 'act' : ''}">Ingreso</button>${edita ? '' : '<button type="button" data-tipo="transferencia">Transferencia</button>'}</div></div>
-                            <div class="mod-campo"><label for="mCuenta" id="lCuenta">Cuenta</label><select id="mCuenta">${CUENTAS.map(c => `<option value="${c.id}" ${m.cuenta === c.id ? 'selected' : ''}>${esc(c.nombre)}</option>`).join('')}</select></div>
-                            <div class="mod-campo" id="cDestino" style="display:none"><label for="mDestino">Cuenta destino</label><select id="mDestino">${CUENTAS.map(c => `<option value="${c.id}">${esc(c.nombre)}</option>`).join('')}</select></div>
+                            <div class="mod-campo"><label for="mCuenta" id="lCuenta">Cuenta</label><select id="mCuenta">${CUENTAS.map(c => `<option value="${c.id}" ${m.cuenta === c.id ? 'selected' : ''}>${esc(nomVista(c))}</option>`).join('')}</select></div>
+                            <div class="mod-campo" id="cDestino" style="display:none"><label for="mDestino">Cuenta destino</label><select id="mDestino">${CUENTAS.map(c => `<option value="${c.id}">${esc(nomVista(c))}</option>`).join('')}</select></div>
                             <div class="mod-campo" id="cCategoria"><label for="mCatIn">Categoría</label><div class="combo"><input id="mCatIn" autocomplete="off" placeholder="Sin categoría (escribe para buscar)" value="${esc(m.categoria)}"><div class="combo-lista" id="mCatLista" role="listbox"></div></div></div>
                             <div class="mod-campo ancho"><label for="mEtq">Etiquetas</label><div class="etq-caja" id="mEtqCaja"><input id="mEtq" list="mEtqLista" placeholder="Escribe una etiqueta y presiona Enter"><datalist id="mEtqLista">${CAT.etiquetas.map(t => `<option value="${esc(t)}">`).join('')}</datalist></div></div>
                         </div>
@@ -1930,7 +2009,7 @@
                     + '<div style="display:flex;justify-content:flex-end;gap:10px;margin-top:18px"><button class="btn-sec" id="iCancelar">Cancelar</button><button class="btn" id="iCargar" disabled>Cargar movimientos</button></div></div>';
                 document.body.appendChild(fondo);
                 const $i = id => fondo.querySelector('#' + id);
-                $i('iCuenta').innerHTML = CUENTAS.map(c => '<option value="' + c.id + '" ' + (st.cuenta === c.id ? 'selected' : '') + '>' + esc(c.nombre) + '</option>').join('') + '<option value="__nueva">Cuenta nueva…</option>';
+                $i('iCuenta').innerHTML = CUENTAS.map(c => '<option value="' + c.id + '" ' + (st.cuenta === c.id ? 'selected' : '') + '>' + esc(nomVista(c)) + '</option>').join('') + '<option value="__nueva">Cuenta nueva…</option>';
                 let leido = null;
                 const cierra = () => fondo.remove();
                 fondo.addEventListener('click', e => { if (e.target === fondo) cierra(); });
