@@ -374,7 +374,8 @@ function agregarEstilosNavbar() {
     @media screen and (min-width: ${CORTE + 1}px) {
       body:not(.sin-lateral) { padding-left: 264px; }
       body.sin-lateral .navbar { display: none; }
-      body > .main { margin-left: 0; margin-right: auto; padding: 28px 32px 60px; }
+      /* Todas las secciones miden lo mismo (la medida de Reportes) y van centradas en el espacio blanco */
+      body > .main { box-sizing: content-box; max-width: 1300px; margin-left: auto; margin-right: auto; padding: 28px 32px 60px; }
     }
     @media screen and (max-width: ${CORTE}px) {
       .navbar { width: 288px; max-width: 86vw; z-index: 990; display: none; }

@@ -12,9 +12,9 @@
     <style>
         * { box-sizing: border-box; }
         body { font-family: var(--font-sans); background: var(--fondo); color: var(--tinta); margin: 0; }
-        .main { max-width: none; margin: 0 auto; padding: 24px 28px 60px; }
+        .main { max-width: 1300px; margin: 0 auto; padding: 24px 28px 60px; }
         .proto { background: var(--ambar-suave); border-radius: 10px; padding: 10px 14px; font-size: 13px; margin-bottom: 18px; }
-        .layout { display: grid; grid-template-columns: 280px minmax(0, 1fr); gap: 22px; align-items: start; }
+        .layout { display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 22px; align-items: start; }
         @media (max-width: 900px) { .layout { grid-template-columns: 1fr; } }
         /* Panel de cuentas */
         .cuentas h2 { font-size: 20px; margin: 0 0 14px; font-weight: 900; }
@@ -274,7 +274,7 @@
     <div class="main" id="app"><div style="color:var(--tinta-suave);padding:40px 0;text-align:center">Cargando...</div></div>
 
     <script type="module">
-        import { crearNavbar } from '../../../js/navbar.js?v=20261229-1';
+        import { crearNavbar } from '../../../js/navbar.js?v=20261229-2';
         import { CSS_CABECERA, cabeceraExport, nombreArchivo, cssDoc, MARGEN_VERTICAL, MARGEN_HORIZONTAL } from '../../../js/export-cabecera.js?v=20261118-4';
         import '../../../js/dinero-input.js?v=20261028-1';
         import { selectorFecha } from '../../../js/selector-fecha.js?v=20261118-1';
@@ -516,16 +516,18 @@
             // Anchos de columna ajustables: se arrastra el borde derecho del título; se recuerdan en este navegador
             const COLS = ['chk', 'num', 'fecha', 'ban', 'rev', 'beneficiario', 'categoria', 'etq', 'nota', 'monto', 'saldo'];
             const ANCHO_BASE = { chk: 32, num: 40, fecha: 120, ban: 44, rev: 36, beneficiario: 190, categoria: 170, etq: 110, nota: 150, monto: 110, saldo: 120 };
-            const CLAVE_ANCHOS = 'tesoreria_anchos_v2';
+            const CLAVE_ANCHOS = 'tesoreria_anchos_v3';
             const FLEX = ['beneficiario', 'categoria', 'etq', 'nota'];
             function aplicaAnchos() {
                 const wrap = app.querySelector('.tabla-wrap'), tabla = wrap && wrap.querySelector('table');
                 if (!tabla || !tabla.querySelector('col[data-k]')) return;
                 const v = k => (st.anchos[k] > 0 ? st.anchos[k] : ANCHO_BASE[k]);
                 const total = COLS.reduce((a, k) => a + v(k), 0), flex = FLEX.reduce((a, k) => a + v(k), 0);
-                const extra = Math.max(0, wrap.clientWidth - total);
+                // Si sobra lugar se reparte entre los textos; si falta (y no hay anchos puestos a mano) se angostan hasta 30 % para que monto y saldo se vean completos
+                const falta = COLS.every(k => st.anchos[k] > 0) ? 0 : -0.3 * flex;
+                const extra = Math.max(falta, wrap.clientWidth - total);
                 let suma = 0;
-                COLS.forEach(k => { const w = Math.round(v(k) + (FLEX.includes(k) ? extra * v(k) / flex : 0)); tabla.querySelector('col[data-k="' + k + '"]').style.width = w + 'px'; suma += w; });
+                COLS.forEach(k => { const w = Math.floor(v(k) + (FLEX.includes(k) ? extra * v(k) / flex : 0)); tabla.querySelector('col[data-k="' + k + '"]').style.width = w + 'px'; suma += w; });
                 tabla.style.width = suma + 'px';
                 // Alto de la tabla = lo que cabe en la pantalla desde su posición en la página, para que la barra horizontal siempre quede visible
                 const arriba = wrap.getBoundingClientRect().top + window.scrollY;
