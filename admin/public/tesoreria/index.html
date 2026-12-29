@@ -12,19 +12,31 @@
     <style>
         * { box-sizing: border-box; }
         body { font-family: var(--font-sans); background: var(--fondo); color: var(--tinta); margin: 0; }
-        .main { max-width: 1300px; margin: 0 auto; padding: 24px 28px 60px; }
+        .main { max-width: 1300px; margin: 0 auto; padding: 24px 28px 60px; --alto-teso: 114px; }
         .proto { background: var(--ambar-suave); border-radius: 10px; padding: 10px 14px; font-size: 13px; margin-bottom: 18px; }
-        .layout { display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 22px; align-items: start; }
-        @media (max-width: 900px) { .layout { grid-template-columns: 1fr; } }
-        /* Panel de cuentas */
-        .cuentas h2 { font-size: 20px; margin: 0 0 14px; font-weight: 900; }
-        .cuentas .fila { display: flex; justify-content: space-between; gap: 10px; padding: 8px 10px; border-radius: 8px; cursor: pointer; font-size: 14px; }
-        .cuentas .fila:hover { background: var(--fondo-hundido); }
-        .cuentas .fila.act { background: var(--accion-suave); color: var(--accion); font-weight: 600; box-shadow: inset 3px 0 0 var(--accion); }
-        .cuentas .total { font-weight: 700; border-bottom: 1px solid var(--linea); border-radius: 0; margin-bottom: 8px; padding-bottom: 12px; }
-        .cuentas .grupo { font-weight: 600; margin-top: 6px; cursor: default; }
-        .cuentas .grupo:hover { background: none; }
-        .cuentas .sub { padding-left: 22px; font-size: 13px; }
+        /* Barra de Tesorería: filas «Cuentas» y «Reportes», fija bajo las pestañas del panel */
+        .teso-fija { position: sticky; top: var(--alto-pestanas, 0px); z-index: 10; background: #fff; padding: 8px 0 0; margin-bottom: 20px; }
+        .teso-barra { border: 1px solid var(--linea); border-radius: 10px; overflow: hidden; background: #fff; }
+        .teso-fija.pegada .teso-barra { box-shadow: 0 8px 18px -10px rgba(27, 36, 48, .35); }
+        .teso-fila { display: flex; height: 62px; }
+        .teso-fila + .teso-fila { height: 42px; border-top: 1px solid var(--linea); }
+        .teso-fila h2 { flex: none; width: 108px; margin: 0; padding: 0 16px; display: flex; align-items: center; font-size: 14px; font-weight: 700; background: var(--fondo-hundido); border-right: 1px solid var(--linea); }
+        .teso-des { flex: 1; min-width: 0; display: flex; overflow-x: auto; scrollbar-width: none; }
+        .teso-des::-webkit-scrollbar { display: none; }
+        .teso-des button { position: relative; flex: none; border: 0; border-right: 1px solid var(--linea); background: none; padding: 0 18px; font: inherit; font-size: 14px; font-weight: 600; color: var(--tinta); text-align: left; white-space: nowrap; cursor: pointer; }
+        .teso-des button:hover { background: var(--fondo-hundido); }
+        .teso-des button:focus-visible { outline: 2px solid var(--accion); outline-offset: -3px; }
+        .teso-des .cta-b { flex: 1 0 142px; padding: 0 16px; }
+        .teso-des .cta-b:last-child { border-right: 0; }
+        .teso-des .cta-b small { display: block; font-size: 12.5px; line-height: 18px; font-weight: 500; color: var(--tinta-suave); }
+        .teso-des .cta-b .num { display: block; font-size: 15.5px; line-height: 22px; font-weight: 700; }
+        .teso-des .fin { margin-left: auto; border-right: 0; border-left: 1px solid var(--linea); }
+        .teso-des button.act, .teso-des button.act small { color: var(--accion); }
+        .teso-des button.act { background: var(--accion-suave); }
+        .teso-des button.act::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: var(--accion); }
+        .cfg-tabs .tab { white-space: nowrap; }
+        .teso-vacia { padding: 0 16px; align-self: center; font-size: 13px; color: var(--tinta-suave); }
+        @media (max-width: 700px) { .teso-fila h2 { width: 88px; padding: 0 12px; } }
         .nw { white-space: nowrap; }
         .num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
         .btn { font: inherit; font-size: 14px; font-weight: 600; line-height: 20px; padding: 9px 18px; border-radius: var(--radio-sm); border: 1px solid var(--accion); background: var(--accion); color: var(--on-accion); cursor: pointer; }
@@ -36,11 +48,6 @@
         .tabs { display: flex; gap: 6px; border-bottom: 1px solid var(--linea); margin-bottom: 16px; }
         .tab { background: none; border: none; padding: 10px 16px; font: inherit; font-size: 14px; color: var(--tinta-suave); cursor: pointer; border-bottom: 3px solid transparent; margin-bottom: -1px; }
         .tab.act { color: var(--accion); font-weight: 600; border-bottom-color: var(--accion); }
-        .tarjeta-cuenta { display: flex; justify-content: space-between; align-items: flex-end; border: 1px solid var(--linea); border-radius: 12px; padding: 18px 22px; margin-bottom: 16px; }
-        .tarjeta-cuenta h3 { margin: 0; font-size: 20px; font-weight: 900; }
-        .tarjeta-cuenta .tipo { color: var(--tinta-suave); font-size: 13px; margin-top: 4px; }
-        .tarjeta-cuenta .saldo { font-size: 26px; font-weight: 700; text-align: right; }
-        .tarjeta-cuenta .saldo small { display: block; font-size: 12px; font-weight: 400; color: var(--tinta-suave); font-family: var(--font-sans); }
         /* Movimientos */
         .caja { border: 1px solid var(--linea); border-radius: 12px; padding: 16px 18px; }
         .cab-mov { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
@@ -53,8 +60,11 @@
         .chip.act { background: var(--accion); border-color: var(--accion); color: var(--on-accion); }
         .aviso { background: var(--accion-suave); color: var(--accion); border-radius: 8px; padding: 8px 12px; font-size: 13px; margin-bottom: 12px; display: none; }
         .tabla-wrap { overflow-x: auto; }
-        .tabla-wrap.princ { overflow: auto; }
-        .tabla-wrap.princ thead th { position: sticky; top: 0; background: #fff; z-index: 3; }
+        /* La tabla baja con la página y su encabezado queda fijo debajo de la barra; si no cabe a lo ancho (.interna) lleva su propio desplazamiento */
+        .tabla-wrap.princ { overflow: visible; }
+        .tabla-wrap.princ.interna { overflow: auto; }
+        .tabla-wrap.princ thead th { position: sticky; top: calc(var(--alto-pestanas, 0px) + var(--alto-teso)); background: #fff; z-index: 3; box-shadow: inset 0 -1px 0 var(--linea); }
+        .tabla-wrap.princ.interna thead th { top: 0; }
         table { width: 100%; border-collapse: collapse; font-size: 14px; min-width: 0; }
         th { text-align: left; font-weight: 600; color: var(--tinta-suave); font-size: 12px; text-transform: uppercase; letter-spacing: .03em; padding: 10px 12px; border-bottom: 1px solid var(--linea); white-space: nowrap; user-select: none; }
         th.ord { cursor: pointer; }
@@ -147,22 +157,13 @@
         .sync { position: fixed; right: 18px; bottom: 14px; background: #fff; border: 1px solid var(--linea); border-radius: 20px; padding: 6px 14px; font-size: 12px; color: var(--tinta-suave); box-shadow: 0 4px 14px rgba(0,0,0,.12); z-index: 900; }
         .sync.err { color: var(--peligro); border-color: var(--peligro); }
         td.numm { color: var(--tinta-tenue, #9aa2ad); text-align: right; font-variant-numeric: tabular-nums; font-size: 12px; }
-        .btn-dash { width: 100%; text-align: left; background: var(--fondo-hundido); border: none; border-radius: 8px; padding: 10px 12px; margin-bottom: 18px; font: inherit; font-size: 14px; font-weight: 600; color: var(--tinta); cursor: pointer; }
-        .btn-cfg { margin: 22px 0 0; border-top: 1px solid var(--linea); border-radius: 8px; }
-        .btn-dash:hover { background: var(--accion-suave); color: var(--accion); }
-        .btn-dash.act { background: var(--accion-suave); color: var(--accion); box-shadow: inset 3px 0 0 var(--accion); }
         .cfg-sec[hidden] { display: none; }
         .grp-fila td { background: var(--fondo-hundido); cursor: pointer; }
         .grp-cnt { color: var(--tinta-suave); font-size: 13px; margin-left: 10px; }
         .grp-ed { float: right; padding: 4px 12px; font-size: 12px; }
         .sel-grupo { font: inherit; font-size: 13px; padding: 5px 8px; border: 1px solid var(--borde-control); border-radius: var(--radio-sm); background: #fff; color: var(--tinta); max-width: 190px; }
-        .cfg-sub { display: flex; flex-direction: column; margin: 4px 0 0 14px; padding-left: 10px; border-left: 2px solid var(--linea); }
-        .cfg-sub button { background: none; border: none; text-align: left; padding: 8px 10px; font: inherit; font-size: 14px; color: var(--tinta-suave); cursor: pointer; border-radius: var(--radio-sm); }
-        .cfg-sub button:hover { background: var(--fondo-hundido); color: var(--tinta); }
-        .cfg-sub button.act { color: var(--accion); font-weight: 600; background: var(--accion-suave); }
-        .cfg { max-width: 860px; margin: 0 auto; }
-        .dash { max-width: 1000px; margin: 0 auto; }
-        .grafica svg { display: block; width: 100%; max-width: 860px; height: auto; margin: 0 auto; }
+        .cfg-tabs { margin-bottom: 18px; overflow-x: auto; }
+        .grafica svg { display: block; width: 100%; height: auto; margin: 0 auto; }
         .dash { display: flex; flex-direction: column; gap: 16px; }
         .kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
         .kpi { border: 1px solid var(--linea); border-radius: 12px; padding: 16px 18px; display: flex; flex-direction: column; gap: 4px; }
@@ -258,8 +259,7 @@
             .kpi { padding: 12px 14px; }
             .kpi-v { font-size: 18px; }
             .caja { padding: 14px; }
-            .tarjeta-cuenta { flex-wrap: wrap; gap: 10px; padding: 14px 16px; }
-        }
+            }
         .tabla-cfg td.chk-c { width: 34px; text-align: center; }
         .tabla-cfg tr.fila-sel td { background: var(--accion-suave); }
         tr.fila-total td { font-weight: 700; background: var(--ambar-suave); border-bottom: 2px solid var(--ambar); padding-top: 11px; padding-bottom: 11px; }
@@ -529,14 +529,17 @@
                 let suma = 0;
                 COLS.forEach(k => { const w = Math.floor(v(k) + (FLEX.includes(k) ? extra * v(k) / flex : 0)); tabla.querySelector('col[data-k="' + k + '"]').style.width = w + 'px'; suma += w; });
                 tabla.style.width = suma + 'px';
-                // Alto de la tabla = lo que cabe en la pantalla desde su posición en la página, para que la barra horizontal siempre quede visible
-                const arriba = wrap.getBoundingClientRect().top + window.scrollY;
-                wrap.style.maxHeight = Math.max(320, window.innerHeight - arriba - 24) + 'px';
+                // Si la tabla no cabe a lo ancho lleva barra horizontal propia, con el alto que cabe debajo de la barra fija para que siempre quede visible
+                const interna = suma > wrap.clientWidth + 1;
+                wrap.classList.toggle('interna', interna);
+                const fija = app.querySelector('.teso-fija');
+                const arriba = fija ? (parseFloat(getComputedStyle(fija).top) || 0) + fija.offsetHeight : 0;
+                wrap.style.maxHeight = interna ? Math.max(320, window.innerHeight - arriba - 24) + 'px' : '';
             }
             window.addEventListener('resize', () => { if (st.vista !== 'config') aplicaAnchos(); });
             let anchosGuardados = {};
             try { anchosGuardados = JSON.parse(localStorage.getItem(CLAVE_ANCHOS) || '{}') || {}; } catch (e) { /* sin anchos guardados */ }
-            const st = { anchos: anchosGuardados, cuenta: 'todas', tab: 'todos', rapido: '', q: '', fecha: 'todo', cat: '', col: 'fecha', dir: -1, cerrados: new Set(), sel: new Set(), vista: 'dashboard', cfgSec: 'cuentas', cfgOrd: {}, mesDash: '', cfgQ: { etq: '', cat: '', ben: '' }, cfgCerrados: new Set() };
+            const st = { anchos: anchosGuardados, cuenta: '', tab: 'todos', rapido: '', q: '', fecha: 'todo', cat: '', col: 'fecha', dir: -1, cerrados: new Set(), sel: new Set(), vista: 'dashboard', cfgSec: 'cuentas', cfgOrd: {}, mesDash: '', cfgQ: { etq: '', cat: '', ben: '' }, cfgCerrados: new Set() };
 
             const saldoDe = c => Math.round((c.saldoInicial + MOVS.filter(m => m.cuenta === c.id && m.fecha <= HOY).reduce((s, m) => s + m.monto, 0)) * 100) / 100;
             const saldoTotal = () => CUENTAS.reduce((s, c) => s + saldoDe(c), 0);
@@ -578,13 +581,13 @@
                         <div class="m-top">
                             <button class="m-circ" id="mAtras" aria-label="Volver al dashboard">&#8249;</button>
                             <div class="m-pill"><button class="m-nuevo" id="mNuevo"><span class="m-mas">+</span> Nuevo</button><button class="m-menu-b" id="mMenuB" aria-label="Más opciones">&#8942;</button>
-                                <div class="m-menu" id="mMenu" hidden><button data-m="imp">Importar CSV</button><button data-m="exp">Exportar PDF</button><button data-m="dash">Resumen</button><button data-m="cfg">Configuración</button></div></div>
+                                <div class="m-menu" id="mMenu" hidden><button data-m="imp">Importar CSV</button><button data-m="exp">Exportar PDF</button><button data-m="dash">Dashboard</button><button data-m="cfg">Configuración</button></div></div>
                         </div>
                         <h1 class="m-tit">${cuentaAct ? esc(cuentaAct.nombre) : 'Todas las cuentas'}</h1>
                         <div class="m-saldo num">${dinero(cuentaAct ? saldoDe(cuentaAct) : saldoTotal())}</div>
                         <div class="m-sub">Saldo a hoy</div>
                     </div>
-                    <div class="m-chips">${[['todas', 'Todas']].concat(CUENTAS.map(c => [c.id, c.nombre])).map(([k, t]) => `<button class="chip ${st.cuenta === k ? 'act' : ''}" data-mc="${k}">${esc(t)}</button>`).join('')}</div>
+                    <div class="m-chips">${CUENTAS.map(c => [c.id, c.nombre]).map(([k, t]) => `<button class="chip ${st.cuenta === k ? 'act' : ''}" data-mc="${k}">${esc(t)}</button>`).join('')}</div>
                     <h2 class="m-h2">Movimientos</h2>
                     <div class="m-busca"><input type="search" id="mQ" placeholder="Buscar movimientos" value="${esc(st.q)}"><button class="m-filtro ${hayFiltro ? 'on' : ''}" id="mFiltroB" aria-label="Filtros">&#9776;</button></div>
                     <div class="m-filtros" id="mFiltros" ${st.mFiltros ? '' : 'hidden'}>
@@ -620,27 +623,33 @@
                 app.querySelectorAll('.m-mov').forEach(e => e.addEventListener('click', () => abrirMovimiento(MOVS.find(x => x.id === +e.dataset.id))));
             }
 
-            // Lista lateral de cuentas con el botón Dashboard arriba; se usa en el dashboard y en los movimientos
-            function asideHtml() {
-                const enDash = st.vista === 'dashboard', enCfg = st.vista === 'config', enRep = st.vista === 'reporte', sinSel = enDash || enCfg || enRep;
-                return `<aside class="cuentas">
-                            <button class="btn-dash ${enDash ? 'act' : ''}" data-dash="1">Dashboard</button>
-                            <h2>Cuentas</h2>
-                            <div class="fila total ${!sinSel && st.cuenta === 'todas' ? 'act' : ''}" data-cuenta="todas"><span>Todas las cuentas</span><span class="num">${dinero(saldoTotal())}</span></div>
-                            <div class="fila grupo"><span>▾ Bancos y efectivo</span><span class="num">${dinero(saldoTotal())}</span></div>
-                            ${CUENTAS.map(c => `<div class="fila sub ${!sinSel && st.cuenta === c.id ? 'act' : ''}" data-cuenta="${c.id}"><span>${esc(c.nombre)}</span><span class="num">${dinero(saldoDe(c))}</span></div>`).join('')}
-                            <h2 style="margin-top:22px">Reportes</h2>
-                            <div class="fila sub ${enRep ? 'act' : ''}" data-rep="roca1909"><span>ROCA1909</span></div>
-                            <button class="btn-dash btn-cfg ${enCfg ? 'act' : ''}" data-cfg="1">Configuración</button>
-                            ${enCfg ? `<div class="cfg-sub">${[['cuentas', 'Cuentas'], ['etiquetas', 'Etiquetas'], ['categorias', 'Categorías'], ['beneficiarios', 'Beneficiarios']].map(([k, t]) => `<button class="${st.cfgSec === k ? 'act' : ''}" data-sec="${k}">${t}</button>`).join('')}</div>` : ''}
-                        </aside>`;
+            // Barra fija arriba de la información: fila «Cuentas» (con su saldo) y fila «Reportes» (Dashboard, ROCA1909 y Configuración); va en todas las vistas
+            function barraHtml() {
+                const act = v => st.vista === v ? 'act' : '';
+                return `<nav class="teso-fija" aria-label="Tesorería"><div class="teso-barra">
+                            <div class="teso-fila"><h2>Cuentas</h2><div class="teso-des" data-des="cuentas">${CUENTAS.map(c => `<button class="cta-b ${st.vista === 'movimientos' && st.cuenta === c.id ? 'act' : ''}" data-cuenta="${esc(c.id)}"><small>${esc(c.nombre)}</small><span class="num">${dinero(saldoDe(c))}</span></button>`).join('') || '<span class="teso-vacia">Todavía no hay cuentas. Se agregan en Configuración.</span>'}</div></div>
+                            <div class="teso-fila"><h2>Reportes</h2><div class="teso-des" data-des="reportes"><button class="${act('dashboard')}" data-dash="1">Dashboard</button><button class="${act('reporte')}" data-rep="roca1909">ROCA1909</button><button class="fin ${act('config')}" data-cfg="1">Configuración</button></div></div>
+                        </div></nav>`;
             }
-            function ligarAside() {
-                app.querySelectorAll('aside [data-sec]').forEach(e => e.addEventListener('click', () => { st.cfgSec = e.dataset.sec; pintar(); }));
-                app.querySelectorAll('[data-cfg]').forEach(e => e.addEventListener('click', () => { st.vista = 'config'; pintar(); }));
-                app.querySelectorAll('[data-rep]').forEach(e => e.addEventListener('click', () => { st.vista = 'reporte'; pintar(); }));
-                app.querySelectorAll('[data-dash]').forEach(e => e.addEventListener('click', () => { st.vista = 'dashboard'; pintar(); }));
-                app.querySelectorAll('aside [data-cuenta]').forEach(e => e.addEventListener('click', () => { st.cuenta = e.dataset.cuenta; st.sel.clear(); st.vista = 'movimientos'; pintar(); }));
+            // Al cambiar de vista desde la barra se empieza desde arriba
+            const irA = cambios => { Object.assign(st, cambios); pintar(); window.scrollTo(window.scrollX, 0); };
+            const desX = {};   // desplazamiento lateral de cada fila (pantallas angostas), para conservarlo al redibujar
+            const marcaPegada = () => { const b = app.querySelector('.teso-fija'); if (b) b.classList.toggle('pegada', b.getBoundingClientRect().top <= (parseFloat(getComputedStyle(b).top) || 0) + 0.5 && window.scrollY > 0); };
+            window.addEventListener('scroll', marcaPegada, { passive: true });
+            function ligarBarra() {
+                const barra = app.querySelector('.teso-fija');
+                barra.querySelectorAll('[data-des]').forEach(d => {
+                    d.scrollLeft = desX[d.dataset.des] || 0;
+                    const b = d.querySelector('.act');
+                    if (b && b.offsetLeft - d.offsetLeft < d.scrollLeft) d.scrollLeft = b.offsetLeft - d.offsetLeft;
+                    else if (b && b.offsetLeft - d.offsetLeft + b.offsetWidth > d.scrollLeft + d.clientWidth) d.scrollLeft = b.offsetLeft - d.offsetLeft + b.offsetWidth - d.clientWidth;
+                    d.addEventListener('scroll', () => { desX[d.dataset.des] = d.scrollLeft; }, { passive: true });
+                });
+                barra.querySelector('[data-cfg]').addEventListener('click', () => irA({ vista: 'config' }));
+                barra.querySelector('[data-rep]').addEventListener('click', () => irA({ vista: 'reporte' }));
+                barra.querySelector('[data-dash]').addEventListener('click', () => irA({ vista: 'dashboard' }));
+                barra.querySelectorAll('[data-cuenta]').forEach(e => e.addEventListener('click', () => { st.sel.clear(); irA({ vista: 'movimientos', cuenta: e.dataset.cuenta }); }));
+                marcaPegada();
             }
 
             function pintar() {
@@ -648,6 +657,8 @@
                 if (st.vista === 'config') { pintarConfig(); return; }
                 if (st.vista === 'dashboard') { pintarDashboard(); return; }
                 if (st.vista === 'reporte') { pintarReporte(); return; }
+                // Los movimientos abren en la primera cuenta; 'todas' solo se usa al llegar desde el Dashboard con todas las cuentas
+                if (st.cuenta !== 'todas' && !CUENTAS.some(c => c.id === st.cuenta)) st.cuenta = CUENTAS[0]?.id || 'todas';
                 if (esMovil()) { pintarMovil(); return; }
                 const cuentaAct = CUENTAS.find(c => c.id === st.cuenta);
                 const lista = orden(filtrados());
@@ -693,22 +704,16 @@
                 const posTabla = previo && previo.dataset.vista === vistaTabla ? { top: previo.scrollTop, left: previo.scrollLeft, pagina: window.scrollY } : null;
 
                 app.innerHTML = `
-                    <div class="layout">
-                        ${asideHtml()}
+                    ${barraHtml()}
                         <section>
-                            <div class="cab-h"><h1>Tesorería</h1><div class="barra"><button class="btn-sec" id="bResumen">Resumen</button></div></div>
+                            <div class="cab-h"><h1>Tesorería</h1><div class="barra"><button class="btn-sec" id="bImp">Importar CSV</button><button class="btn-sec" id="bExp">Exportar PDF</button><button class="btn" id="bNuevo">Nuevo</button></div></div>
                             <div class="tabs">${[['todos', 'Todos'], ['gastos', 'Gastos'], ['ingresos', 'Ingresos']].map(([k, t]) => `<button class="tab ${st.tab === k ? 'act' : ''}" data-tab="${k}">${t}</button>`).join('')}</div>
-                            <div class="tarjeta-cuenta"><div><h3>${cuentaAct ? esc(cuentaAct.nombre) : 'Todas las cuentas'}</h3><div class="tipo">${cuentaAct ? 'Manual' : CUENTAS.length + ' cuentas'}</div></div>
-                                <div class="saldo num">${dinero(cuentaAct ? saldoDe(cuentaAct) : saldoTotal())}<small>Saldo a hoy</small></div></div>
                             <div class="caja">
-                                <div class="cab-mov"><h3>Movimientos</h3>
+                                <div class="cab-mov"><h3>${cuentaAct ? 'Movimientos de ' + esc(cuentaAct.nombre) : CUENTAS.length ? 'Movimientos de todas las cuentas' : 'Movimientos'}</h3>
                                     <div class="barra">
                                         <input type="search" id="q" placeholder="Buscar" value="${esc(st.q)}">
                                         <select id="fFecha" aria-label="Fecha">${[['todo', 'Fecha: todas'], ['mes', 'Este mes'], ['pasado', 'Mes pasado'], ['90', 'Últimos 90 días']].map(([k, t]) => `<option value="${k}" ${st.fecha === k ? 'selected' : ''}>${t}</option>`).join('')}</select>
                                         <select id="fCat" aria-label="Categoría"><option value="">Categoría: todas</option>${categorias.map(c => `<option ${st.cat === c ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select>
-                                        <button class="btn-sec" id="bImp">Importar CSV</button>
-                                        <button class="btn-sec" id="bExp">Exportar PDF</button>
-                                        <button class="btn" id="bNuevo">Nuevo</button>
                                     </div>
                                 </div>
                                 <div class="rapidos">Filtros rápidos
@@ -721,11 +726,10 @@
                                     <tbody>${filas ? filaTotal(lista) + filas : `<tr><td colspan="11" class="vacio">${MOVS.length ? 'Ningún movimiento coincide con los filtros.' : 'Todavía no hay movimientos. Usa «Importar CSV» para cargar el CSV de Simplifi o «Nuevo» para capturar uno.'}</td></tr>`}</tbody>
                                 </table></div>
                             </div>
-                        </section>
-                    </div>`;
+                        </section>`;
 
                 const aviso = t => { const a = document.getElementById('aviso'); a.textContent = t; a.style.display = 'block'; };
-                ligarAside();
+                ligarBarra();
                 app.querySelectorAll('[data-tab]').forEach(e => e.addEventListener('click', () => { st.tab = e.dataset.tab; pintar(); }));
                 app.querySelectorAll('[data-rapido]').forEach(e => e.addEventListener('click', () => { st.rapido = st.rapido === e.dataset.rapido ? '' : e.dataset.rapido; pintar(); }));
                 app.querySelectorAll('th.ord').forEach(e => e.addEventListener('click', () => { const c = e.dataset.col; st.dir = st.col === c ? -st.dir : (c === 'fecha' || c === 'monto' ? -1 : 1); st.col = c; pintar(); }));
@@ -749,6 +753,7 @@
                 const actual = app.querySelector('.tabla-wrap.princ');
                 actual.dataset.vista = vistaTabla;
                 if (posTabla) { actual.scrollTop = posTabla.top; actual.scrollLeft = posTabla.left; window.scrollTo(window.scrollX, posTabla.pagina); }
+                else if (previo) { const tope = actual.getBoundingClientRect().top + window.scrollY - app.querySelector('.teso-fija').offsetHeight - (parseFloat(getComputedStyle(app.querySelector('.teso-fija')).top) || 0); if (window.scrollY > tope) window.scrollTo(window.scrollX, Math.max(0, tope)); }
                 const guardarAnchos = () => { try { localStorage.setItem(CLAVE_ANCHOS, JSON.stringify(st.anchos)); } catch (e) { /* sin almacenamiento */ } };
                 const bRest = document.getElementById('bRestCols');
                 const bOcRev = document.getElementById('bOcultaRev');
@@ -773,7 +778,6 @@
                         h.addEventListener('pointermove', mover); h.addEventListener('pointerup', soltar);
                     });
                 });
-                document.getElementById('bResumen').addEventListener('click', () => { st.vista = 'dashboard'; pintar(); });
                 document.getElementById('bNuevo').addEventListener('click', () => abrirMovimiento());
                 app.querySelectorAll('tr.mov').forEach(e => e.addEventListener('click', ev => { if (ev.target.closest('.rev, .chk, .banda')) return; abrirMovimiento(MOVS.find(x => x.id === +e.dataset.id)); }));
                 app.querySelectorAll('tr.mov .banda').forEach(e => e.addEventListener('click', ev => { ev.stopPropagation(); const m = MOVS.find(x => x.id === +e.closest('tr').dataset.id); m.bandera = !m.bandera; pintar(); }));
@@ -861,17 +865,17 @@
 
             function pintarReporte() {
                 if (!cajaRoca) {
-                    app.innerHTML = `<div class="layout">${asideHtml()}<div>Cargando el reporte…</div></div>`;
-                    ligarAside();
+                    app.innerHTML = `${barraHtml()}<div id="repCarga">Cargando el reporte…</div>`;
+                    ligarBarra();
                     cargaCajaRoca().then(() => { if (st.vista === 'reporte') pintarReporte(); })
-                        .catch(e => { console.error(e); if (st.vista === 'reporte') app.querySelector('.layout > div').textContent = 'No se pudo leer Caja Chica.'; });
+                        .catch(e => { console.error(e); if (st.vista === 'reporte') document.getElementById('repCarga').textContent = 'No se pudo leer Caja Chica.'; });
                     return;
                 }
                 const lista = filasRoca();
                 const th = (col, titulo, der) => `<th data-ord="${col}" tabindex="0" style="cursor:pointer;user-select:none;white-space:nowrap;padding:8px;border-bottom:1px solid var(--linea);font-size:11px;text-transform:uppercase;text-align:${der ? 'right' : 'left'}">${titulo} <span style="font-size:8px;opacity:${repOrden.col === col ? 1 : .4}">${repOrden.col === col ? (repOrden.dir === 1 ? '▲' : '▼') : '▲▼'}</span></th>`;
                 const td = 'style="padding:8px;border-bottom:1px solid var(--linea);vertical-align:top"';
                 const dato = (t, v) => `<div style="border:1px solid var(--linea);border-radius:10px;padding:10px 14px"><div style="font-size:12px;color:var(--tinta-suave)">${esc(t)}</div><div class="num" style="font-size:18px;font-weight:700">${dinero(v)}</div></div>`;
-                app.innerHTML = `<div class="layout">${asideHtml()}<div style="min-width:0;width:100%;max-width:980px;margin:0 auto">
+                app.innerHTML = `${barraHtml()}<div>
                     <div class="cab-h"><h1>ROCA1909</h1><div class="barra"><button class="btn-sec" id="bRepPdf">Exportar PDF</button></div></div>
                     <p style="color:var(--tinta-suave);margin:0 0 12px">Gastos con categoría ROCA en todas las cuentas y efectivo de Caja Chica de la plaza Roca 1909.</p>
                     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-bottom:16px">${dato('Total gastado', sumaRoca(lista))}${porOrigen(lista).map(([o, v]) => dato(o, v)).join('')}</div>
@@ -882,8 +886,8 @@
                     </table></div>
                     <div id="repTotalSel" hidden style="position:sticky;bottom:0;z-index:4;display:flex;justify-content:space-between;align-items:center;gap:12px;background:var(--accion);color:var(--on-accion);border-radius:10px;padding:12px 16px;margin-top:8px"></div>
                     <p style="font-size:12px;color:var(--tinta-suave)">${lista.length} gasto${lista.length === 1 ? '' : 's'}</p>
-                </div></div>`;
-                ligarAside();
+                </div>`;
+                ligarBarra();
                 // Selección: todos, un mes completo o gastos sueltos; se actualiza sin redibujar
                 const casillas = [...app.querySelectorAll('[data-sel]')];
                 [...repSel].forEach(k => { if (!lista.some(m => llaveRep(m) === k)) repSel.delete(k); });
@@ -1124,7 +1128,7 @@
                 // Pendientes
                 const sinCat = validos.filter(m => !m.categoria).length, sinRev = validos.filter(m => !m.revisado).length, conBand = MOVS.filter(m => enCta(m) && m.bandera).length; const depPend = MOVS.filter(m => enCta(m) && esDepPend(m)).length;
                 app.innerHTML = `
-                    <div class="layout">${asideHtml()}<section><div class="dash">
+                    ${barraHtml()}<section><div class="dash">
                         <div class="cab-h"><h1>Tesorería</h1><div class="barra">
                             <select id="dCta" aria-label="Cuenta"><option value="todas">Todas las cuentas</option>${CUENTAS.map(c => `<option value="${esc(c.id)}" ${ctaD === c.id ? 'selected' : ''}>${esc(c.nombre)}</option>`).join('')}</select>
                             <select id="dPer" aria-label="Periodo"><option value="" disabled ${todo || anio ? '' : 'selected'}>Periodo…</option><option value="todo" ${todo ? 'selected' : ''}>Todo el histórico</option>${aniosConDatos.slice().reverse().map(y => `<option value="${y}" ${anio && st.mesDash === y ? 'selected' : ''}>${y}</option>`).join('')}</select>
@@ -1161,8 +1165,8 @@
                             <div class="caja ancho2" data-w="mingresos"><div class="cab-mov"><h3>Mayores ingresos</h3><small class="mod-ayuda">${perTxt}</small></div>
                                 ${seccionDona(itemsIng, ingTot, 'Ingresos', 'data-ben', 'Sin ingresos en este periodo')}</div>
                         </div>
-                    </div></section></div>`;
-                ligarAside();
+                    </div></section>`;
+                ligarBarra();
                 ordenarYArrastrar(document.getElementById('dGrid'));
                 const ir = (cambios = {}) => { Object.assign(st, { cuenta: ctaD, tab: 'todos', rapido: '', q: '', fecha: 'todo', cat: '' }, cambios); st.vista = 'movimientos'; pintar(); };
                 document.getElementById('dCta').addEventListener('change', e => { st.ctaDash = e.target.value; pintar(); });
@@ -1518,7 +1522,7 @@
                 if (edita) M.$('xEliminar').addEventListener('click', () => {
                     if (movs) return M.error(`No se puede eliminar: tiene ${movs} movimiento(s). Elimínalos o cámbialos de cuenta primero.`);
                     if (!confirm('¿Eliminar la cuenta?')) return;
-                    CUENTAS.splice(CUENTAS.indexOf(cta), 1); if (st.cuenta === cta.id) st.cuenta = 'todas';
+                    CUENTAS.splice(CUENTAS.indexOf(cta), 1); if (st.cuenta === cta.id) st.cuenta = '';
                     M.cierra(); pintar();
                 });
             }
@@ -1570,9 +1574,10 @@
                 }
                 const cab = (titulo, clave, boton, extra = '') => `<div class="cfg-cab"><h2>${titulo}</h2><div class="barra"><input type="search" data-q="${clave}" placeholder="Buscar" value="${esc(st.cfgQ[clave] || '')}"><button class="btn" data-nuevo="${clave}">${boton}</button></div></div>${extra}`;
                 app.innerHTML = `
-                    <div class="layout">${asideHtml()}<section><div class="cfg">
+                    ${barraHtml()}<section><div class="cfg">
                     <div class="cfg-top"><h1 style="margin:0">Configuración</h1></div>
                     <p class="sub" style="color:var(--tinta-suave);font-size:13px;margin:0 0 18px">Cuentas y catálogos de Tesorería. Etiquetas, categorías y beneficiarios se llenan solos con lo que traen los movimientos (CSV o captura); aquí los puedes crear, renombrar o eliminar.</p>
+                    <div class="tabs cfg-tabs">${[['cuentas', 'Cuentas'], ['etiquetas', 'Etiquetas'], ['categorias', 'Categorías'], ['beneficiarios', 'Beneficiarios']].map(([k, t]) => `<button class="tab ${st.cfgSec === k ? 'act' : ''}" data-ir="${k}">${t}</button>`).join('')}</div>
 
                     <section class="caja cfg-sec" data-sec="cuentas"><div class="cfg-cab"><h2>Cuentas</h2><div class="barra"><button class="btn" data-nuevo="cta">Nueva cuenta</button></div></div>
                         <div class="tabla-wrap"><table class="tabla-cfg"><thead><tr>${thO('cta', 'nombre', 'Nombre')}${thO('cta', 'ini', 'Saldo inicial', 'der', 'width:170px')}${thO('cta', 'movs', 'Movimientos', 'der', 'width:140px')}${thO('cta', 'saldo', 'Saldo a hoy', 'der', 'width:170px')}</tr></thead><tbody>
@@ -1598,8 +1603,9 @@
                             ${cuerpoBen || '<tr><td colspan="4" class="vacio">Sin beneficiarios.</td></tr>'}
                         </tbody></table></div>
                     </section>
-                    </div></section></div>`;
-                ligarAside();
+                    </div></section>`;
+                ligarBarra();
+                app.querySelectorAll('[data-ir]').forEach(e => e.addEventListener('click', () => { st.cfgSec = e.dataset.ir; pintar(); }));
                 app.querySelectorAll('.cfg-sec').forEach(s => { s.hidden = s.dataset.sec !== st.cfgSec; });
                 app.querySelectorAll('[data-cta]').forEach(e => e.addEventListener('click', () => modalCuenta(CUENTAS.find(c => c.id === e.dataset.cta))));
                 app.querySelectorAll('[data-etq]').forEach(e => e.addEventListener('click', () => modalEtiqueta(e.dataset.etq)));
