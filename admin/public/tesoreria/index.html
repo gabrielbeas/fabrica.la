@@ -596,7 +596,7 @@
                         <div class="m-top">
                             <button class="m-circ" id="mAtras" aria-label="Volver al dashboard">&#8249;</button>
                             <div class="m-pill"><button class="m-nuevo" id="mNuevo"><span class="m-mas">+</span> Nuevo</button><button class="m-menu-b" id="mMenuB" aria-label="Más opciones">&#8942;</button>
-                                <div class="m-menu" id="mMenu" hidden><button data-m="imp">Importar CSV</button><button data-m="exp">Exportar PDF</button><button data-m="dash">Dashboard</button><button data-m="cfg">Configuración</button></div></div>
+                                <div class="m-menu" id="mMenu" hidden><button data-m="imp">Importar CSV</button><button data-m="exp">Exportar PDF</button><button data-m="dash">DASHBOARD</button><button data-m="cfg">Configuración</button></div></div>
                         </div>
                         <h1 class="m-tit">${cuentaAct ? esc(nomVista(cuentaAct)) : 'Todas las cuentas'}</h1>
                         <div class="m-saldo num">${dinero(cuentaAct ? saldoDe(cuentaAct) : saldoTotal())}</div>
@@ -643,7 +643,7 @@
                 const act = v => st.vista === v ? 'act' : '', actRep = k => st.vista === 'reporte' && st.rep === k ? 'act' : '', dep = libroDep();
                 return `<nav class="teso-fija" aria-label="Tesorería"><div class="teso-barra">
                             <div class="teso-fila"><h2>Cuentas</h2><div class="teso-des" data-des="cuentas">${cuentasReales().map(c => `<button class="cta-b ${st.vista === 'movimientos' && st.cuenta === c.id ? 'act' : ''}" data-cuenta="${esc(c.id)}"><small>${esc(c.nombre)}</small><span class="num">${dinero(saldoDe(c))}</span></button>`).join('') || '<span class="teso-vacia">Todavía no hay cuentas. Se agregan en Configuración.</span>'}</div></div>
-                            <div class="teso-fila"><h2>Reportes</h2><div class="teso-des" data-des="reportes"><button class="${act('dashboard')}" data-dash="1">Dashboard</button>${dep ? `<button class="${actRep('depositos')}" data-rep="depositos">DEPÓSITOS</button>` : ''}<button class="${actRep('roca1909')}" data-rep="roca1909">ROCA1909</button><button class="fin ${act('config')}" data-cfg="1">Configuración</button></div></div>
+                            <div class="teso-fila"><h2>Reportes</h2><div class="teso-des" data-des="reportes"><button class="${act('dashboard')}" data-dash="1">DASHBOARD</button>${dep ? `<button class="${actRep('depositos')}" data-rep="depositos">DEPÓSITOS</button>` : ''}<button class="${actRep('roca1909')}" data-rep="roca1909">ROCA1909</button><button class="fin ${act('config')}" data-cfg="1">Configuración</button></div></div>
                         </div></nav>`;
             }
             // Al cambiar de vista desde la barra se empieza desde arriba
@@ -1200,7 +1200,7 @@
                 const sinCat = validos.filter(m => !m.categoria).length, sinRev = validos.filter(m => !m.revisado).length, conBand = MOVS.filter(m => enCta(m) && m.bandera).length; const depPend = MOVS.filter(m => enCta(m) && esDepPend(m)).length;
                 app.innerHTML = `
                     ${barraHtml()}<section><div class="dash">
-                        <div class="cab-h"><h1>Tesorería</h1><div class="barra">
+                        <div class="cab-h"><h1>DASHBOARD</h1><div class="barra">
                             <select id="dCta" aria-label="Cuenta"><option value="todas">Todas las cuentas</option>${CUENTAS.map(c => `<option value="${esc(c.id)}" ${ctaD === c.id ? 'selected' : ''}>${esc(nomVista(c))}</option>`).join('')}</select>
                             <select id="dPer" aria-label="Periodo"><option value="" disabled ${todo || anio ? '' : 'selected'}>Periodo…</option><option value="todo" ${todo ? 'selected' : ''}>Todo el histórico</option>${aniosConDatos.slice().reverse().map(y => `<option value="${y}" ${anio && st.mesDash === y ? 'selected' : ''}>${y}</option>`).join('')}</select>
                             <select id="dMes" aria-label="Mes"><option value="" disabled ${todo || anio ? 'selected' : ''}>Por mes…</option>${opcMeses.map(k => `<option value="${k}" ${!todo && !anio && k === mes ? 'selected' : ''}>${cap(MESES[+k.slice(5) - 1])} ${k.slice(0, 4)}</option>`).join('')}</select></div></div>
