@@ -35,6 +35,9 @@
         .teso-des button.act { background: var(--accion-suave); }
         .teso-des button.act::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: var(--accion); }
         .cfg-tabs .tab { white-space: nowrap; }
+        .teso-des button > .num { margin-left: 6px; font-weight: 500; color: var(--tinta-suave); }
+        .teso-des button.act > .num { color: var(--accion); }
+        .teso-des .cta-b > .num { margin-left: 0; font-weight: 700; color: inherit; }
         .teso-vacia { padding: 0 16px; align-self: center; font-size: 13px; color: var(--tinta-suave); }
         @media (max-width: 700px) { .teso-fila h2 { width: 88px; padding: 0 12px; } }
         .nw { white-space: nowrap; }
@@ -542,13 +545,18 @@
             const st = { anchos: anchosGuardados, cuenta: '', tab: 'todos', rapido: '', q: '', fecha: 'todo', cat: '', col: 'fecha', dir: -1, cerrados: new Set(), sel: new Set(), vista: 'dashboard', cfgSec: 'cuentas', cfgOrd: {}, mesDash: '', cfgQ: { etq: '', cat: '', ben: '' }, cfgCerrados: new Set() };
 
             const saldoDe = c => Math.round((c.saldoInicial + MOVS.filter(m => m.cuenta === c.id && m.fecha <= HOY).reduce((s, m) => s + m.monto, 0)) * 100) / 100;
-            const saldoTotal = () => CUENTAS.reduce((s, c) => s + saldoDe(c), 0);
+            // El libro de depósitos en garantía (3_DEPÓSITOS) son copias de lo ya cobrado en las otras cuentas: se muestra como reporte y «todas las cuentas» no lo incluye
+            const libroDep = () => CUENTAS.find(c => /dep[oó]sitos/i.test(c.nombre));
+            const cuentasReales = () => { const d = libroDep(); return CUENTAS.filter(c => c !== d); };
+            const deReales = () => { const d = libroDep()?.id; return m => m.cuenta !== d; };
+            const saldoTotal = () => cuentasReales().reduce((s, c) => s + saldoDe(c), 0);
 
             function filtrados() {
                 const mes = HOY.slice(0, 7), pas = new Date(HOY + 'T12:00:00'); pas.setMonth(pas.getMonth() - 1);
                 const mesPasado = pas.toISOString().slice(0, 7), hace90 = new Date(HOY + 'T12:00:00'); hace90.setDate(hace90.getDate() - 90);
                 const q = st.q.trim().toLowerCase();
-                return MOVS.filter(m => (st.cuenta === 'todas' || m.cuenta === st.cuenta)
+                const real = deReales();
+                return MOVS.filter(m => (st.cuenta === 'todas' ? real(m) : m.cuenta === st.cuenta)
                     && (st.tab === 'todos' || (st.tab === 'gastos' ? m.monto < 0 : m.monto > 0))
                     && (st.rapido !== 'mes' || m.fecha.startsWith(mes))
                     && (st.rapido !== 'sincat' || !m.categoria)
@@ -587,7 +595,7 @@
                         <div class="m-saldo num">${dinero(cuentaAct ? saldoDe(cuentaAct) : saldoTotal())}</div>
                         <div class="m-sub">Saldo a hoy</div>
                     </div>
-                    <div class="m-chips">${CUENTAS.map(c => [c.id, c.nombre]).map(([k, t]) => `<button class="chip ${st.cuenta === k ? 'act' : ''}" data-mc="${k}">${esc(t)}</button>`).join('')}</div>
+                    <div class="m-chips">${cuentasReales().map(c => [c.id, c.nombre]).concat(libroDep() ? [[libroDep().id, 'Depósitos']] : []).map(([k, t]) => `<button class="chip ${st.cuenta === k ? 'act' : ''}" data-mc="${k}">${esc(t)}</button>`).join('')}</div>
                     <h2 class="m-h2">Movimientos</h2>
                     <div class="m-busca"><input type="search" id="mQ" placeholder="Buscar movimientos" value="${esc(st.q)}"><button class="m-filtro ${hayFiltro ? 'on' : ''}" id="mFiltroB" aria-label="Filtros">&#9776;</button></div>
                     <div class="m-filtros" id="mFiltros" ${st.mFiltros ? '' : 'hidden'}>
@@ -625,10 +633,10 @@
 
             // Barra fija arriba de la información: fila «Cuentas» (con su saldo) y fila «Reportes» (Dashboard, ROCA1909 y Configuración); va en todas las vistas
             function barraHtml() {
-                const act = v => st.vista === v ? 'act' : '';
+                const act = v => st.vista === v ? 'act' : '', dep = libroDep();
                 return `<nav class="teso-fija" aria-label="Tesorería"><div class="teso-barra">
-                            <div class="teso-fila"><h2>Cuentas</h2><div class="teso-des" data-des="cuentas">${CUENTAS.map(c => `<button class="cta-b ${st.vista === 'movimientos' && st.cuenta === c.id ? 'act' : ''}" data-cuenta="${esc(c.id)}"><small>${esc(c.nombre)}</small><span class="num">${dinero(saldoDe(c))}</span></button>`).join('') || '<span class="teso-vacia">Todavía no hay cuentas. Se agregan en Configuración.</span>'}</div></div>
-                            <div class="teso-fila"><h2>Reportes</h2><div class="teso-des" data-des="reportes"><button class="${act('dashboard')}" data-dash="1">Dashboard</button><button class="${act('reporte')}" data-rep="roca1909">ROCA1909</button><button class="fin ${act('config')}" data-cfg="1">Configuración</button></div></div>
+                            <div class="teso-fila"><h2>Cuentas</h2><div class="teso-des" data-des="cuentas">${cuentasReales().map(c => `<button class="cta-b ${st.vista === 'movimientos' && st.cuenta === c.id ? 'act' : ''}" data-cuenta="${esc(c.id)}"><small>${esc(c.nombre)}</small><span class="num">${dinero(saldoDe(c))}</span></button>`).join('') || '<span class="teso-vacia">Todavía no hay cuentas. Se agregan en Configuración.</span>'}</div></div>
+                            <div class="teso-fila"><h2>Reportes</h2><div class="teso-des" data-des="reportes"><button class="${act('dashboard')}" data-dash="1">Dashboard</button>${dep ? `<button class="${st.vista === 'movimientos' && st.cuenta === dep.id ? 'act' : ''}" data-cuenta="${esc(dep.id)}">Depósitos <span class="num">${dinero(saldoDe(dep))}</span></button>` : ''}<button class="${act('reporte')}" data-rep="roca1909">ROCA1909</button><button class="fin ${act('config')}" data-cfg="1">Configuración</button></div></div>
                         </div></nav>`;
             }
             // Al cambiar de vista desde la barra se empieza desde arriba
@@ -658,15 +666,15 @@
                 if (st.vista === 'dashboard') { pintarDashboard(); return; }
                 if (st.vista === 'reporte') { pintarReporte(); return; }
                 // Los movimientos abren en la primera cuenta; 'todas' solo se usa al llegar desde el Dashboard con todas las cuentas
-                if (st.cuenta !== 'todas' && !CUENTAS.some(c => c.id === st.cuenta)) st.cuenta = CUENTAS[0]?.id || 'todas';
+                if (st.cuenta !== 'todas' && !CUENTAS.some(c => c.id === st.cuenta)) st.cuenta = (cuentasReales()[0] || CUENTAS[0])?.id || 'todas';
                 if (esMovil()) { pintarMovil(); return; }
                 const cuentaAct = CUENTAS.find(c => c.id === st.cuenta);
                 const lista = orden(filtrados());
                 // Saldo después de cada movimiento: orden cronológico (fecha y, a igual fecha, id), con el saldo inicial de la cuenta o de todas
                 const saldos = {}, nums = {}, contadorMes = {};
                 {
-                    let acc = st.cuenta === 'todas' ? CUENTAS.reduce((a, c) => a + c.saldoInicial, 0) : (cuentaAct?.saldoInicial || 0);
-                    MOVS.filter(m => st.cuenta === 'todas' || m.cuenta === st.cuenta)
+                    let acc = st.cuenta === 'todas' ? cuentasReales().reduce((a, c) => a + c.saldoInicial, 0) : (cuentaAct?.saldoInicial || 0);
+                    MOVS.filter(st.cuenta === 'todas' ? deReales() : m => m.cuenta === st.cuenta)
                         .sort((a, b) => (a.fecha < b.fecha ? -1 : a.fecha > b.fecha ? 1 : a.id - b.id))
                         .forEach(m => { acc = Math.round((acc + m.monto) * 100) / 100; saldos[m.id] = acc; const k = m.fecha.slice(0, 7); nums[m.id] = contadorMes[k] = (contadorMes[k] || 0) + 1; });
                 }
@@ -974,8 +982,8 @@
             function pintarDashboard() {
                 // Cuenta del dashboard: todas o una sola (selector a la izquierda de Periodo)
                 const ctaD = CUENTAS.some(c => c.id === st.ctaDash) ? st.ctaDash : 'todas';
-                const ctasD = ctaD === 'todas' ? CUENTAS : CUENTAS.filter(c => c.id === ctaD);
-                const enCta = m => ctaD === 'todas' || m.cuenta === ctaD;
+                const ctasD = ctaD === 'todas' ? cuentasReales() : CUENTAS.filter(c => c.id === ctaD);
+                const enCta = ctaD === 'todas' ? deReales() : m => m.cuenta === ctaD;
                 const saldoD = ctasD.reduce((s, c) => s + saldoDe(c), 0);
                 const validos = MOVS.filter(m => !m.excluido && enCta(m));
                 const mesesConDatos = [...new Set(validos.map(m => m.fecha.slice(0, 7)))].sort();
@@ -1135,13 +1143,13 @@
                             <select id="dMes" aria-label="Mes"><option value="" disabled ${todo || anio ? 'selected' : ''}>Por mes…</option>${opcMeses.map(k => `<option value="${k}" ${!todo && !anio && k === mes ? 'selected' : ''}>${cap(MESES[+k.slice(5) - 1])} ${k.slice(0, 4)}</option>`).join('')}</select></div></div>
                         <div class="dash-grid" id="dGrid">
                         <div class="kpis ancho2" data-w="kpis">
-                            <div class="kpi"><span class="kpi-t">${ctaD === 'todas' ? 'Saldo total a hoy' : 'Saldo a hoy'}</span><span class="kpi-v num">${dinero(saldoD)}</span><small>${ctaD === 'todas' ? CUENTAS.length + ' cuenta' + (CUENTAS.length === 1 ? '' : 's') : esc(ctasD[0].nombre)}</small></div>
+                            <div class="kpi"><span class="kpi-t">${ctaD === 'todas' ? 'Saldo total a hoy' : 'Saldo a hoy'}</span><span class="kpi-v num">${dinero(saldoD)}</span><small>${ctaD === 'todas' ? ctasD.length + ' cuenta' + (ctasD.length === 1 ? '' : 's') : esc(ctasD[0].nombre)}</small></div>
                             <div class="kpi"><span class="kpi-t">Ingresos ${lblPer}</span><span class="kpi-v num ingreso">${dinero(ing)}</span>${comp(ing, ingAnt, true)}</div>
                             <div class="kpi"><span class="kpi-t">Gastos ${lblPer}</span><span class="kpi-v num">${dinero(gas)}</span>${comp(gas, gasAnt, false)}</div>
                             <div class="kpi"><span class="kpi-t">${todo ? 'Resultado del histórico' : anio ? 'Resultado de ' + st.mesDash : 'Resultado del mes'}</span><span class="kpi-v num ${ing - gas >= 0 ? 'ingreso' : 'neg'}">${(ing - gas >= 0 ? '+' : '') + dinero(ing - gas)}</span><small>${delMes.length} movimiento${delMes.length === 1 ? '' : 's'}</small></div>
                         </div>
                             <div class="caja" data-w="cuentas"><div class="cab-mov"><h3>Cuentas</h3></div>
-                                ${CUENTAS.map(c => `<div class="lin-top cta ${ctaD === c.id ? 'cta-sel' : ''}" data-cuenta="${c.id}"><span>${esc(c.nombre)}</span><span class="num">${dinero(saldoDe(c))}</span></div>`).join('')}
+                                ${cuentasReales().map(c => `<div class="lin-top cta ${ctaD === c.id ? 'cta-sel' : ''}" data-cuenta="${c.id}"><span>${esc(c.nombre)}</span><span class="num">${dinero(saldoDe(c))}</span></div>`).join('')}
                                 <div class="lin-top tot"><span>Total</span><span class="num">${dinero(saldoTotal())}</span></div>
                             </div>
                             <div class="caja" data-w="pendientes"><div class="cab-mov"><h3>Pendientes</h3></div>
@@ -1219,7 +1227,7 @@
                 const seleccion = () => {
                     const r = rango(), cta = M.$('xCta').value, tipo = M.$('xTipo').value;
                     const base = M.$('xPant').checked ? filtrados() : MOVS;
-                    const movs = base.filter(m => (cta === 'todas' || m.cuenta === cta)
+                    const movs = base.filter(m => (cta === 'todas' ? m.cuenta !== libroDep()?.id : m.cuenta === cta)
                         && (tipo === 'todos' || (tipo === 'gastos' ? m.monto < 0 : m.monto > 0))
                         && r.desde && r.hasta && m.fecha >= r.desde && m.fecha <= r.hasta)
                         .sort((a, b) => (a.fecha < b.fecha ? -1 : a.fecha > b.fecha ? 1 : a.id - b.id));
@@ -1257,7 +1265,7 @@
                 ? (conSaldo ? [8, 9, 17, 15, 8, 17, 13, 13] : [8, 10, 19, 16, 9, 23, 15])
                 : (conSaldo ? [8, 19, 17, 9, 21, 13, 13] : [8, 22, 19, 10, 26, 15]));
             function imprimirReporte({ r, cta, tipo, movs, conSaldo = true, orientacion = 'landscape' }) {
-                const cuentas = cta === 'todas' ? CUENTAS : CUENTAS.filter(c => c.id === cta);
+                const cuentas = cta === 'todas' ? cuentasReales() : CUENTAS.filter(c => c.id === cta);
                 const ids = new Set(cuentas.map(c => c.id));
                 // Saldo corrido real de la cuenta (o de todas): con todos sus movimientos, no solo los filtrados
                 const todos = MOVS.filter(m => ids.has(m.cuenta)).sort((a, b) => (a.fecha < b.fecha ? -1 : a.fecha > b.fecha ? 1 : a.id - b.id));
@@ -1268,7 +1276,7 @@
                 const ingresos = movs.filter(m => m.monto > 0).reduce((a, m) => a + m.monto, 0);
                 const gastos = movs.filter(m => m.monto < 0).reduce((a, m) => a + m.monto, 0);
                 const nomCta = id => (CUENTAS.find(c => c.id === id) || {}).nombre || id;
-                const varias = cta === 'todas' && CUENTAS.length > 1;
+                const varias = cta === 'todas' && cuentas.length > 1;
                 const filtrosTxt = [cta === 'todas' ? 'Todas las cuentas' : nomCta(cta), tipo === 'gastos' ? 'Solo gastos' : tipo === 'ingresos' ? 'Solo ingresos' : 'Gastos e ingresos'].join(' · ');
                 // Agrupado por mes
                 const grupos = []; const por = {};
@@ -1302,7 +1310,7 @@
                         <tbody>${filas}</tbody>
                         <tfoot><tr><td colspan="${antesMonto}">Total del periodo (ingresos ${dinero(ingresos)} · gastos ${dinero(gastos)})</td><td class="n">${d(ingresos + gastos)}</td>${conSaldo ? '<td></td>' : ''}</tr></tfoot>
                     </table>
-                    <p class="pie" ${conSaldo ? '' : 'hidden'}>Saldos al inicio y al final: de ${cta === 'todas' ? 'todas las cuentas' : 'la cuenta'}, con todos sus movimientos. La columna Saldo es el saldo de ${varias ? 'todas las cuentas' : 'la cuenta'} después de cada movimiento.</p>
+                    <p class="pie" ${conSaldo ? '' : 'hidden'}>Saldos al inicio y al final: de ${cta === 'todas' ? 'todas las cuentas' + (libroDep() ? ' (sin el libro de Depósitos)' : '') : 'la cuenta'}, con todos sus movimientos. La columna Saldo es el saldo de ${varias ? 'todas las cuentas' : 'la cuenta'} después de cada movimiento.</p>
                 </div>`;
                 let cont = document.getElementById('tr-impresion');
                 if (!cont) {
