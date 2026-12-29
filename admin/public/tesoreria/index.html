@@ -63,7 +63,7 @@
         /* La tabla baja con la página y su encabezado queda fijo debajo de la barra; si no cabe a lo ancho (.interna) lleva su propio desplazamiento */
         .tabla-wrap.princ { overflow: visible; }
         .tabla-wrap.princ.interna { overflow: auto; }
-        .tabla-wrap.princ thead th { position: sticky; top: calc(var(--alto-pestanas, 0px) + var(--alto-teso)); background: #fff; z-index: 3; box-shadow: inset 0 -1px 0 var(--linea); }
+        .tabla-wrap.princ thead th { position: sticky; top: calc(var(--alto-pestanas, 0px) + var(--alto-teso) - 3px); background: #fff; z-index: 3; box-shadow: inset 0 -1px 0 var(--linea); }
         .tabla-wrap.princ.interna thead th { top: 0; }
         table { width: 100%; border-collapse: collapse; font-size: 14px; min-width: 0; }
         th { text-align: left; font-weight: 600; color: var(--tinta-suave); font-size: 12px; text-transform: uppercase; letter-spacing: .03em; padding: 10px 12px; border-bottom: 1px solid var(--linea); white-space: nowrap; user-select: none; }
@@ -521,7 +521,7 @@
             function aplicaAnchos() {
                 const wrap = app.querySelector('.tabla-wrap'), tabla = wrap && wrap.querySelector('table');
                 if (!tabla || !tabla.querySelector('col[data-k]')) return;
-                const v = k => (st.anchos[k] > 0 ? st.anchos[k] : ANCHO_BASE[k]);
+                const v = k => (k === 'rev' && st.ocultaRev ? 0 : st.anchos[k] > 0 ? st.anchos[k] : ANCHO_BASE[k]);
                 const total = COLS.reduce((a, k) => a + v(k), 0), flex = FLEX.reduce((a, k) => a + v(k), 0);
                 // Si sobra lugar se reparte entre los textos; si falta (y no hay anchos puestos a mano) se angostan hasta 30 % para que monto y saldo se vean completos
                 const falta = COLS.every(k => st.anchos[k] > 0) ? 0 : -0.3 * flex;
