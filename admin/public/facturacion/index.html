@@ -75,10 +75,19 @@
             .tabla-alineada col.c-sel { width: 74px; } .tabla-alineada col.c-loc { width: 120px; } .tabla-alineada col.c-mor { width: 200px; }
             .tabla-alineada col.c-sub { width: 130px; } .tabla-alineada col.c-iva { width: 130px; } .tabla-alineada col.c-tot { width: 135px; } .tabla-alineada col.c-est { width: 195px; }
         }
-        /* En pantallas anchas la página crece y los montos se separan más */
+        /* Con la barra lateral a la vista: columnas más angostas para dejarle lugar al nombre del locatario */
+        @media (min-width: 1101px) and (max-width: 1663px) {
+            body:not(.sin-lateral) table.tabla-alineada { min-width: 1040px; }
+            body:not(.sin-lateral) .tabla-alineada col.c-loc { width: 95px; } body:not(.sin-lateral) .tabla-alineada col.c-mor { width: 165px; }
+            body:not(.sin-lateral) .tabla-alineada col.c-sub, body:not(.sin-lateral) .tabla-alineada col.c-iva { width: 110px; }
+        }
+        /* En pantallas anchas la página crece y los montos se separan más (con la barra lateral oculta, desde 1400 px) */
         @media (min-width: 1400px) {
             .main { max-width: 1500px; }
-            .tabla-alineada col.c-sub { width: 175px; } .tabla-alineada col.c-iva { width: 175px; } .tabla-alineada col.c-tot { width: 175px; } .tabla-alineada col.c-est { width: 215px; }
+            .sin-lateral .tabla-alineada col.c-sub, .sin-lateral .tabla-alineada col.c-iva, .sin-lateral .tabla-alineada col.c-tot { width: 175px; } .sin-lateral .tabla-alineada col.c-est { width: 215px; }
+        }
+        @media (min-width: 1664px) {
+            .tabla-alineada col.c-sub, .tabla-alineada col.c-iva, .tabla-alineada col.c-tot { width: 175px; } .tabla-alineada col.c-est { width: 215px; }
         }
         /* Facturas de GBD */
         .gbd-sec { margin-top: 34px; }
@@ -106,7 +115,7 @@
 
     <script type="module">
         import { selectorMes } from '../../../js/selector-mes.js?v=20261012-1';
-        import { crearNavbar } from '../../../js/navbar.js?v=20261228-1';
+        import { crearNavbar } from '../../../js/navbar.js?v=20261229-1';
         import { nombreArchivo } from '../../../js/export-cabecera.js?v=20261118-4';
         import { isAuthenticated, esAdmin, getCurrentUser, db } from '../../../js/auth.js?v=20261228-1';
         import { collection, getDocs, getDoc, setDoc, doc, writeBatch, updateDoc, query, where, serverTimestamp } from 'https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js';

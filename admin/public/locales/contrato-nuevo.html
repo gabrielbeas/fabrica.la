@@ -58,7 +58,7 @@
         .modal .resumen { border: 1px solid var(--linea); border-radius: 8px; padding: 12px 16px; background: var(--fondo-hundido); font-size: 14px; line-height: 1.7; margin-bottom: 14px; }
         .modal .pie { display: flex; justify-content: flex-end; gap: 10px; margin-top: 16px; align-items: center; }
         .modal .pie .err { margin-right: auto; font-size: 13px; }
-        .barra-modo { position: sticky; top: 0; z-index: 5; background: var(--fondo); border-bottom: 1px solid var(--linea); padding: 10px 0; margin-bottom: 16px; display: grid; grid-template-columns: auto 1fr auto; column-gap: 14px; align-items: center; }
+        .barra-modo { position: sticky; top: var(--alto-pestanas, 0px); z-index: 5; background: var(--fondo); border-bottom: 1px solid var(--linea); padding: 10px 0; margin-bottom: 16px; display: grid; grid-template-columns: auto 1fr auto; column-gap: 14px; align-items: center; }
         /* La casilla y el botón de exportar no se mueven al cambiar de modo; los demás botones van en un segundo renglón, alineados a la derecha */
         .barra-modo > .chk-lin { justify-self: center; }
         #btnExportar { min-width: 230px; }
@@ -86,7 +86,7 @@
     <div id="hoja"></div>
 
     <script type="module">
-        import { crearNavbar } from '../../../js/navbar.js?v=20261228-1';
+        import { crearNavbar } from '../../../js/navbar.js?v=20261229-1';
         import '../../../js/dinero-input.js?v=20261028-1';
         import { fechaLarga, activarSelectoresFecha } from '../../../js/selector-fecha.js?v=20261118-1';
         import { isAuthenticated, esAdmin, getCurrentUser, db } from '../../../js/auth.js?v=20261228-1';

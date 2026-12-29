@@ -22,7 +22,7 @@
         button.req:hover { background: var(--accion-suave); }
         button.req.sin-saldo { border-color: var(--borde-control); color: var(--tinta-suave); }
         button.req:disabled { opacity: .5; cursor: wait; }
-        .panel h2 { font-size: 12px; text-transform: uppercase; letter-spacing: .05em; color: var(--accion); margin: 0 0 12px; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+        .panel h2 { font-size: 12px; text-transform: uppercase; letter-spacing: .05em; color: var(--accion); margin: 0 0 12px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
         .dos { display: grid; grid-template-columns: 1fr; gap: 18px; }
         .campo.tres { grid-template-columns: 1fr 1fr 1.4fr; }
         @media (max-width: 900px) { .campo.tres { grid-template-columns: 1fr; } }
@@ -69,7 +69,7 @@
     <div class="main" id="app"><p class="vacio">Cargando...</p></div>
 
     <script type="module">
-        import { crearNavbar } from '../../../js/navbar.js?v=20261228-1';
+        import { crearNavbar } from '../../../js/navbar.js?v=20261229-1';
         import '../../../js/dinero-input.js?v=20261028-1';
         import { isAuthenticated, esAdmin, getCurrentUser, db } from '../../../js/auth.js?v=20261228-1';
         import { cuentaDeposito, BASES_DEPOSITO } from '../../../js/depositos.js?v=20261112-1';
