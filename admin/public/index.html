@@ -74,8 +74,11 @@
         .tabla-cot .sube { color: var(--exito); } .tabla-cot .baja { color: var(--peligro); }
         .tabla-cot .dif input { width: 78px; color: inherit; }
         .tabla-cot .dif { font-size: 13px; }
+        @media (max-width: 1640px) { body:not(.sin-lateral) .met-lado { flex-wrap: wrap; } body:not(.sin-lateral) .met-lado > .met-der { flex: 1 1 100%; overflow-x: auto; } }
         @media (max-width: 1100px) { .met-lado { flex-wrap: wrap; } .met-lado > .met-der { flex: 1 1 100%; overflow-x: auto; } }
         .solo-movil { display: none; }
+        /* Cotizador debajo de la tabla (no cabe al lado con la barra lateral): cada fila lleva el nombre del contrato */
+        @media (min-width: 701px) and (max-width: 1640px) { body:not(.sin-lateral) .tabla-cot .solo-movil { display: table-cell; } body:not(.sin-lateral) .tabla-cot tr.sub-local { display: none; } }
         @media (max-width: 700px) { .tabla-movil td.correos { text-align: left !important; } .tabla-movil td.correos::before { float: none; display: block; max-width: none; margin: 0 0 4px; } }
         @media (max-width: 700px) {
             .met-cab { height: auto; flex-wrap: wrap; }
@@ -89,7 +92,22 @@
         .dos { display: grid; grid-template-columns: 1fr; gap: 0; }
         .cargando { color: var(--tinta-suave); padding: 40px 0; text-align: center; }
         .err { color: var(--peligro); }
-        /* Apps del inicio */
+        /* Resumen del inicio (admin) */
+        h2.lf-seccion { text-transform: none; letter-spacing: 0; color: var(--tinta); }
+        .lf-valor.ini-bien { color: var(--exito); } .lf-valor.ini-ojo { color: var(--atencion); } .lf-valor.ini-mal { color: var(--peligro); }
+        .ini-cols { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 32px; margin-top: 28px; }
+        @media (max-width: 900px) { .ini-cols { grid-template-columns: minmax(0, 1fr); } }
+        .ini-lista { margin-top: 12px; border-top: 1px solid var(--linea); font-size: 15px; line-height: 22px; }
+        .ini-fila { display: flex; align-items: center; gap: 16px; padding: 14px 0; border-bottom: 1px solid var(--linea); }
+        .ini-fila > div { flex: 1; min-width: 0; }
+        .ini-fila strong { display: block; font-weight: 600; overflow-wrap: anywhere; }
+        .ini-fila span { display: block; font-size: 13px; line-height: 18px; color: var(--tinta-suave); }
+        .ini-fila .lf-btn { flex: none; text-decoration: none; }
+        .ini-dia { display: flex; gap: 16px; padding: 12px 0; border-bottom: 1px solid var(--linea); }
+        .ini-dia .lf-num { flex: none; width: 64px; font-size: 14px; color: var(--tinta-suave); }
+        .ini-vacio { margin: 0; padding: 14px 0; font-size: 14px; color: var(--tinta-suave); }
+        .ini-vacio a { color: var(--accion); }
+        /* Tarjetas del inicio (operario) */
         .apps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin-top: 10px; }
         @media (max-width: 900px) { .apps { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
         .app { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; padding: 20px 18px; border: 1px solid var(--linea); border-radius: 14px; background: var(--fondo); color: var(--tinta); text-decoration: none; transition: transform .15s, box-shadow .15s, border-color .15s; }
@@ -99,9 +117,6 @@
         .app .nom { font-weight: 600; font-size: 15px; }
         .app .des { font-size: 12px; color: var(--tinta-suave); line-height: 1.4; }
         .app.moviendo { opacity: .55; outline: 2px dashed var(--accion); outline-offset: 2px; transform: none; cursor: grabbing; }
-        .app.pendiente { cursor: default; opacity: .6; }
-        .app.pendiente:hover { transform: none; box-shadow: none; border-color: var(--linea); }
-        .app.pendiente .ico { background: var(--tinta-tenue); }
         @media (max-width: 700px) {
             .apps { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
             .app { padding: 14px; gap: 8px; border-radius: 12px; }
@@ -110,13 +125,11 @@
             .app .nom { font-size: 14px; }
             .app:hover { transform: none; }
         }
-        .prox { display: inline-block; margin-left: 6px; font-size: 10px; font-weight: 600; padding: 2px 7px; border-radius: 8px; background: var(--linea); color: var(--tinta-suave); vertical-align: middle; }
         th.ord { cursor: pointer; user-select: none; }
         th.ord:hover { color: var(--tinta); }
         th.ord.act { color: var(--accion); }
         th.ord .flecha { font-size: 9px; margin-left: 5px; opacity: .35; letter-spacing: -1px; }
         th.ord.act .flecha { opacity: 1; }
-        .volver { display: inline-block; color: var(--accion); text-decoration: none; font-size: 14px; margin-bottom: 14px; }
         .acceso { display: inline-block; margin-top: 10px; padding: 11px 20px; border-radius: var(--radio-sm); background: var(--accion); color: var(--on-accion); text-decoration: none; font-weight: 600; font-size: 14px; }
     </style>
 </head>
@@ -124,11 +137,14 @@
     <div class="main" id="app"><div class="cargando">Cargando...</div></div>
 
     <script type="module">
-        import { crearNavbar } from '../../js/navbar.js?v=20261228-1';
+        import { crearNavbar } from '../../js/navbar.js?v=20261229-1';
         import '../../js/dinero-input.js?v=20261028-1';
         import { getCurrentUser, isAuthenticated, esAdmin, db, basePath } from '../../js/auth.js?v=20261228-1';
-        import { collection, getDocs } from 'https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js';
+        import { collection, getDocs, query, where } from 'https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js';
         import { correosDeContrato, abrirCorreo, CORREO_REMITENTE, urlGmail } from '../../js/correos-contrato.js?v=20261014-6';
+        import { cargarConfigGeneral, cargarFacturasMes, totalesFactura, saldada, mesTxt, mesMas, r2 } from '../../js/facturacion.js?v=20261228-6';
+        import { alertasContrato, cuandoTxt } from '../../js/alertas-contrato.js?v=20261112-2';
+        import { FERIADOS } from '../../js/feriados.js?v=20261104-1';
         import { telefonoWhatsApp } from '../../js/whatsapp.js?v=20261104-1';
 
         const app = document.getElementById('app');
@@ -138,51 +154,22 @@
         const hoyISO = () => { const d = new Date(); return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10); };
         const b = basePath();
 
-        // ---------- Apps del inicio (agregar aquí las nuevas) ----------
+        // ---------- Inicio del operario: tarjetas de sus secciones (el admin ve el resumen, ver vistaResumen) ----------
         const ICO = {
-            directorio: '<svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><circle cx="12" cy="10" r="3"/><path d="M7.5 17c.8-2 2.5-3 4.5-3s3.7 1 4.5 3"/></svg>',
-            metrajes: '<svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="1"/><path d="M3 12h9V3M12 12v9"/></svg>',
-            locales: '<svg viewBox="0 0 24 24"><path d="M3 21h18M5 21V8l7-5 7 5v13M9 21v-6h6v6"/></svg>',
-            nuevosContratos: '<svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6M18 8v6M15 11h6"/></svg>',
-            facturacion: '<svg viewBox="0 0 24 24"><path d="M6 2h9l3 3v17l-3-2-3 2-3-2-3 2V2z"/><path d="M9 8h6M9 12h6M9 16h4"/></svg>',
             agua: '<svg viewBox="0 0 24 24"><path d="M12 3s-6 7-6 11a6 6 0 0 0 12 0c0-4-6-11-6-11z"/></svg>',
-            siapa: '<svg viewBox="0 0 24 24"><path d="M7 3h10v18l-2.5-1.5L12 21l-2.5-1.5L7 21z"/><path d="M10 8h4M10 12h4M10 16h2"/></svg>',
             calendario: '<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>',
-            config: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1L7 17M17 7l2.1-2.1"/></svg>',
             compras: '<svg viewBox="0 0 24 24"><path d="M3 4h2.5l2 11h10.5l2-8H6.5"/><circle cx="9" cy="19" r="1.5"/><circle cx="17" cy="19" r="1.5"/></svg>',
             caja: '<svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="14" rx="2"/><path d="M3 10h18M16 15h2M7 6V4h10v2"/></svg>',
-            bitacora: '<svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 3v2h6V3M8.5 10l1.5 1.5L13 8.5M8.5 15.5l1.5 1.5 3-3"/></svg>',
-            depositos: '<svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h4"/></svg>',
-            pagos: '<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4M8 14l2.5 2.5L16 12"/></svg>',
-            tesoreria: '<svg viewBox="0 0 24 24"><path d="M3 10 12 4l9 6M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 20h18"/></svg>',
-            reportes: '<svg viewBox="0 0 24 24"><path d="M4 3v18h17M8 17v-5M12.5 17V8M17 17v-8"/></svg>',
-            cfe: '<svg viewBox="0 0 24 24"><path d="M13 2.5 4.5 13.5H11l-1 8 8.5-11H12z"/></svg>',
-            personal: '<svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6M16 4.8a3.5 3.5 0 0 1 0 6.4M18 14.4c2.1.7 3.5 2.8 3.5 5.6"/></svg>'
+            bitacora: '<svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 3v2h6V3M8.5 10l1.5 1.5L13 8.5M8.5 15.5l1.5 1.5 3-3"/></svg>'
         };
-        // Orden de las tarjetas (Gabriel, 04/10/2026): 4 por fila en escritorio
         const APPS = [
-            { id: 'directorio', nombre: 'Directorio', des: 'Contactos de cada local: teléfono y correos', href: '#directorio', soloAdmin: true },
-            { id: 'locales', nombre: 'Contratos', des: 'Carátulas, vigencias y alertas', href: b + 'locales/', soloAdmin: true },
-            { id: 'metrajes', nombre: 'Locales y metrajes', des: 'Superficie, renta y renta por m² de cada contrato', href: '#metrajes', soloAdmin: true },
-            { id: 'nuevosContratos', nombre: 'Nuevos contratos', des: 'Cambio de inquilino y renovaciones: propuesta, contrato, firma y activación', href: b + 'nuevos-contratos/', soloAdmin: true },
-            { id: 'facturacion', nombre: 'Facturación', des: 'Facturas del mes y exportación para contadores', href: b + 'facturacion/', soloAdmin: true },
-            { id: 'depositos', nombre: 'Depósitos', des: 'Depósito en garantía de cada contrato: acuerdo, pagos y saldo', href: b + 'depositos/', soloAdmin: true },
-            { id: 'pagos', nombre: 'Pagos mensuales', des: 'Impuestos, rentas, seguros y servicios que se pagan cada mes', href: b + 'pagos-mensuales/', soloAdmin: true },
-            { id: 'tesoreria', nombre: 'Tesorería', des: 'Cuentas, movimientos y saldos: importa el CSV de Simplifi', href: b + 'tesoreria/', soloAdmin: true },
-            { id: 'reportes', nombre: 'Reportes', des: 'Tablero de facturación, cobranza y ocupación, por año o histórico', href: b + 'reportes/', soloAdmin: true },
-            { id: 'compras', nombre: 'Compras', des: 'Catálogo de productos por proveedor y órdenes de compra', href: b + 'compras/', roles: ['admin', 'operario'] },
-            { id: 'caja', nombre: 'Caja Chica', des: 'Gastos, reposiciones y cortes de efectivo', href: b + 'caja-chica/', roles: ['admin', 'operario'] },
+            { id: 'compras', nombre: 'Compras', des: 'Catálogo de productos por proveedor y órdenes de compra', href: b + 'compras/' },
+            { id: 'caja', nombre: 'Caja Chica', des: 'Gastos, reposiciones y cortes de efectivo', href: b + 'caja-chica/' },
             { id: 'agua', nombre: 'Lecturas de agua', des: 'Captura de lecturas e histórico por tubo', href: b + 'agua/lecturas.html' },
-            { id: 'bitacora', nombre: 'Bitácora', des: 'Registro de acciones realizadas en la plaza', href: b + 'bitacora/', roles: ['admin', 'operario'] },
-            { id: 'calendario', nombre: 'Calendario', des: 'Actividades, vacaciones y días feriados', href: b + 'calendarios/' },
-            { id: 'cfe', nombre: 'CFE', des: 'Consumo y recibos de luz del edificio', href: b + 'cfe/', soloAdmin: true },
-            { id: 'siapa', nombre: 'SIAPA', des: 'Recibos, pagos y consumo de la toma general', href: b + 'agua/siapa.html', soloAdmin: true },
-            { id: 'personal', nombre: 'Personal', des: 'Expedientes, vacaciones y ausencias', href: b + 'personal/', soloAdmin: true },
-            { id: 'config', nombre: 'Configuración', des: 'Usuarios y valores de facturación', href: b + 'config/', soloAdmin: true }
+            { id: 'bitacora', nombre: 'Bitácora', des: 'Registro de acciones realizadas en la plaza', href: b + 'bitacora/' },
+            { id: 'calendario', nombre: 'Calendario', des: 'Actividades, vacaciones y días feriados', href: b + 'calendarios/' }
         ];
-        const tarjetaApp = a => a.pendiente
-            ? `<div class="app pendiente" title="Este módulo todavía no está listo"><span class="ico">${ICO[a.id] || ''}</span><span class="nom">${esc(a.nombre)} <span class="prox">Próximamente</span></span><span class="des">${esc(a.des)}</span></div>`
-            : `<a class="app" href="${a.href}"><span class="ico">${ICO[a.id] || ''}</span><span class="nom">${esc(a.nombre)}</span><span class="des">${esc(a.des)}</span></a>`;
+        const tarjetaApp = a => `<a class="app" href="${a.href}"><span class="ico">${ICO[a.id] || ''}</span><span class="nom">${esc(a.nombre)}</span><span class="des">${esc(a.des)}</span></a>`;
 
         // Las tarjetas se acomodan en el orden guardado y se mueven con un clic sostenido (medio segundo) y arrastrando
         const CLAVE_ORDEN_APPS = 'inicio_orden_v1';
@@ -193,7 +180,7 @@
             const sig = { signal: ctrlApps.signal };
             let guardado = [];
             try { guardado = JSON.parse(localStorage.getItem(CLAVE_ORDEN_APPS) || '[]') || []; } catch (e) { /* sin orden guardado */ }
-            const ids = [...grid.children].map((el, i) => (el.dataset.w = APPS.filter(a => a.roles ? a.roles.includes(user.rol) : esAdmin() || !a.soloAdmin)[i].id));
+            const ids = [...grid.children].map((el, i) => (el.dataset.w = APPS[i].id));
             const idx = el => { const i = guardado.indexOf(el.dataset.w); return i < 0 ? 999 : i; };
             [...grid.children].sort((a, b) => idx(a) - idx(b)).forEach(el => grid.appendChild(el));
             grid.querySelectorAll('a').forEach(a => a.setAttribute('draggable', 'false'));
@@ -249,23 +236,110 @@
             const admin = esAdmin();
             window.scrollTo(0, 0);
             app.style.maxWidth = vista === 'metrajes' ? '1750px' : '';
-            if (!admin || !['directorio', 'metrajes'].includes(vista)) {
+            if (!admin) {
                 app.innerHTML = `
                     <h1>Bienvenido, ${esc(user.nombre || user.email)}</h1>
                     <p class="sub">La Fábrica de Chocolate</p>
-                    <div class="apps" id="apps">${APPS.filter(a => a.roles ? a.roles.includes(user.rol) : admin || !a.soloAdmin).map(tarjetaApp).join('')}</div>`;
+                    <div class="apps" id="apps">${APPS.map(tarjetaApp).join('')}</div>`;
                 acomodarApps(document.getElementById('apps'));
                 return;
             }
             app.innerHTML = '<div class="cargando">Cargando...</div>';
             try {
                 await cargarContratos();
-                if (vista === 'directorio') vistaDirectorio(); else vistaMetrajes();
+                if (vista === 'directorio') vistaDirectorio();
+                else if (vista === 'metrajes') vistaMetrajes();
+                else await vistaResumen();
             } catch (err) {
                 console.error(err);
-                app.innerHTML = `<a class="volver" href="#">← Inicio</a><p class="err">No se pudo cargar: ${esc(err.message)}</p>`;
+                app.innerHTML = `<p class="err">No se pudo cargar: ${esc(err.message)}</p>`;
             }
         }
+
+        // ---------- Inicio del admin: cifras del mes, lo que hay que atender y los próximos días (solo lectura) ----------
+        const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+        const DIAS_PROXIMOS = 30;
+
+        async function vistaResumen() {
+            const hoy = hoyISO(), mes = hoy.slice(0, 7), anio = +hoy.slice(0, 4), mesN = +hoy.slice(5, 7), dia = +hoy.slice(8);
+            const datos = async q => (await getDocs(q)).docs.map(d => ({ id: d.id, ...d.data() }));
+            const [config, delMes, abiertas, lecturas, eventos, conceptos, pagos] = await Promise.all([
+                cargarConfigGeneral(),
+                cargarFacturasMes(mes),
+                datos(query(collection(db, 'facturas'), where('estadoPago', 'in', ['pendiente', 'en_proceso']))),
+                datos(query(collection(db, 'agua_lecturas'), where('fecha', '>=', mes + '-01'))),
+                datos(collection(db, 'calendario_eventos')),
+                datos(collection(db, 'pagos_mensuales_conceptos')),
+                datos(query(collection(db, 'pagos_mensuales'), where('anio', '==', anio)))
+            ]);
+            if (location.hash.length > 1) return;   // mientras cargaba se abrió Directorio o Locales
+            const diaLimite = Number(config.diaLimitePago) || 10;
+            const sumar = l => r2(l.reduce((s, f) => s + (totalesFactura(f).total || 0), 0));
+            const locatarios = contratos.filter(c => !c.propio);
+            const nombreC = c => c.nombreComercial || c.razonSocial || '';
+            const localesC = c => (c.locales || []).length ? `Local ${c.locales.join(', ')}` : '';
+            const plural = (n, uno, varios) => `${n} ${n === 1 ? uno : varios}`;
+            const mayus = t => t.charAt(0).toUpperCase() + t.slice(1);
+
+            // Cifras del mes en curso (facturas de locatarios, con IVA)
+            const cobradas = delMes.filter(f => ['pagado', 'pago_tarde'].includes(f.estadoPago)), porCobrar = delMes.filter(f => !saldada(f));
+            const facturado = sumar(delMes), cobrado = sumar(cobradas);
+            const alertas = locatarios.map(c => ({ c, a: alertasContrato(c) }));
+            const conAlerta = alertas.filter(x => x.a.total), vencidos = alertas.filter(x => x.a.contrato === 'vencido');
+
+            // Por atender: contratos e incrementos vencidos o a 30 días, facturas vencidas, lectura del mes, pagos atrasados y depósitos
+            const pend = alertas.flatMap(({ c, a }) => a.lista.filter(e => e.dias <= 30).map(e => ({ dias: e.dias,
+                t: `${e.tipo}: ${nombreC(c)}`, d: [localesC(c), `${fechaTxt(e.fecha)} (${cuandoTxt(e.dias)})`].filter(Boolean).join(' · '), b: 'Ver contrato', href: caratula(c.id) })))
+                .sort((x, y) => x.dias - y.dias);
+            const vencidas = abiertas.filter(f => f.mes < mes || (f.mes === mes && dia > diaLimite)).sort((x, y) => x.mes.localeCompare(y.mes));
+            if (vencidas.length) {
+                const ms = [...new Set(vencidas.map(f => f.mes))];
+                pend.push({ t: plural(vencidas.length, 'factura vencida', 'facturas vencidas'), d: `${dinero(sumar(vencidas))} · ${ms.length === 1 ? mesTxt(ms[0]) : `desde ${mesTxt(ms[0])}`}`, b: 'Ver facturación', href: `${b}facturacion/?mes=${ms[0]}` });
+            }
+            if (dia >= 21 && !lecturas.some(l => l.fecha.startsWith(mes))) pend.push({ t: 'Faltan las lecturas de agua', d: `Todavía no hay lecturas de ${mesTxt(mes)}`, b: 'Capturar', href: `${b}agua/lecturas.html` });
+            // Igual que en Pagos mensuales: atrasado = mes del año en curso que ya pasó y no está pagado
+            const pagado = new Set(pagos.filter(p => ['pagado', 'pago_tarde'].includes(p.estado)).map(p => p.id));
+            const atrasados = conceptos.filter(c => c.activo !== false).flatMap(c => (c.meses || []).filter(m => m < mesN && !pagado.has(`${c.id}_${anio}-${String(m).padStart(2, '0')}`)).map(() => c.nombre));
+            if (atrasados.length) pend.push({ t: plural(atrasados.length, 'pago mensual atrasado', 'pagos mensuales atrasados'), d: [...new Set(atrasados)].slice(0, 3).join(', ') + (new Set(atrasados).size > 3 ? '…' : ''), b: 'Ver pagos', href: `${b}pagos-mensuales/` });
+            const conSaldo = alertas.filter(x => x.a.saldo);
+            if (conSaldo.length) pend.push({ t: plural(conSaldo.length, 'depósito con saldo por pagar', 'depósitos con saldo por pagar'), d: dinero(r2(conSaldo.reduce((s, x) => s + x.a.saldo, 0))), b: 'Ver depósitos', href: `${b}depositos/` });
+
+            // Próximos días: lo mismo que marca el Calendario
+            const prox = [], hasta = sumarDias(hoy, DIAS_PROXIMOS), dentro = f => f >= hoy && f <= hasta;
+            const agrega = (f, t) => { if (f && dentro(f)) prox.push({ f, t }); };
+            locatarios.forEach(c => { agrega(c.fin, `Vence contrato: ${nombreC(c)}`); agrega(c.incremento, `Incremento de renta: ${nombreC(c)}`); });
+            [mes, mesMas(mes, 1)].forEach(m => {
+                agrega(`${m}-${String(diaLimite).padStart(2, '0')}`, 'Límite de pago de renta');
+                if (!lecturas.some(l => l.fecha.startsWith(m))) agrega(`${m}-21`, 'Toca lectura de agua');
+            });
+            FERIADOS.forEach(([f, t]) => agrega(f, `Feriado: ${t}`));
+            // Un evento de varios días que ya empezó sale con la fecha de hoy
+            eventos.forEach(e => { const fin = e.fin && e.fin >= e.inicio ? e.fin : e.inicio; if (e.inicio && fin >= hoy) agrega(e.inicio < hoy ? hoy : e.inicio, e.titulo); });
+            prox.sort((x, y) => x.f.localeCompare(y.f));
+
+            const cifra = (et, val, det, clase = '') => `<div class="lf-cifra"><div class="lf-etiqueta">${et}</div><div class="lf-valor ${clase}">${val}</div><div class="lf-detalle">${det}</div></div>`;
+            const nombreMes = MESES[mesN - 1];
+            const listaHTML = (l, max, fila, vacio, resto) => (l.length ? l.slice(0, max).map(fila).join('') : `<p class="ini-vacio">${vacio}</p>`) + (l.length > max ? `<p class="ini-vacio">${resto(l.length - max)}</p>` : '');
+            app.innerHTML = `
+                <h1>Inicio</h1>
+                <p class="sub">${mayus(new Date(hoy + 'T12:00:00').toLocaleDateString('es-MX', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }))}</p>
+                <div class="lf-cifras">
+                    ${cifra(`Facturado en ${nombreMes}`, dinero(facturado), delMes.length ? `${plural(delMes.length, 'factura', 'facturas')}, con IVA` : 'Todavía no hay facturas de este mes')}
+                    ${cifra('Cobrado', dinero(cobrado), facturado ? `${Math.round(cobrado / facturado * 100)} % de lo facturado` : 'Sin facturas', cobrado ? 'ini-bien' : '')}
+                    ${cifra('Por cobrar', dinero(sumar(porCobrar)), porCobrar.length ? plural(porCobrar.length, 'factura', 'facturas') : delMes.length ? 'Todo cobrado' : 'Sin facturas', porCobrar.length ? 'ini-ojo' : '')}
+                    ${cifra('Contratos con alerta', conAlerta.length, vencidos.length ? plural(vencidos.length, 'contrato vencido', 'contratos vencidos') : conAlerta.length ? 'Vigencia, incremento o depósito' : 'Ninguno', vencidos.length ? 'ini-mal' : '')}
+                </div>
+                <div class="ini-cols">
+                    <section><h2 class="lf-seccion">Por atender</h2><div class="ini-lista">
+                        ${listaHTML(pend, 10, p => `<div class="ini-fila"><div><strong>${esc(p.t)}</strong><span>${esc(p.d)}</span></div><a class="lf-btn" href="${esc(p.href)}">${p.b}</a></div>`, 'No hay nada pendiente.', n => `<a href="${b}locales/">${n} más en Contratos</a>`)}
+                    </div></section>
+                    <section><h2 class="lf-seccion">Próximos ${DIAS_PROXIMOS} días</h2><div class="ini-lista">
+                        ${listaHTML(prox, 8, x => `<div class="ini-dia"><span class="lf-num">${fechaTxt(x.f)}</span><span>${esc(x.t)}</span></div>`, `Nada en los próximos ${DIAS_PROXIMOS} días.`, n => `<a href="${b}calendarios/">${n} más en el Calendario</a>`)}
+                    </div></section>
+                </div>`;
+        }
+        const fechaTxt = f => { const [y, m, d] = f.split('-').map(Number); return `${d} ${MESES[m - 1].slice(0, 3)}${y === new Date().getFullYear() || f > hoyISO() ? '' : ' ' + y}`; };
+        const sumarDias = (f, n) => { const [y, m, d] = f.split('-').map(Number); return new Date(Date.UTC(y, m - 1, d + n)).toISOString().slice(0, 10); };
 
         const caratula = id => `locales/caratula.html?id=${encodeURIComponent(id)}`;
 
@@ -302,7 +376,6 @@
         function vistaDirectorio() {
             const lista = [...contratos].sort(comparar(COL_DIR, ordenDir));
             app.innerHTML = `
-                <a class="volver" href="#">← Inicio</a>
                 <h1>Directorio</h1>
                 <p class="sub">Contactos de cada local. Haz clic en el título de una columna para ordenar.</p>
                 <input class="buscar" id="buscar" placeholder="Buscar local, nombre o correo..." value="${esc(busquedaDir)}">
@@ -429,7 +502,6 @@
             // Hueco fijo a la derecha del importe para el asterisco, así las cifras siguen alineadas
             const marcaMant = m => `<span style="display:inline-block;width:.7em;text-align:right">${m}</span>`;
             app.innerHTML = `
-                <a class="volver" href="#">← Inicio</a>
                 <h1>Locales y metrajes</h1>
                 <p class="sub">Superficie y renta por contrato. Haz clic en el título de una columna para ordenar.</p>
                 <div class="met-lado">

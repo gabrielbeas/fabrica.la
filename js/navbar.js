@@ -1,5 +1,5 @@
-// 🧭 Navbar Dinámico
-// Muestra opciones según el rol del usuario
+// Barra lateral y pestañas del panel (rediseño del 29/12/2026)
+// Muestra las secciones según el rol del usuario y recuerda las que están abiertas en pestañas
 
 import {
   getCurrentUser,
@@ -12,8 +12,49 @@ import {
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
+// Grupos de la barra lateral, por id de sección (js/auth.js decide cuáles ve cada rol).
+// Una sección nueva que no esté aquí sale al final, en «Otros».
+const GRUPOS = [
+  ['Trabajo', ['inicio', 'calendarios', 'bitacora']],
+  ['Finanzas', ['facturacion', 'depositos', 'pagosMensuales', 'tesoreria', 'cajaChica', 'reportes']],
+  ['Locales', ['locales', 'nuevosContratos', 'metrajes', 'directorio']],
+  ['Servicios', ['agua', 'siapa', 'cfe']],
+  ['Administración', ['compras', 'personal', 'config']]
+];
+
+const ICONOS = {
+  inicio: 'M4 11l8-7 8 7v9h-5v-6H9v6H4z',
+  calendarios: 'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4',
+  bitacora: 'M6 4h12v17H6zM9 3h6v3H9zM9 11h6M9 15h6',
+  facturacion: 'M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6',
+  depositos: 'M3 6h18v12H3zM3 10h18M7 15h4',
+  pagosMensuales: 'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4M9 15l2 2 4-4',
+  tesoreria: 'M4 9l8-5 8 5zM6 9v8M10 9v8M14 9v8M18 9v8M4 20h16',
+  cajaChica: 'M3 7h18v13H3zM6 7V4h11v3M16 13h2',
+  reportes: 'M4 4v16h16M8 16v-5M12 16V8M16 16v-3',
+  locales: 'M6 3h9l4 4v14H6zM15 3v4h4M9 12h6M9 16h6',
+  nuevosContratos: 'M6 3h9l4 4v14H6zM12 11v6M9 14h6',
+  metrajes: 'M4 4h16v16H4zM11 4v16M4 13h7',
+  directorio: 'M5 3h14v18H5zM9 17c0-4 6-4 6 0M12 8a2 2 0 1 0 0 4 2 2 0 0 0 0-4z',
+  agua: 'M12 3s-6 7-6 11a6 6 0 0 0 12 0c0-4-6-11-6-11z',
+  siapa: 'M7 3h10v18H7zM10 7h4M10 11h4M10 15h4',
+  cfe: 'M13 3L6 14h5l-1 7 7-11h-5z',
+  compras: 'M3 4h3l2 11h10l2-8H7M9 19h.01M17 19h.01',
+  personal: 'M9 5a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM3 20c0-7 12-7 12 0M16 5a3 3 0 0 1 0 6M18 14c2 1 3 3 3 6',
+  config: 'M4 7h9M17 7h3M4 17h3M11 17h9M15 5v4M9 15v4'
+};
+const ico = (d, t = 20) => `<svg class="nav-ico" width="${t}" height="${t}" viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"></path></svg>`;
+
+const CLAVE_PESTANAS = 'panel_pestanas_v1';   // sessionStorage: [{ id, url }], por ventana del navegador
+const CLAVE_GRUPOS = 'panel_grupos_v1';       // localStorage: grupos plegados
+
+const CLAVE_LATERAL = 'panel_lateral_v1';     // localStorage: true = barra lateral oculta en pantallas anchas
+
+const leer = (almacen, clave, defecto) => { try { return JSON.parse(almacen.getItem(clave)) ?? defecto; } catch (e) { return defecto; } };
+const guardar = (almacen, clave, valor) => { try { almacen.setItem(clave, JSON.stringify(valor)); } catch (e) { /* sin almacenamiento */ } };
+
 /**
- * Crear navbar dinámicamente
+ * Crear la barra lateral y las pestañas
  */
 export function crearNavbar() {
   // Verificar autenticación
@@ -23,60 +64,55 @@ export function crearNavbar() {
   }
 
   const user = getCurrentUser();
-  const secciones = getSeccionesPermitidas();
+  // Configuración no viene en getSeccionesPermitidas (antes solo se abría desde su tarjeta de Inicio)
+  const secciones = [...getSeccionesPermitidas()];
+  if (user.rol === 'admin') secciones.push({ id: 'config', nombre: 'Configuración', url: basePath() + 'config/' });
+  const porId = id => secciones.find(s => s.id === id);
 
-  // Crear HTML del navbar
-  const navbarHTML = `
-    <nav class="navbar">
-      <div class="navbar-container">
-        <div class="navbar-brand">
-          <a href="${basePath()}" title="Inicio">
-            <img class="logo-img" src="${basePath()}css/logo.png" alt="La Fábrica de Chocolate">
-          </a>
-        </div>
+  const conocidas = GRUPOS.flatMap(([, ids]) => ids);
+  const grupos = [...GRUPOS, ['Otros', secciones.map(s => s.id).filter(id => !conocidas.includes(id))]]
+    .map(([nombre, ids]) => ({ nombre, items: ids.map(porId).filter(Boolean) }))
+    .filter(g => g.items.length);
+  const plegados = new Set(leer(localStorage, CLAVE_GRUPOS, []));
+  const nombre = user.nombre || user.email || '';
 
-        <div class="navbar-menu" id="navbarMenu">
-          ${secciones.map(seccion => `
-            <a href="${seccion.url}" class="nav-link" data-id="${seccion.id}">
-              <span class="text">${seccion.nombre}</span>
-            </a>
-          `).join('')}
-          <div class="menu-usuario">
-            <span>${esc(user.nombre || user.email)}<small>${getRoleLabel(user.rol)}</small></span>
-            <button class="logout-btn" id="logoutBtnMovil">Salir</button>
-          </div>
-        </div>
-
-        <div class="navbar-user">
-          <div class="user-info">
-            <div class="user-details">
-              <div class="user-name">${esc(user.nombre || user.email)}</div>
-              <div class="user-role">${getRoleLabel(user.rol)}</div>
-            </div>
-          </div>
-          <button class="logout-btn" id="logoutBtn">
-            <span>Salir</span>
-          </button>
-        </div>
-
-        <button class="navbar-toggle" id="navbarToggle">
-          <span></span>
-          <span></span>
-          <span></span>
-        </button>
+  // Los dos van en <nav>: los estilos de impresión de las páginas ocultan esa etiqueta
+  const lateral = document.createElement('nav');
+  lateral.className = 'navbar';
+  lateral.id = 'navbarMenu';
+  lateral.setAttribute('aria-label', 'Secciones');
+  lateral.innerHTML = `
+    <a class="navbar-brand" href="${basePath()}" title="Inicio"><img src="${basePath()}css/logo.png" alt="La Fábrica de Chocolate" width="142" height="44"></a>
+    <div class="nav-usuario">
+      <span class="nav-inicial" aria-hidden="true">${esc(nombre.trim().charAt(0).toUpperCase())}</span>
+      <span class="nav-quien"><strong>${esc(nombre)}</strong><small>${getRoleLabel(user.rol)}</small></span>
+    </div>
+    ${grupos.map((g, i) => `<div class="nav-grupo">
+      <button type="button" class="nav-grupo-btn" data-grupo="${esc(g.nombre)}" aria-expanded="${!plegados.has(g.nombre)}" aria-controls="navGrupo${i}">${esc(g.nombre)}${ico('M6 9l6 6 6-6', 14)}</button>
+      <div id="navGrupo${i}" ${plegados.has(g.nombre) ? 'hidden' : ''}>${g.items.map(s => `
+        <a href="${s.url}" class="nav-link" data-id="${s.id}">${ico(ICONOS[s.id] || 'M5 5h14v14H5z')}<span>${esc(s.nombre)}</span></a>`).join('')}
       </div>
-    </nav>
-  `;
+    </div>`).join('')}
+    <button type="button" class="nav-link nav-salir" id="logoutBtn">${ico('M10 4H5v16h5M14 8l4 4-4 4M18 12H9')}<span>Salir</span></button>`;
 
-  // Inyectar navbar al DOM
-  const navContainer = document.querySelector('body');
-  const navbar = document.createElement('div');
-  navbar.innerHTML = navbarHTML;
-  navContainer.insertBefore(navbar.firstElementChild, navContainer.firstChild);
+  const tira = document.createElement('nav');
+  tira.className = 'navbar-pestanas';
+  tira.setAttribute('aria-label', 'Pestañas abiertas');
+  tira.innerHTML = `
+    <button type="button" class="nav-boton nav-abrir" id="navbarToggle" aria-label="Mostrar u ocultar el menú" title="Mostrar u ocultar el menú" aria-expanded="false" aria-controls="navbarMenu">${ico('M4 7h16M4 12h16M4 17h16', 22)}</button>
+    <div class="nav-tira" id="navTira"></div>
+    <div class="nav-mas">
+      <button type="button" class="nav-boton" id="navMas" aria-label="Abrir otra sección en una pestaña" aria-expanded="false" aria-controls="navMasLista">${ico('M12 5v14M5 12h14', 18)}</button>
+      <div class="nav-mas-lista" id="navMasLista" hidden></div>
+    </div>`;
 
-  // Agregar estilos del navbar y la capa para celular
+  const velo = document.createElement('div');
+  velo.className = 'navbar-velo';
+  velo.hidden = true;
+
   agregarEstilosNavbar();
   agregarEstilosMovil();
+  document.body.prepend(lateral, velo, tira);
   etiquetarTablas();
 
   // La copia del perfil en localStorage solo sirve para pintar rápido la página.
@@ -87,15 +123,127 @@ export function crearNavbar() {
     if (actual.rol !== user.rol || actual.nombre !== user.nombre) window.location.reload();
   });
 
-  // Event listeners
-  document.getElementById('logoutBtn').addEventListener('click', handleLogout);
-  document.getElementById('logoutBtnMovil').addEventListener('click', handleLogout);
-  document.getElementById('navbarToggle').addEventListener('click', toggleMenu);
+  // ---------- Botón del menú: en pantallas angostas lo abre encima; en anchas lo oculta y la página usa todo el ancho ----------
+  const abrir = document.getElementById('navbarToggle');
+  const mostrarMenu = si => {
+    if (lateral.classList.contains('active') === si) return;
+    lateral.classList.toggle('active', si);
+    velo.hidden = !si;
+    abrir.setAttribute('aria-expanded', String(si));
+    if (si) lateral.querySelector('.nav-link.active, .nav-link')?.focus(); else abrir.focus();
+  };
+  const angosta = window.matchMedia(`(max-width: ${CORTE}px)`);
+  const pintarLateral = () => {
+    const oculta = leer(localStorage, CLAVE_LATERAL, false) === true;
+    document.body.classList.toggle('sin-lateral', oculta);
+    if (angosta.matches) abrir.setAttribute('aria-expanded', String(lateral.classList.contains('active')));
+    else { lateral.classList.remove('active'); velo.hidden = true; abrir.setAttribute('aria-expanded', String(!oculta)); }
+  };
+  abrir.addEventListener('click', () => {
+    if (angosta.matches) { mostrarMenu(true); return; }
+    guardar(localStorage, CLAVE_LATERAL, !document.body.classList.contains('sin-lateral'));
+    pintarLateral();
+    window.dispatchEvent(new Event('resize'));   // las páginas que miden su ancho se reacomodan
+  });
+  angosta.addEventListener('change', pintarLateral);
+  pintarLateral();
+  velo.addEventListener('click', () => mostrarMenu(false));
 
-  // Marcar sección activa
-  marcarSeccionActiva(secciones);
-  agregarVolverInicio(secciones);
+  // ---------- «+»: secciones que no están abiertas ----------
+  const mas = document.getElementById('navMas'), lista = document.getElementById('navMasLista');
+  const mostrarMas = si => {
+    lista.hidden = !si;
+    mas.setAttribute('aria-expanded', String(si));
+    if (si) mas.parentNode.classList.toggle('a-la-izquierda', mas.getBoundingClientRect().left + 236 > window.innerWidth);
+  };
+  mas.addEventListener('click', () => mostrarMas(lista.hidden));
+  document.addEventListener('click', e => { if (!e.target.closest('.nav-mas')) mostrarMas(false); });
+  document.addEventListener('keydown', e => {
+    if (e.key !== 'Escape') return;
+    if (!lista.hidden) { mostrarMas(false); mas.focus(); }
+    mostrarMenu(false);
+  });
+
+  lateral.addEventListener('click', e => {
+    const grupo = e.target.closest('.nav-grupo-btn');
+    if (grupo) {
+      const cerrado = grupo.getAttribute('aria-expanded') === 'true';
+      grupo.setAttribute('aria-expanded', String(!cerrado));
+      document.getElementById(grupo.getAttribute('aria-controls')).hidden = cerrado;
+      cerrado ? plegados.add(grupo.dataset.grupo) : plegados.delete(grupo.dataset.grupo);
+      guardar(localStorage, CLAVE_GRUPOS, [...plegados]);
+    } else if (e.target.closest('a')) mostrarMenu(false);
+  });
+  document.getElementById('logoutBtn').addEventListener('click', handleLogout);
+
+  activarPestanas(secciones, () => mostrarMas(false));
   recordarTamanoTextareas();
+}
+
+/**
+ * Pestañas: una por sección abierta. El panel sigue siendo de páginas separadas, así que la lista vive en
+ * sessionStorage y cada pestaña guarda la última dirección que se vio en su sección (p. ej. la ficha de una factura).
+ */
+function activarPestanas(secciones, cerrarMas) {
+  const inicio = secciones.find(s => s.id === 'inicio');
+  const tira = document.getElementById('navTira'), lista = document.getElementById('navMasLista');
+  const aqui = () => location.pathname + location.search + location.hash;
+  let pestanas = leer(sessionStorage, CLAVE_PESTANAS, []);
+  pestanas = (Array.isArray(pestanas) ? pestanas : []).filter(p => p && p.id !== 'inicio' && typeof p.url === 'string' && seccionDe(secciones, new URL(p.url, location.origin))?.id === p.id);
+  let activa = null;
+
+  // Anota la sección en la que se está (la agrega si no estaba abierta) y dibuja
+  const actualizar = () => {
+    activa = seccionDe(secciones, location);
+    if (activa && activa.id !== 'inicio') {
+      const p = pestanas.find(x => x.id === activa.id);
+      if (p) p.url = aqui(); else pestanas.push({ id: activa.id, url: aqui() });
+    }
+    guardar(sessionStorage, CLAVE_PESTANAS, pestanas);
+    dibujar();
+  };
+
+  const dibujar = () => {
+    document.querySelectorAll('.navbar a.nav-link').forEach(a => {
+      const si = a.dataset.id === activa?.id;
+      a.classList.toggle('active', si);
+      si ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current');
+    });
+    tira.innerHTML = [{ id: 'inicio', url: inicio?.url || basePath() }, ...pestanas].map(p => {
+      const s = secciones.find(x => x.id === p.id) || { nombre: 'Inicio' }, si = p.id === activa?.id;
+      return `<div class="nav-pestana ${si ? 'active' : ''}"><a href="${esc(p.url)}" ${si ? 'aria-current="page"' : ''}>${ico(ICONOS[p.id] || 'M5 5h14v14H5z', 18)}<span>${esc(s.nombre)}</span></a>${p.id === 'inicio' ? '' : `<button type="button" data-cerrar-pestana="${p.id}" aria-label="Cerrar ${esc(s.nombre)}">${ico('M6 6l12 12M18 6L6 18', 14)}</button>`}</div>`;
+    }).join('');
+    // La pestaña activa siempre a la vista (sin mover la página)
+    const act = tira.querySelector('.active');
+    if (act) tira.scrollLeft = act.offsetLeft - (tira.clientWidth - act.offsetWidth) / 2;
+    const cerradas = secciones.filter(s => s.id !== 'inicio' && !pestanas.some(p => p.id === s.id));
+    lista.innerHTML = cerradas.length ? cerradas.map(s => `<a href="${s.url}">${esc(s.nombre)}</a>`).join('') : '<p>Todas las secciones están abiertas.</p>';
+  };
+
+  tira.addEventListener('click', e => {
+    const x = e.target.closest('[data-cerrar-pestana]');
+    if (!x) return;
+    const id = x.dataset.cerrarPestana, i = pestanas.findIndex(p => p.id === id);
+    if (i < 0) return;
+    pestanas.splice(i, 1);
+    guardar(sessionStorage, CLAVE_PESTANAS, pestanas);
+    // Al cerrar la que se está viendo se pasa a la de junto; si era la última, a Inicio
+    if (id === activa?.id) location.href = (pestanas[i] || pestanas[i - 1])?.url || inicio?.url || basePath();
+    else { dibujar(); document.getElementById('navMas').focus(); }
+  });
+  lista.addEventListener('click', e => { if (e.target.closest('a')) cerrarMas(); });
+  window.addEventListener('hashchange', actualizar);
+  // Algunas páginas cambian su dirección sin avisar (history.replaceState): se anota la última al salir
+  window.addEventListener('pagehide', () => {
+    if (sesionCerrada) { guardar(sessionStorage, CLAVE_PESTANAS, []); return; }
+    const p = pestanas.find(x => x.id === activa?.id);
+    if (p) { p.url = aqui(); guardar(sessionStorage, CLAVE_PESTANAS, pestanas); }
+  });
+  // Al volver con «Atrás» el navegador puede mostrar la página guardada, con una lista de pestañas vieja
+  window.addEventListener('pageshow', e => {
+    if (e.persisted) { pestanas = leer(sessionStorage, CLAVE_PESTANAS, []); actualizar(); }
+  });
+  actualizar();
 }
 
 /**
@@ -124,51 +272,19 @@ function recordarTamanoTextareas() {
 }
 
 /**
- * Botón «← Inicio» (18/11/2026) en todas las ventanas principales del panel (las secciones del menú y Configuración):
- * se coloca justo antes del contenido, con el mismo ancho que `.main`. Las páginas internas (fichas, carátula, propuesta…)
- * ya traen su propio «Volver a…», y Inicio no lo necesita.
- */
-function agregarVolverInicio(secciones) {
-  const limpia = ruta => ruta.replace(/index\.html$/, '').replace(/\/+$/, '');
-  const ruta = limpia(location.pathname), raiz = limpia(new URL(basePath(), location.origin).pathname);
-  if (!ruta || ruta === raiz) return;   // Inicio
-  const rutasDeSecciones = secciones.filter(x => x.id !== 'inicio').map(x => limpia(new URL(x.url, location.origin).pathname));
-  rutasDeSecciones.push(raiz + '/config');
-  if (!rutasDeSecciones.includes(ruta)) return;
-  const principal = document.querySelector('.main');
-  if (!principal || document.querySelector('.volver-inicio-wrap')) return;
-  const envoltorio = document.createElement('div');
-  envoltorio.className = 'main volver-inicio-wrap';
-  envoltorio.innerHTML = `<a class="volver-inicio" href="${basePath()}">← Inicio</a>`;
-  principal.parentNode.insertBefore(envoltorio, principal);
-  const st = document.createElement('style');
-  st.textContent = `.volver-inicio-wrap { padding-top: 20px !important; padding-bottom: 0 !important; }
-    .volver-inicio-wrap + .main { padding-top: 12px !important; }
-    .volver-inicio { display: inline-block; color: var(--accion, #1f4e79); text-decoration: none; font-size: 14px; }
-    .volver-inicio:hover { text-decoration: underline; }
-    @media print { .volver-inicio-wrap { display: none !important; } }`;
-  document.head.appendChild(st);
-}
-
-/**
  * Manejar logout
  */
+let sesionCerrada = false;
 async function handleLogout() {
   const confirmacion = confirm('¿Deseas cerrar sesión?');
   if (confirmacion) {
     const result = await logout();
     if (result.success) {
+      // El siguiente usuario empieza sin las pestañas de este (se borran al salir de la página, ver activarPestanas)
+      sesionCerrada = true;
       window.location.href = '/login.html';
     }
   }
-}
-
-/**
- * Toggle del menú móvil
- */
-function toggleMenu() {
-  const menu = document.getElementById('navbarMenu');
-  menu.classList.toggle('active');
 }
 
 /**
@@ -183,282 +299,93 @@ function getRoleLabel(rol) {
 }
 
 /**
- * Marcar sección activa
+ * Sección a la que pertenece una dirección del panel (location o URL)
  */
-function marcarSeccionActiva(secciones) {
+function seccionDe(secciones, dir) {
   // Ruta relativa a la base ('' = Inicio) y vista interna de Inicio (#directorio, #metrajes)
-  const calcular = () => {
-    const resto = window.location.pathname.slice(basePath().length).replace(/(^|\/)index\.html$/, '$1');
-    const hash = window.location.hash;
-    const activa = secciones.find(s => {
-      const rel = s.url.slice(basePath().length);
-      if (rel.startsWith('#')) return resto === '' && hash === rel;
-      if (rel === '') return resto === '' && !secciones.some(x => x.url.endsWith(hash) && hash.length > 1);
-      if (rel.endsWith('/')) return resto.startsWith(rel);
-      return resto === rel;
-    });
-    document.querySelectorAll('.nav-link').forEach(link => {
-      link.classList.toggle('active', !!activa && link.dataset.id === activa.id);
-    });
-  };
-  calcular();
-  window.addEventListener('hashchange', calcular);
+  const resto = dir.pathname.slice(basePath().length).replace(/(^|\/)index\.html$/, '$1');
+  const hash = dir.hash;
+  // El formulario de propuesta y contrato vive en locales/ pero es parte de Nuevos contratos
+  if (resto === 'locales/contrato-nuevo.html') return secciones.find(s => s.id === 'nuevosContratos');
+  return secciones.find(s => {
+    const rel = s.url.slice(basePath().length);
+    if (rel.startsWith('#')) return resto === '' && hash === rel;
+    if (rel === '') return resto === '' && !secciones.some(x => x.url.endsWith(hash) && hash.length > 1);
+    if (rel.endsWith('/')) return resto.startsWith(rel);
+    return resto === rel;
+  });
 }
 
 /**
- * Agregar estilos del navbar
+ * Estilos de la barra lateral y las pestañas. Hasta CORTE px de ancho la barra se vuelve un menú que se abre con el botón.
  */
+const CORTE = 1100;
 function agregarEstilosNavbar() {
-  const css = `
-    /* Colores y medidas del sistema «Panel LFdC» (css/panel.css); el valor tras la coma es el respaldo */
-    .navbar {
-      background: var(--fondo, #ffffff);
-      border-bottom: 1px solid var(--linea, #dfe3e8);
-      position: sticky;
-      top: 0;
-      z-index: 1000;
-      font-family: var(--font-sans, Roboto, system-ui, sans-serif);
-    }
-
-    .navbar-container {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 0 16px;
-      max-width: 100%;
-      height: var(--alto-barra, 64px);
-    }
-
-    .navbar-brand {
-      display: flex;
-      align-items: center;
-      text-decoration: none;
-    }
-
-    .navbar-brand a {
-      display: flex;
-      align-items: center;
-      text-decoration: none;
-    }
-
-    .navbar-brand .logo-img {
-      height: 30px;
-      width: auto;
-      display: block;
-    }
-
-    .navbar-menu {
-      display: flex;
-      gap: 4px;
-      flex: 1;
-      margin-left: 32px;
-      align-self: stretch;
-      align-items: stretch;
-    }
-
-    .nav-link {
-      display: flex;
-      align-items: center;
-      padding: 0 12px;
-      color: var(--tinta-suave, #5f6670);
-      font-size: 14px;
-      font-weight: 500;
-      text-decoration: none;
-      white-space: nowrap;
-      border-top: 3px solid transparent;
-      border-bottom: 3px solid transparent;
-    }
-
-    .nav-link:hover {
-      color: var(--tinta, #1b2430);
-    }
-
-    .nav-link.active {
-      color: var(--tinta, #1b2430);
-      font-weight: 600;
-      border-bottom-color: var(--accion, #1f4e79);
-    }
-
-    .nav-link:focus-visible, .logout-btn:focus-visible, .navbar-toggle:focus-visible {
-      outline: 2px solid var(--foco, #1f4e79);
-      outline-offset: 2px;
-    }
-
-    .navbar-user {
-      display: flex;
-      align-items: center;
-      gap: 16px;
-      margin-left: 16px;
-    }
-
-    .user-info {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
-
-    .user-details {
-      display: flex;
-      flex-direction: column;
-      text-align: right;
-    }
-
-    .user-name {
-      font-weight: 600;
-      color: var(--tinta, #1b2430);
-      font-size: 13px;
-      line-height: 16px;
-    }
-
-    .user-role {
-      font-size: 11px;
-      line-height: 14px;
-      color: var(--tinta-suave, #5f6670);
-    }
-
-    .logout-btn {
-      font: inherit;
-      font-size: 13px;
-      font-weight: 600;
-      height: var(--alto-control-compacto, 32px);
-      padding: 0 12px;
-      background: var(--fondo, #ffffff);
-      border: 1px solid var(--borde-control, #8a929c);
-      border-radius: var(--radio-sm, 4px);
-      cursor: pointer;
-      color: var(--tinta, #1b2430);
-    }
-
-    .logout-btn:hover {
-      background: var(--fondo-hundido, #f2f4f7);
-    }
-
-    .navbar-toggle {
-      display: none;
-      flex-direction: column;
-      background: none;
-      border: none;
-      cursor: pointer;
-      gap: 5px;
-    }
-
-    .navbar-toggle span {
-      width: 24px;
-      height: 2px;
-      background: var(--tinta, #1b2430);
-      border-radius: 2px;
-    }
-
-    .menu-usuario {
-      display: none;
-    }
-
-    /* Responsive: por debajo del ancho en que ya no cabe el menú completo, pasa a hamburguesa */
-    @media (max-width: __CORTE__px) {
-      .navbar-container {
-        height: 60px;
-        padding: 0 16px;
-      }
-
-      .navbar-brand .logo-img {
-        height: 30px;
-      }
-
-      .navbar-toggle {
-        display: flex;
-        padding: 10px;
-        margin-right: -10px;
-      }
-
-      .navbar-menu {
-        display: none;
-        position: absolute;
-        top: 60px;
-        align-self: auto;
-        left: 0;
-        right: 0;
-        background: var(--fondo, #ffffff);
-        flex-direction: column;
-        gap: 0;
-        margin-left: 0;
-        border-bottom: 1px solid var(--linea, #dfe3e8);
-        box-shadow: var(--sombra-modal, 0 12px 32px rgba(27, 36, 48, 0.18));
-        max-height: calc(100vh - 60px);
-        overflow-y: auto;
-      }
-
-      .navbar-menu.active {
-        display: flex;
-      }
-
-      .nav-link {
-        width: 100%;
-        padding: 14px 20px;
-        font-size: 15px;
-        border-top: none;
-        border-bottom: 1px solid var(--linea, #dfe3e8);
-        border-right: 3px solid transparent;
-      }
-
-      .menu-usuario {
-        display: flex;
-        align-self: stretch;
-        align-items: center;
-        justify-content: space-between;
-        gap: 12px;
-        padding: 12px 20px;
-        background: var(--fondo-hundido, #f2f4f7);
-        font-size: 14px;
-        font-weight: 600;
-        color: var(--tinta, #1b2430);
-      }
-
-      .menu-usuario small {
-        display: block;
-        font-weight: 400;
-        font-size: 12px;
-        color: var(--tinta-suave, #5f6670);
-      }
-
-      .nav-link.active {
-        border-bottom: 1px solid var(--linea, #dfe3e8);
-        border-right-color: var(--accion, #1f4e79);
-      }
-
-      .navbar-user {
-        display: none;
-      }
-
-      .navbar-menu {
-        gap: 0;
-      }
-
-      .nav-link .text {
-        display: block;
-      }
-    }
-
-  `;
-
-  // Primero los estilos base, para medir cuánto ocupa el menú de este usuario en un renglón;
-  // el corte a hamburguesa se pone justo donde deja de caber (las secciones cambian con el rol).
-  const [base, movil] = css.split('    /* Responsive:');
   const style = document.createElement('style');
-  style.textContent = base;
+  style.textContent = `
+    /* Colores y medidas del sistema «Panel LFdC» (css/panel.css); los de la barra lateral son propios de este archivo */
+    .navbar, .navbar-pestanas { --marca: #5cc26a; font-family: var(--font-sans, Roboto, system-ui, sans-serif); box-sizing: border-box; }
+    .navbar *, .navbar-pestanas * { box-sizing: border-box; }
+    .navbar [hidden], .navbar-pestanas [hidden], .navbar-velo[hidden] { display: none !important; }
+    .nav-ico { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+
+    .navbar { position: fixed; inset: 0 auto 0 0; z-index: 950; width: 264px; padding: 20px 12px 16px; display: flex; flex-direction: column; gap: 4px; overflow-y: auto; background: linear-gradient(180deg, #244269, #1a2c4b); color: #ffffff; scrollbar-width: thin; scrollbar-color: rgba(255, 255, 255, .25) transparent; }
+    .navbar > * { flex: none; }
+    .navbar-brand { align-self: flex-start; margin: 0 0 16px 10px; border-radius: 4px; }
+    .navbar-brand img { display: block; width: 142px; height: 44px; filter: brightness(0) invert(1); }
+    .nav-usuario { display: flex; align-items: center; gap: 12px; padding: 12px; margin-bottom: 12px; border: 1px solid rgba(255, 255, 255, .14); border-radius: 10px; background: rgba(255, 255, 255, .07); }
+    .nav-inicial { width: 36px; height: 36px; flex: none; border-radius: 8px; background: var(--marca); color: #14233c; font-weight: 700; font-size: 15px; display: flex; align-items: center; justify-content: center; }
+    .nav-quien { min-width: 0; }
+    .nav-quien strong { display: block; font-weight: 600; font-size: 15px; line-height: 20px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .nav-quien small { display: block; font-size: 13px; line-height: 18px; color: #b4c3d8; }
+    .nav-grupo-btn { display: flex; align-items: center; justify-content: space-between; width: 100%; height: 32px; padding: 0 12px; border: 0; background: none; cursor: pointer; font: inherit; font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: #a9bad1; }
+    .nav-grupo-btn:hover { color: #ffffff; }
+    .nav-grupo-btn[aria-expanded="false"] svg { transform: rotate(-90deg); }
+    .nav-link { display: flex; align-items: center; gap: 14px; width: 100%; height: 38px; padding: 0 12px; border: 0; border-radius: 8px; background: none; font: inherit; font-size: 14.5px; color: #c3d0e2; text-align: left; text-decoration: none; cursor: pointer; }
+    .nav-link:hover { background: rgba(255, 255, 255, .07); color: #ffffff; }
+    .nav-link.active { color: #ffffff; font-weight: 600; background: linear-gradient(90deg, rgba(92, 194, 106, .3), rgba(255, 255, 255, .08) 55%); box-shadow: inset 3px 0 0 var(--marca); }
+    .nav-link.active svg { color: var(--marca); }
+    .navbar .nav-salir { margin-top: auto; height: 48px; border-top: 1px solid rgba(255, 255, 255, .14); border-radius: 0; }
+    .navbar a:focus-visible, .navbar button:focus-visible { outline: 2px solid #ffffff; outline-offset: -2px; }
+
+    .navbar-pestanas { position: sticky; top: 0; z-index: 940; display: flex; align-items: flex-end; height: 56px; padding: 0 12px; background: #e9edf3; border-bottom: 1px solid var(--linea, #dfe3e8); }
+    .nav-tira { display: flex; gap: 4px; min-width: 0; padding: 0 2px; overflow-x: auto; scrollbar-width: none; position: relative; }
+    .nav-tira::-webkit-scrollbar { display: none; }
+    .nav-pestana { display: flex; align-items: center; height: 44px; flex: none; color: var(--tinta-suave, #5f6670); border-radius: 10px 10px 0 0; border-top: 3px solid transparent; }
+    .nav-pestana:hover { color: var(--tinta, #1b2430); }
+    .nav-pestana.active { background: var(--fondo, #ffffff); color: var(--tinta, #1b2430); border-top-color: var(--marca); box-shadow: 1px 0 0 var(--linea, #dfe3e8), -1px 0 0 var(--linea, #dfe3e8); }
+    .nav-pestana a { display: flex; align-items: center; gap: 8px; height: 100%; padding: 0 14px; font-size: 14.5px; white-space: nowrap; color: inherit; text-decoration: none; }
+    .nav-pestana a:not(:last-child) { padding-right: 2px; }
+    .nav-pestana.active a { font-weight: 600; }
+    .nav-pestana button { width: 34px; height: 100%; padding: 0; border: 0; background: none; color: inherit; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+    .nav-boton { width: 44px; height: 44px; flex: none; padding: 0; border: 0; background: none; color: var(--tinta-suave, #5f6670); cursor: pointer; display: flex; align-items: center; justify-content: center; }
+    .nav-boton:hover { color: var(--tinta, #1b2430); }
+    .nav-mas { position: relative; flex: none; }
+    .nav-mas-lista { position: absolute; top: 48px; left: 0; width: 220px; max-height: min(420px, calc(100vh - 72px)); overflow: auto; padding: 8px; background: var(--fondo-elevado, #ffffff); border: 1px solid var(--linea, #dfe3e8); border-radius: 8px; box-shadow: var(--sombra-modal, 0 12px 32px rgba(27, 36, 48, .18)); }
+    .nav-mas.a-la-izquierda .nav-mas-lista { left: auto; right: 0; }
+    .nav-mas-lista a { display: flex; align-items: center; min-height: 40px; padding: 0 12px; border-radius: 4px; font-size: 14px; color: var(--tinta, #1b2430); text-decoration: none; }
+    .nav-mas-lista a:hover { background: var(--fondo-hundido, #f2f4f7); }
+    .nav-mas-lista p { margin: 0; padding: 8px 12px; font-size: 13px; color: var(--tinta-suave, #5f6670); }
+    .navbar-pestanas a:focus-visible, .navbar-pestanas button:focus-visible { outline: 2px solid var(--foco, #1f4e79); outline-offset: -2px; }
+
+    /* Lo que una página pegue arriba con position: sticky va debajo de las pestañas: top: var(--alto-pestanas, 0px) */
+    :root { --alto-pestanas: 56px; }
+
+    @media screen and (min-width: ${CORTE + 1}px) {
+      body:not(.sin-lateral) { padding-left: 264px; }
+      body.sin-lateral .navbar { display: none; }
+      body > .main { margin-left: 0; margin-right: auto; padding: 28px 32px 60px; }
+    }
+    @media screen and (max-width: ${CORTE}px) {
+      .navbar { width: 288px; max-width: 86vw; z-index: 990; display: none; }
+      .navbar.active { display: flex; }
+      .navbar-velo { position: fixed; inset: 0; z-index: 980; background: rgba(17, 22, 28, .45); }
+      .nav-link { height: 44px; }
+      .nav-grupo-btn { height: 40px; }
+    }
+    @media print { .navbar, .navbar-pestanas, .navbar-velo { display: none !important; } }
+  `;
   document.head.appendChild(style);
-
-  let corte = 1180;
-  try {
-    const ancho = sel => { const e = document.querySelector(sel); return e ? e.offsetWidth : 0; };
-    const enlaces = [...document.querySelectorAll('#navbarMenu .nav-link')];
-    const menu = enlaces.reduce((a, e) => a + e.offsetWidth, 0) + Math.max(0, enlaces.length - 1) * 4;
-    // 32 de márgenes de la barra + 32 y 16 de separación + 48 de holgura (la letra puede cargar después)
-    if (menu > 0) corte = Math.max(760, Math.ceil(Math.max(ancho('.navbar-brand'), 100) + menu + Math.max(ancho('.navbar-user'), 140) + 128));
-  } catch (e) { /* se queda el corte por defecto */ }
-
-  const estiloMovil = document.createElement('style');
-  estiloMovil.textContent = '    /* Responsive:' + movil.replace('__CORTE__', corte);
-  document.head.appendChild(estiloMovil);
 }
 
 /**
