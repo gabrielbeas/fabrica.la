@@ -97,7 +97,14 @@
         .err { color: var(--peligro); }
         /* Resumen del inicio (admin) */
         h2.lf-seccion { text-transform: none; letter-spacing: 0; color: var(--tinta); }
-        .lf-valor.ini-bien { color: var(--exito); } .lf-valor.ini-ojo { color: var(--atencion); } .lf-valor.ini-mal { color: var(--peligro); }
+        .lf-valor.ini-mal { color: var(--peligro); }
+        .ini-alertas { display: block; width: 100%; max-width: 320px; font: inherit; color: inherit; text-align: left; background: var(--fondo); cursor: pointer; }
+        .ini-alertas > span { display: block; }
+        .ini-alertas:hover { border-color: var(--accion); background: var(--fondo-hundido); }
+        .ini-alertas:focus-visible { outline: var(--trazo) solid var(--foco); outline-offset: 2px; }
+        .ini-ver { margin-top: 10px; font-size: 13px; font-weight: 600; color: var(--accion); }
+        .ini-fila .ini-alerta { display: flex; align-items: baseline; gap: 8px; margin-top: 4px; }
+        .ini-alerta i { flex: none; width: 9px; height: 9px; }
         .ini-cols { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 32px; margin-top: 28px; }
         @media (max-width: 900px) { .ini-cols { grid-template-columns: minmax(0, 1fr); } }
         .ini-lista { margin-top: 12px; border-top: 1px solid var(--linea); font-size: 15px; line-height: 22px; }
@@ -145,8 +152,8 @@
         import { getCurrentUser, isAuthenticated, esAdmin, db, basePath } from '../../js/auth.js?v=20261228-1';
         import { collection, getDocs, query, where } from 'https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js';
         import { correosDeContrato, abrirCorreo, CORREO_REMITENTE, urlGmail } from '../../js/correos-contrato.js?v=20261014-6';
-        import { cargarConfigGeneral, cargarFacturasMes, totalesFactura, saldada, mesTxt, mesMas, r2 } from '../../js/facturacion.js?v=20261228-6';
-        import { alertasContrato, cuandoTxt } from '../../js/alertas-contrato.js?v=20261112-2';
+        import { cargarConfigGeneral, totalesFactura, mesTxt, mesMas, r2 } from '../../js/facturacion.js?v=20261228-6';
+        import { alertasContrato, cuandoTxt, COLOR_NIVEL, COLOR_OTRA } from '../../js/alertas-contrato.js?v=20261112-2';
         import { FERIADOS } from '../../js/feriados.js?v=20261104-1';
         import { telefonoWhatsApp } from '../../js/whatsapp.js?v=20261104-1';
 
@@ -258,16 +265,15 @@
             }
         }
 
-        // ---------- Inicio del admin: cifras del mes, lo que hay que atender y los próximos días (solo lectura) ----------
+        // ---------- Inicio del admin: alertas de contratos, lo que hay que atender y los próximos días (solo lectura) ----------
         const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
         const DIAS_PROXIMOS = 30;
 
         async function vistaResumen() {
             const hoy = hoyISO(), mes = hoy.slice(0, 7), anio = +hoy.slice(0, 4), mesN = +hoy.slice(5, 7), dia = +hoy.slice(8);
             const datos = async q => (await getDocs(q)).docs.map(d => ({ id: d.id, ...d.data() }));
-            const [config, delMes, abiertas, lecturas, eventos, conceptos, pagos] = await Promise.all([
+            const [config, abiertas, lecturas, eventos, conceptos, pagos] = await Promise.all([
                 cargarConfigGeneral(),
-                cargarFacturasMes(mes),
                 datos(query(collection(db, 'facturas'), where('estadoPago', 'in', ['pendiente', 'en_proceso']))),
                 datos(query(collection(db, 'agua_lecturas'), where('fecha', '>=', mes + '-01'))),
                 datos(collection(db, 'calendario_eventos')),
@@ -283,9 +289,7 @@
             const plural = (n, uno, varios) => `${n} ${n === 1 ? uno : varios}`;
             const mayus = t => t.charAt(0).toUpperCase() + t.slice(1);
 
-            // Cifras del mes en curso (facturas de locatarios, con IVA)
-            const cobradas = delMes.filter(f => ['pagado', 'pago_tarde'].includes(f.estadoPago)), porCobrar = delMes.filter(f => !saldada(f));
-            const facturado = sumar(delMes), cobrado = sumar(cobradas);
+            // Alertas de contratos: la tarjeta de arriba, que abre la ventana con el detalle
             const alertas = locatarios.map(c => ({ c, a: alertasContrato(c) }));
             const conAlerta = alertas.filter(x => x.a.total), vencidos = alertas.filter(x => x.a.contrato === 'vencido');
 
@@ -319,18 +323,16 @@
             eventos.forEach(e => { const fin = e.fin && e.fin >= e.inicio ? e.fin : e.inicio; if (e.inicio && fin >= hoy) agrega(e.inicio < hoy ? hoy : e.inicio, e.titulo); });
             prox.sort((x, y) => x.f.localeCompare(y.f));
 
-            const cifra = (et, val, det, clase = '') => `<div class="lf-cifra"><div class="lf-etiqueta">${et}</div><div class="lf-valor ${clase}">${val}</div><div class="lf-detalle">${det}</div></div>`;
-            const nombreMes = MESES[mesN - 1];
             const listaHTML = (l, max, fila, vacio, resto) => (l.length ? l.slice(0, max).map(fila).join('') : `<p class="ini-vacio">${vacio}</p>`) + (l.length > max ? `<p class="ini-vacio">${resto(l.length - max)}</p>` : '');
             app.innerHTML = `
                 <h1>Inicio</h1>
                 <p class="sub">${mayus(new Date(hoy + 'T12:00:00').toLocaleDateString('es-MX', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }))}</p>
-                <div class="lf-cifras">
-                    ${cifra(`Facturado en ${nombreMes}`, dinero(facturado), delMes.length ? `${plural(delMes.length, 'factura', 'facturas')}, con IVA` : 'Todavía no hay facturas de este mes')}
-                    ${cifra('Cobrado', dinero(cobrado), facturado ? `${Math.round(cobrado / facturado * 100)} % de lo facturado` : 'Sin facturas', cobrado ? 'ini-bien' : '')}
-                    ${cifra('Por cobrar', dinero(sumar(porCobrar)), porCobrar.length ? plural(porCobrar.length, 'factura', 'facturas') : delMes.length ? 'Todo cobrado' : 'Sin facturas', porCobrar.length ? 'ini-ojo' : '')}
-                    ${cifra('Contratos con alerta', conAlerta.length, vencidos.length ? plural(vencidos.length, 'contrato vencido', 'contratos vencidos') : conAlerta.length ? 'Vigencia, incremento o depósito' : 'Ninguno', vencidos.length ? 'ini-mal' : '')}
-                </div>
+                <button type="button" class="lf-cifra ini-alertas" id="btnAlertas" aria-haspopup="dialog">
+                    <span class="lf-etiqueta">Contratos con alerta</span>
+                    <span class="lf-valor ${vencidos.length ? 'ini-mal' : ''}">${conAlerta.length}</span>
+                    <span class="lf-detalle">${vencidos.length ? plural(vencidos.length, 'contrato vencido', 'contratos vencidos') : conAlerta.length ? 'Vigencia, incremento o depósito' : 'Ninguno'}</span>
+                    <span class="ini-ver">Ver alertas</span>
+                </button>
                 <div class="ini-cols">
                     <section><h2 class="lf-seccion">Por atender</h2><div class="ini-lista">
                         ${listaHTML(pend, 10, p => `<div class="ini-fila"><div><strong>${esc(p.t)}</strong><span>${esc(p.d)}</span></div><a class="lf-btn" href="${esc(p.href)}">${p.b}</a></div>`, 'No hay nada pendiente.', n => `<a href="${b}locales/">${n} más en Contratos</a>`)}
@@ -339,6 +341,37 @@
                         ${listaHTML(prox, 8, x => `<div class="ini-dia"><span class="lf-num">${fechaTxt(x.f)}</span><span>${esc(x.t)}</span></div>`, `Nada en los próximos ${DIAS_PROXIMOS} días.`, n => `<a href="${b}calendarios/">${n} más en el Calendario</a>`)}
                     </div></section>
                 </div>`;
+            document.getElementById('btnAlertas').addEventListener('click', () => ventanaAlertas(conAlerta, nombreC, localesC));
+        }
+
+        // Ventana con las alertas de cada contrato, del más urgente al menos (los de solo depósito, al final)
+        function ventanaAlertas(conAlerta, nombreC, localesC) {
+            const urgencia = x => x.a.lista.length ? x.a.lista[0].dias : Infinity;
+            const orden = [...conAlerta].sort((x, y) => { const p = urgencia(x), q = urgencia(y); return p === q ? 0 : p - q; });
+            const linea = (color, redonda, t) => `<span class="ini-alerta"><i style="background:${color};border-radius:${redonda ? '50%' : '2px'}"></i>${esc(t)}</span>`;
+            const fondo = document.createElement('div');
+            fondo.className = 'lf-modal-fondo';
+            fondo.innerHTML = `<div class="lf-modal" role="dialog" aria-modal="true" aria-labelledby="alTitulo">
+                <h3 id="alTitulo">Alertas de contratos</h3>
+                <div class="ini-lista" style="margin-top:0">${orden.map(({ c, a }) => `<div class="ini-fila"><div><strong>${esc([localesC(c), nombreC(c)].filter(Boolean).join(' · '))}</strong>
+                    ${a.lista.map(e => linea(e.tipo === 'Fin de contrato' ? COLOR_NIVEL[e.nivel] : COLOR_OTRA, e.tipo === 'Fin de contrato', `${e.tipo}: ${fechaTxt(e.fecha)} (${cuandoTxt(e.dias)})`)).join('')}
+                    ${a.saldo ? linea(COLOR_OTRA, false, `Depósito por pagar: ${dinero(a.saldo)}`) : ''}</div>
+                    <a class="lf-btn" href="${esc(a.lista.length ? caratula(c.id) : `${b}depositos/ficha.html?id=${encodeURIComponent(c.id)}`)}">${a.lista.length ? 'Ver contrato' : 'Ver depósito'}</a></div>`).join('') || '<p class="ini-vacio">No hay alertas.</p>'}</div>
+                <div class="lf-modal-pie"><button type="button" class="lf-btn lf-btn-primario" data-cerrar>Cerrar</button></div>
+            </div>`;
+            const alTeclear = e => {
+                if (e.key === 'Escape') cerrar();
+                if (e.key !== 'Tab') return;
+                // El foco se queda dentro de la ventana
+                const f = [...fondo.querySelectorAll('a, button')], uno = f[0], fin = f.at(-1);
+                if (e.shiftKey && document.activeElement === uno) { e.preventDefault(); fin.focus(); }
+                else if (!e.shiftKey && document.activeElement === fin) { e.preventDefault(); uno.focus(); }
+            };
+            const cerrar = () => { fondo.remove(); document.removeEventListener('keydown', alTeclear); document.getElementById('btnAlertas')?.focus(); };
+            fondo.addEventListener('click', e => { if (e.target === fondo || e.target.closest('[data-cerrar]')) cerrar(); });
+            document.addEventListener('keydown', alTeclear);
+            document.body.appendChild(fondo);
+            fondo.querySelector('[data-cerrar]').focus({ preventScroll: true });
         }
         const fechaTxt = f => { const [y, m, d] = f.split('-').map(Number); return `${d} ${MESES[m - 1].slice(0, 3)}${y === new Date().getFullYear() || f > hoyISO() ? '' : ' ' + y}`; };
         const sumarDias = (f, n) => { const [y, m, d] = f.split('-').map(Number); return new Date(Date.UTC(y, m - 1, d + n)).toISOString().slice(0, 10); };
