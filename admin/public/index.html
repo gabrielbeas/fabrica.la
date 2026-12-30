@@ -97,19 +97,12 @@
         .err { color: var(--peligro); }
         /* Resumen del inicio (admin) */
         h2.lf-seccion { text-transform: none; letter-spacing: 0; color: var(--tinta); }
-        .lf-valor.ini-mal { color: var(--peligro); }
-        .ini-alertas { display: block; width: 100%; max-width: 320px; font: inherit; color: inherit; text-align: left; background: var(--fondo); cursor: pointer; }
-        .ini-alertas > span { display: block; }
-        .ini-alertas:hover { border-color: var(--accion); background: var(--fondo-hundido); }
-        .ini-alertas:focus-visible { outline: var(--trazo) solid var(--foco); outline-offset: 2px; }
-        .ini-ver { margin-top: 10px; font-size: 13px; font-weight: 600; color: var(--accion); }
-        .ini-fila .ini-alerta { display: flex; align-items: baseline; gap: 8px; margin-top: 4px; }
-        .ini-alerta i { flex: none; width: 9px; height: 9px; }
         .ini-cols { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 32px; margin-top: 28px; }
         @media (max-width: 900px) { .ini-cols { grid-template-columns: minmax(0, 1fr); } }
         .ini-lista { margin-top: 12px; border-top: 1px solid var(--linea); font-size: 15px; line-height: 22px; }
         .ini-fila { display: flex; align-items: center; gap: 16px; padding: 14px 0; border-bottom: 1px solid var(--linea); }
         .ini-fila > div { flex: 1; min-width: 0; }
+        .ini-punto { flex: none; width: 10px; height: 10px; border-radius: 2px; }
         .ini-fila strong { display: block; font-weight: 600; overflow-wrap: anywhere; }
         .ini-fila span { display: block; font-size: 13px; line-height: 18px; color: var(--tinta-suave); }
         .ini-fila .lf-btn { flex: none; text-decoration: none; }
@@ -265,7 +258,7 @@
             }
         }
 
-        // ---------- Inicio del admin: alertas de contratos, lo que hay que atender y los próximos días (solo lectura) ----------
+        // ---------- Inicio del admin: lista de alertas y los próximos días (solo lectura) ----------
         const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
         const DIAS_PROXIMOS = 30;
 
@@ -289,14 +282,14 @@
             const plural = (n, uno, varios) => `${n} ${n === 1 ? uno : varios}`;
             const mayus = t => t.charAt(0).toUpperCase() + t.slice(1);
 
-            // Alertas de contratos: la tarjeta de arriba, que abre la ventana con el detalle
             const alertas = locatarios.map(c => ({ c, a: alertasContrato(c) }));
-            const conAlerta = alertas.filter(x => x.a.total), vencidos = alertas.filter(x => x.a.contrato === 'vencido');
 
-            // Por atender: contratos e incrementos vencidos o a 30 días, facturas vencidas, lectura del mes, pagos atrasados y depósitos
-            const pend = alertas.flatMap(({ c, a }) => a.lista.filter(e => e.dias <= 30).map(e => ({ dias: e.dias,
+            // Lista de alertas, de lo más urgente a lo menos: contratos e incrementos vencidos o a 30 días; facturas vencidas, lectura del mes
+            // y pagos atrasados; contratos que vencen después (hasta 90 días) y depósitos con saldo
+            const deContratos = alertas.flatMap(({ c, a }) => a.lista.map(e => ({ dias: e.dias, color: e.tipo === 'Fin de contrato' ? COLOR_NIVEL[e.nivel] : COLOR_OTRA, redonda: e.tipo === 'Fin de contrato',
                 t: `${e.tipo}: ${nombreC(c)}`, d: [localesC(c), `${fechaTxt(e.fecha)} (${cuandoTxt(e.dias)})`].filter(Boolean).join(' · '), b: 'Ver contrato', href: caratula(c.id) })))
                 .sort((x, y) => x.dias - y.dias);
+            const pend = deContratos.filter(x => x.dias <= 30);
             const vencidas = abiertas.filter(f => f.mes < mes || (f.mes === mes && dia > diaLimite)).sort((x, y) => x.mes.localeCompare(y.mes));
             if (vencidas.length) {
                 const ms = [...new Set(vencidas.map(f => f.mes))];
@@ -307,8 +300,8 @@
             const pagado = new Set(pagos.filter(p => ['pagado', 'pago_tarde'].includes(p.estado)).map(p => p.id));
             const atrasados = conceptos.filter(c => c.activo !== false).flatMap(c => (c.meses || []).filter(m => m < mesN && !pagado.has(`${c.id}_${anio}-${String(m).padStart(2, '0')}`)).map(() => c.nombre));
             if (atrasados.length) pend.push({ t: plural(atrasados.length, 'pago mensual atrasado', 'pagos mensuales atrasados'), d: [...new Set(atrasados)].slice(0, 3).join(', ') + (new Set(atrasados).size > 3 ? '…' : ''), b: 'Ver pagos', href: `${b}pagos-mensuales/` });
-            const conSaldo = alertas.filter(x => x.a.saldo);
-            if (conSaldo.length) pend.push({ t: plural(conSaldo.length, 'depósito con saldo por pagar', 'depósitos con saldo por pagar'), d: dinero(r2(conSaldo.reduce((s, x) => s + x.a.saldo, 0))), b: 'Ver depósitos', href: `${b}depositos/` });
+            pend.push(...deContratos.filter(x => x.dias > 30), ...alertas.filter(x => x.a.saldo).map(({ c, a }) => ({
+                t: `Depósito por pagar: ${nombreC(c)}`, d: [localesC(c), dinero(a.saldo)].filter(Boolean).join(' · '), b: 'Ver depósito', href: `${b}depositos/ficha.html?id=${encodeURIComponent(c.id)}` })));
 
             // Próximos días: lo mismo que marca el Calendario
             const prox = [], hasta = sumarDias(hoy, DIAS_PROXIMOS), dentro = f => f >= hoy && f <= hasta;
@@ -327,51 +320,14 @@
             app.innerHTML = `
                 <h1>Inicio</h1>
                 <p class="sub">${mayus(new Date(hoy + 'T12:00:00').toLocaleDateString('es-MX', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }))}</p>
-                <button type="button" class="lf-cifra ini-alertas" id="btnAlertas" aria-haspopup="dialog">
-                    <span class="lf-etiqueta">Contratos con alerta</span>
-                    <span class="lf-valor ${vencidos.length ? 'ini-mal' : ''}">${conAlerta.length}</span>
-                    <span class="lf-detalle">${vencidos.length ? plural(vencidos.length, 'contrato vencido', 'contratos vencidos') : conAlerta.length ? 'Vigencia, incremento o depósito' : 'Ninguno'}</span>
-                    <span class="ini-ver">Ver alertas</span>
-                </button>
                 <div class="ini-cols">
-                    <section><h2 class="lf-seccion">Por atender</h2><div class="ini-lista">
-                        ${listaHTML(pend, 10, p => `<div class="ini-fila"><div><strong>${esc(p.t)}</strong><span>${esc(p.d)}</span></div><a class="lf-btn" href="${esc(p.href)}">${p.b}</a></div>`, 'No hay nada pendiente.', n => `<a href="${b}locales/">${n} más en Contratos</a>`)}
+                    <section><h2 class="lf-seccion">Alertas${pend.length ? ` (${pend.length})` : ''}</h2><div class="ini-lista">
+                        ${pend.map(p => `<div class="ini-fila"><i class="ini-punto" style="background:${p.color || COLOR_OTRA};${p.redonda ? 'border-radius:50%' : ''}"></i><div><strong>${esc(p.t)}</strong><span>${esc(p.d)}</span></div><a class="lf-btn" href="${esc(p.href)}">${p.b}</a></div>`).join('') || '<p class="ini-vacio">No hay alertas.</p>'}
                     </div></section>
                     <section><h2 class="lf-seccion">Próximos ${DIAS_PROXIMOS} días</h2><div class="ini-lista">
                         ${listaHTML(prox, 8, x => `<div class="ini-dia"><span class="lf-num">${fechaTxt(x.f)}</span><span>${esc(x.t)}</span></div>`, `Nada en los próximos ${DIAS_PROXIMOS} días.`, n => `<a href="${b}calendarios/">${n} más en el Calendario</a>`)}
                     </div></section>
                 </div>`;
-            document.getElementById('btnAlertas').addEventListener('click', () => ventanaAlertas(conAlerta, nombreC, localesC));
-        }
-
-        // Ventana con las alertas de cada contrato, del más urgente al menos (los de solo depósito, al final)
-        function ventanaAlertas(conAlerta, nombreC, localesC) {
-            const urgencia = x => x.a.lista.length ? x.a.lista[0].dias : Infinity;
-            const orden = [...conAlerta].sort((x, y) => { const p = urgencia(x), q = urgencia(y); return p === q ? 0 : p - q; });
-            const linea = (color, redonda, t) => `<span class="ini-alerta"><i style="background:${color};border-radius:${redonda ? '50%' : '2px'}"></i>${esc(t)}</span>`;
-            const fondo = document.createElement('div');
-            fondo.className = 'lf-modal-fondo';
-            fondo.innerHTML = `<div class="lf-modal" role="dialog" aria-modal="true" aria-labelledby="alTitulo">
-                <h3 id="alTitulo">Alertas de contratos</h3>
-                <div class="ini-lista" style="margin-top:0">${orden.map(({ c, a }) => `<div class="ini-fila"><div><strong>${esc([localesC(c), nombreC(c)].filter(Boolean).join(' · '))}</strong>
-                    ${a.lista.map(e => linea(e.tipo === 'Fin de contrato' ? COLOR_NIVEL[e.nivel] : COLOR_OTRA, e.tipo === 'Fin de contrato', `${e.tipo}: ${fechaTxt(e.fecha)} (${cuandoTxt(e.dias)})`)).join('')}
-                    ${a.saldo ? linea(COLOR_OTRA, false, `Depósito por pagar: ${dinero(a.saldo)}`) : ''}</div>
-                    <a class="lf-btn" href="${esc(a.lista.length ? caratula(c.id) : `${b}depositos/ficha.html?id=${encodeURIComponent(c.id)}`)}">${a.lista.length ? 'Ver contrato' : 'Ver depósito'}</a></div>`).join('') || '<p class="ini-vacio">No hay alertas.</p>'}</div>
-                <div class="lf-modal-pie"><button type="button" class="lf-btn lf-btn-primario" data-cerrar>Cerrar</button></div>
-            </div>`;
-            const alTeclear = e => {
-                if (e.key === 'Escape') cerrar();
-                if (e.key !== 'Tab') return;
-                // El foco se queda dentro de la ventana
-                const f = [...fondo.querySelectorAll('a, button')], uno = f[0], fin = f.at(-1);
-                if (e.shiftKey && document.activeElement === uno) { e.preventDefault(); fin.focus(); }
-                else if (!e.shiftKey && document.activeElement === fin) { e.preventDefault(); uno.focus(); }
-            };
-            const cerrar = () => { fondo.remove(); document.removeEventListener('keydown', alTeclear); document.getElementById('btnAlertas')?.focus(); };
-            fondo.addEventListener('click', e => { if (e.target === fondo || e.target.closest('[data-cerrar]')) cerrar(); });
-            document.addEventListener('keydown', alTeclear);
-            document.body.appendChild(fondo);
-            fondo.querySelector('[data-cerrar]').focus({ preventScroll: true });
         }
         const fechaTxt = f => { const [y, m, d] = f.split('-').map(Number); return `${d} ${MESES[m - 1].slice(0, 3)}${y === new Date().getFullYear() || f > hoyISO() ? '' : ' ' + y}`; };
         const sumarDias = (f, n) => { const [y, m, d] = f.split('-').map(Number); return new Date(Date.UTC(y, m - 1, d + n)).toISOString().slice(0, 10); };
