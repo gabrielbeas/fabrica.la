@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,100..900;1,100..900&family=Roboto+Mono:wght@400;500&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&display=swap');
 
 /*
  * Panel LFdC: sistema de diseño del panel (tokens + componentes).
@@ -9,38 +9,43 @@
 
 :root {
   --fondo: #ffffff;
-  --fondo-hundido: #f2f4f7;
+  --fondo-hundido: #f5f5f3;
   --fondo-elevado: #ffffff;
-  --linea: #dfe3e8;
-  --borde-control: #8a929c;
-  --tinta: #1b2430;
-  --tinta-suave: #5f6670;
-  --tinta-tenue: #9aa1aa;
-  --accion: #1f4e79;
-  --accion-hover: #2a5f8f;
-  --accion-suave: #e6eef6;
+  --linea: #e2e2df;
+  --borde-control: #8c8c88;
+  --tinta: #181817;
+  --tinta-suave: #62625e;
+  --tinta-tenue: #9a9a95;
+  --accion: #181817;
+  --accion-hover: #3d3d3a;
+  --accion-suave: #ededea;
   --on-accion: #ffffff;
-  --ambar: #d08a1e;
-  --ambar-suave: #fbf0dd;
-  --foco: #1f4e79;
+  --ambar: #b87514;
+  --ambar-suave: #fbf0da;
+  --foco: #181817;
   --peligro: #b3261e;
   --on-peligro: #ffffff;
   --peligro-suave: #fbe9e7;
   --exito: #2e7d32;
-  --exito-suave: #e8f5e9;
-  --atencion: #8a5300;
-  --atencion-suave: #fbf1dc;
-  --agua: #17739f;
-  --agua-suave: #e3f1f8;
+  --exito-suave: #e8f3e8;
+  --atencion: #8a5200;
+  --atencion-suave: #fbf0da;
+  --lateral: #f5f5f3;
+  --lateral-texto: #4b4b48;
+  --lateral-grupo: #6b6b67;
+  --lateral-activo: #181817;
+  --lateral-activo-texto: #ffffff;
+  --agua: #17678f;
+  --agua-suave: #e4f0f6;
   --alerta-vencido: #b3261e;
   --alerta-30: #d9661a;
-  --alerta-60: #b8860b;
-  --alerta-90: #3c78b4;
+  --alerta-60: #c9960c;
+  --alerta-90: #7a7f86;
   --alerta-ok: #3d8a5a;
-  --sombra-modal: 0 12px 32px rgba(27, 36, 48, 0.18);
-  --font-display: "Roboto", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-sans: "Roboto", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-mono: "Roboto Mono", ui-monospace, "SFMono-Regular", Consolas, monospace;
+  --sombra-modal: 0 12px 32px rgba(24, 24, 23, 0.18);
+  --font-display: "Archivo", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-sans: "Archivo", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "Archivo", system-ui, -apple-system, "Segoe UI", sans-serif;
   --espacio-1: 4px;
   --espacio-2: 8px;
   --espacio-3: 12px;
@@ -48,9 +53,9 @@
   --espacio-5: 24px;
   --espacio-6: 32px;
   --espacio-7: 48px;
-  --radio-sm: 4px;
+  --radio-sm: 6px;
   --radio-md: 8px;
-  --radio-lg: 12px;
+  --radio-lg: 8px;
   --radio-pill: 999px;
   --alto-barra: 64px;
   --alto-control: 40px;
@@ -100,17 +105,21 @@
 [class*="lf-"], [class*="lf-"]::before, [class*="lf-"]::after, .lf-campo input, .lf-campo select, .lf-campo textarea, .lf-switch span { box-sizing: border-box; }
 
 /* ---------- Base de página: aplica a cualquier página que enlace panel.css ---------- */
-body { font-family: var(--font-sans); color: var(--tinta); background: var(--fondo); }
-h1 { font-family: var(--font-display); font-weight: 900; letter-spacing: -0.01em; }
+body { font-family: var(--font-sans); font-variant-numeric: tabular-nums; color: var(--tinta); background: var(--fondo); }
+h1 { font-family: var(--font-display); font-weight: 700; letter-spacing: -0.01em; }
 button, input, select, textarea { font-family: inherit; }
+input[type="checkbox"], input[type="radio"] { accent-color: var(--accion); }
+/* Los enlaces van en tinta y subrayados: con el color principal en negro, el subrayado es lo que los distingue del texto */
+a { color: var(--tinta); }
+.volver, .link, .marcar, .met-cab button, .ev .editar { text-decoration: underline !important; text-decoration-color: var(--borde-control) !important; text-underline-offset: 3px; }
 td.num, th.num { font-variant-numeric: tabular-nums; }
 td.num { font-family: var(--font-mono); }
 
 /* ---------- Títulos ---------- */
-.lf-titulo { font-family: var(--font-display); font-size: 28px; line-height: 32px; letter-spacing: -0.01em; font-weight: 900; margin: 0; color: var(--tinta); text-wrap: balance; }
+.lf-titulo { font-family: var(--font-display); font-size: 28px; line-height: 32px; letter-spacing: -0.01em; font-weight: 700; margin: 0; color: var(--tinta); text-wrap: balance; }
 .lf-subtitulo-pag { font-size: 13px; line-height: 18px; color: var(--tinta-suave); margin: var(--espacio-1) 0 0; }
 .lf-seccion { font-size: 18px; line-height: 24px; font-weight: 700; margin: 0; }
-.lf-etiqueta { font-size: 11px; line-height: 14px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--tinta-suave); }
+.lf-etiqueta { font-size: 12px; line-height: 14px; font-weight: 600; color: var(--tinta-suave); }
 
 /* ---------- Barra superior ---------- */
 .lf-barra { position: sticky; top: 0; z-index: 10; background: var(--fondo); border-bottom: 1px solid var(--linea); }
@@ -121,7 +130,7 @@ td.num { font-family: var(--font-mono); }
 .lf-barra-link:hover { color: var(--tinta); }
 .lf-barra-link[aria-current="page"] { color: var(--tinta); font-weight: 600; border-bottom-color: var(--accion); }
 .lf-barra-usuario { display: flex; align-items: center; gap: var(--espacio-3); font-size: 13px; line-height: 16px; text-align: right; }
-.lf-barra-usuario small { display: block; color: var(--tinta-suave); font-size: 11px; }
+.lf-barra-usuario small { display: block; color: var(--tinta-suave); font-size: 12px; }
 
 /* ---------- Botones ---------- */
 .lf-btn { font: inherit; font-size: 14px; font-weight: 600; height: var(--alto-control); padding: 0 var(--espacio-4); border-radius: var(--radio-sm); border: 1px solid var(--borde-control); background: var(--fondo); color: var(--tinta); cursor: pointer; display: inline-flex; align-items: center; gap: var(--espacio-2); white-space: nowrap; }
@@ -142,7 +151,7 @@ td.num { font-family: var(--font-mono); }
 
 /* ---------- Campos ---------- */
 .lf-campo { display: flex; flex-direction: column; gap: var(--espacio-1); min-width: 0; }
-.lf-campo label { font-size: 11px; line-height: 14px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--tinta-suave); }
+.lf-campo label { font-size: 12px; line-height: 14px; font-weight: 600; color: var(--tinta-suave); }
 .lf-campo input, .lf-campo select, .lf-campo textarea { font: inherit; font-size: 15px; color: var(--tinta); background: var(--fondo); border: 1px solid var(--borde-control); border-radius: var(--radio-sm); padding: 0 var(--espacio-3); height: var(--alto-control); width: 100%; }
 .lf-campo textarea { height: auto; min-height: 88px; padding: var(--espacio-2) var(--espacio-3); resize: vertical; }
 .lf-campo input::placeholder, .lf-campo textarea::placeholder { color: var(--tinta-suave); }
@@ -166,7 +175,7 @@ td.num { font-family: var(--font-mono); }
 /* ---------- Tarjetas de cifra ---------- */
 .lf-cifras { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: var(--espacio-3); }
 .lf-cifra { border: 1px solid var(--linea); border-radius: var(--radio-md); padding: var(--espacio-4); min-width: 0; }
-.lf-cifra .lf-valor { font-family: var(--font-mono); font-variant-numeric: tabular-nums; font-size: 26px; line-height: 30px; font-weight: 500; margin-top: var(--espacio-2); }
+.lf-cifra .lf-valor { font-family: var(--font-mono); font-variant-numeric: tabular-nums; font-size: 24px; line-height: 30px; font-weight: 600; margin-top: var(--espacio-2); }
 .lf-cifra .lf-detalle { font-size: 13px; line-height: 18px; color: var(--tinta-suave); margin-top: var(--espacio-1); }
 
 /* ---------- Tarjetas de app (inicio) ---------- */
@@ -181,7 +190,7 @@ td.num { font-family: var(--font-mono); }
 /* ---------- Tablas ---------- */
 .lf-tabla-wrap { border: 1px solid var(--linea); border-radius: var(--radio-md); overflow-x: auto; }
 .lf-tabla { width: 100%; border-collapse: collapse; font-size: 14px; line-height: 20px; }
-.lf-tabla th { text-align: left; font-size: 11px; line-height: 14px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--tinta-suave); background: var(--fondo-hundido); padding: var(--espacio-3) var(--espacio-4); border-bottom: 1px solid var(--linea); white-space: nowrap; }
+.lf-tabla th { text-align: left; font-size: 12px; line-height: 14px; font-weight: 600; color: var(--tinta-suave); background: var(--fondo-hundido); padding: var(--espacio-3) var(--espacio-4); border-bottom: 1px solid var(--linea); white-space: nowrap; }
 .lf-tabla td { padding: var(--espacio-3) var(--espacio-4); border-bottom: 1px solid var(--linea); vertical-align: top; }
 .lf-tabla tbody tr:last-child td { border-bottom: none; }
 .lf-tabla tbody tr:hover td { background: var(--accion-suave); }
@@ -216,7 +225,7 @@ td.num { font-family: var(--font-mono); }
 .lf-aviso .lf-btn { margin-left: auto; }
 
 /* ---------- Modal ---------- */
-.lf-modal-fondo { position: fixed; inset: 0; background: rgba(17, 22, 28, 0.45); display: flex; align-items: flex-start; justify-content: center; padding: var(--espacio-6) var(--espacio-4); overflow-y: auto; z-index: 2000; }
+.lf-modal-fondo { position: fixed; inset: 0; background: rgba(24, 24, 23, 0.45); display: flex; align-items: flex-start; justify-content: center; padding: var(--espacio-6) var(--espacio-4); overflow-y: auto; z-index: 2000; }
 .lf-modal { background: var(--fondo-elevado); color: var(--tinta); border-radius: var(--radio-lg); box-shadow: var(--sombra-modal); width: 100%; max-width: 600px; padding: var(--espacio-5); display: flex; flex-direction: column; gap: var(--espacio-4); }
 .lf-modal h3 { margin: 0; font-size: 18px; line-height: 24px; font-weight: 700; }
 .lf-modal-pie { display: flex; gap: var(--espacio-2); justify-content: flex-end; align-items: center; flex-wrap: wrap; }

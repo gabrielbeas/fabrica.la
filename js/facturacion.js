@@ -1,6 +1,6 @@
 // Facturación mensual a locatarios: cálculo y utilidades compartidas
 import { db } from './auth.js?v=20261228-1';
-import { CSS_CABECERA, cabeceraExport, cssDoc, MARGEN_VERTICAL, MARGEN_HORIZONTAL } from './export-cabecera.js?v=20261118-4';
+import { CSS_CABECERA, cabeceraExport, cssDoc, MARGEN_VERTICAL, MARGEN_HORIZONTAL } from './export-cabecera.js?v=20261230-1';
 import {
   collection, getDocs, getDoc, doc, query, where
 } from 'https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js';
@@ -349,30 +349,30 @@ export const ESTILO_HOJA = `
   .hc table.fija { table-layout: fixed; }
   .hc .mon { display: flex; justify-content: space-between; gap: 4px; font-variant-numeric: tabular-nums; }
   .hc .mon strong { display: contents; }
-  .hc .guion { color: #9aa1aa; }
+  .hc .guion { color: #9a9a95; }
   .hc td { overflow: hidden; text-overflow: ellipsis; }
   .hc td.loc { white-space: nowrap; }
   .hc .tot td { font-size: 11px; }
   .hc table.hc-sumas .tot td { font-size: 9px; padding-left: 3px; padding-right: 3px; }
   .hc .falta { color: #b3261e; font-weight: 700; }
-  .hc .peq, .hc td.peq { color: #5f6670; font-size: 9.5px; }
-  .hc .ficha { page-break-inside: avoid; break-inside: avoid; border: 1px solid #8a929c; border-radius: 6px; margin: 0 0 14px; overflow: hidden; }
-  .hc .ficha-cab { display: grid; grid-template-columns: 2.4fr 1.1fr 1.1fr 0.8fr; border-bottom: 1px solid #dfe3e8; }
+  .hc .peq, .hc td.peq { color: #62625e; font-size: 9.5px; }
+  .hc .ficha { page-break-inside: avoid; break-inside: avoid; border: 1px solid #8c8c88; border-radius: 6px; margin: 0 0 14px; overflow: hidden; }
+  .hc .ficha-cab { display: grid; grid-template-columns: 2.4fr 1.1fr 1.1fr 0.8fr; border-bottom: 1px solid #e2e2df; }
   /* En las fichas, las líneas de TOTAL A FACTURAR son más ligeras que en el resumen */
-  .hc .ficha .tot td { border-top: 1px solid #8a929c; border-bottom: 0; }
+  .hc .ficha .tot td { border-top: 1px solid #8c8c88; border-bottom: 0; }
   /* Páginas de fichas: se reparten a lo alto de la hoja carta horizontal */
   .hc .pag-fichas { display: flex; flex-direction: column; justify-content: space-between; }
   .hc .pag-fichas.ultima { justify-content: flex-start; gap: 9mm; }
   .hc .pag-fichas .ficha { margin: 0; }
   .hc .pag-fichas:not(.fin) { break-after: page; page-break-after: always; }
-  .hc .ficha-cab div { padding: 6px 9px; border-right: 1px solid #e6e9ee; }
+  .hc .ficha-cab div { padding: 6px 9px; border-right: 1px solid #e8e8e5; }
   .hc .ficha-cab div:last-child { border-right: none; }
-  .hc .k { display: block; font-size: 8px; color: #5f6670; text-transform: uppercase; letter-spacing: .05em; margin-bottom: 2px; }
+  .hc .k { display: block; font-size: 8px; color: #62625e; text-transform: uppercase; letter-spacing: .05em; margin-bottom: 2px; }
   .hc .v { font-size: 12px; font-weight: 700; }
-  .hc .ficha-pie { display: grid; grid-template-columns: 1.4fr 1fr; border-top: 1px solid #dfe3e8; font-size: 10px; }
+  .hc .ficha-pie { display: grid; grid-template-columns: 1.4fr 1fr; border-top: 1px solid #e2e2df; font-size: 10px; }
   .hc .ficha-pie div { padding: 6px 9px; }
   .hc .salto { page-break-before: always; break-before: page; }
-  .hc .redact { color: #1b2430 !important; letter-spacing: -1px; white-space: nowrap; overflow: hidden; display: inline-block; max-width: 100%; vertical-align: bottom; }
+  .hc .redact { color: #181817 !important; letter-spacing: -1px; white-space: nowrap; overflow: hidden; display: inline-block; max-width: 100%; vertical-align: bottom; }
 `;
 
 // Logo del encabezado: se precarga al cargar el módulo para que ya esté listo al imprimir

@@ -5,10 +5,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="robots" content="noindex, nofollow">
     <title>CFE - La Fábrica de Chocolate</title>
-    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='16' fill='%231f4e79'/><text x='50' y='64' text-anchor='middle' font-family='Roboto,Arial,sans-serif' font-weight='900' font-size='40' textLength='88' lengthAdjust='spacingAndGlyphs' fill='white'>LFdC</text></svg>">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='16' fill='%23181817'/><text x='50' y='64' text-anchor='middle' font-family='Archivo,Arial,sans-serif' font-weight='900' font-size='40' textLength='88' lengthAdjust='spacingAndGlyphs' fill='white'>LFdC</text></svg>">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=20261006">
     <meta name="apple-mobile-web-app-title" content="LFdC">
-    <link rel="stylesheet" href="../css/panel.css?v=20261204-1">
+    <link rel="stylesheet" href="../css/panel.css?v=20261230-1">
     <style>
         /* Solo lo propio de CFE; lo demás viene de panel.css (sistema «Panel LFdC») */
         body { margin: 0; background: var(--fondo); color: var(--tinta); font-family: var(--font-sans); font-size: 15px; line-height: 22px; }
@@ -41,8 +41,8 @@
         .graf-lineas .leyenda span:hover { color: var(--tinta); }
         .graf-lineas i.m { display: inline-block; width: 16px; height: 3px; border-radius: 2px; margin-right: 5px; vertical-align: 3px; }
         .graf-lineas svg { width: 100%; height: auto; display: block; overflow: visible; }
-        .graf-lineas svg text { font-size: 10px; fill: var(--tinta-suave); font-family: var(--font-sans); }
-        .graf-lineas svg text.etq { font-size: 11px; font-weight: 600; }
+        .graf-lineas svg text { font-size: 12px; fill: var(--tinta-suave); font-family: var(--font-sans); }
+        .graf-lineas svg text.etq { font-size: 12px; font-weight: 600; }
         .graf-lineas .rejilla { stroke: var(--linea); }
         .graf-lineas .serie { fill: none; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
         .graf-lineas .guia { stroke: var(--tinta-tenue); stroke-width: 1; stroke-dasharray: 3 3; display: none; }
@@ -68,7 +68,7 @@
 
         .lf-modal-fondo:not(.abierto) { display: none; }
         .lf-modal .lf-subtitulo-pag { margin: calc(-1 * var(--espacio-3)) 0 0; }
-        .lf-modal .grupo { grid-column: 1 / -1; margin: var(--espacio-2) 0 0; font-size: 13px; line-height: 18px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--tinta-suave); }
+        .lf-modal .grupo { grid-column: 1 / -1; margin: var(--espacio-2) 0 0; font-size: 13px; line-height: 18px; font-weight: 700; color: var(--tinta-suave); }
         .msg { font-size: 13px; line-height: 18px; color: var(--peligro); margin-right: auto; }
         .archivo { display: flex; gap: var(--espacio-2); align-items: center; flex-wrap: wrap; font-size: 14px; }
         .progreso { height: 4px; border-radius: var(--radio-pill); background: var(--linea); overflow: hidden; }
@@ -93,7 +93,7 @@
                 <div class="lf-campo"><label for="s_numeroServicio">Número de servicio</label><input id="s_numeroServicio" maxlength="20" inputmode="numeric"></div>
                 <div class="lf-campo"><label for="s_rmu">RMU</label><input id="s_rmu" maxlength="40"></div>
                 <div class="lf-campo"><label for="s_cuenta">Cuenta</label><input id="s_cuenta" maxlength="40"></div>
-                <div class="lf-campo"><label for="s_tarifa">Tarifa</label><input id="s_tarifa" maxlength="20" placeholder="Ej. PDBT, GDMTO" style="text-transform:uppercase"></div>
+                <div class="lf-campo"><label for="s_tarifa">Tarifa</label><input id="s_tarifa" maxlength="20" placeholder="Ej. PDBT, GDMTO" style=""></div>
                 <div class="lf-campo"><label for="s_medidor">Medidor</label><input id="s_medidor" maxlength="30"></div>
                 <div class="lf-campo"><label for="s_periodicidad">Facturación</label><select id="s_periodicidad"><option value="bimestral">Bimestral</option><option value="mensual">Mensual</option></select></div>
                 <div class="lf-campo"><label for="s_pago">Forma de pago</label><select id="s_pago"><option value="domiciliado">Domiciliado (cargo a cuenta)</option><option value="manual">Se paga a mano</option></select></div>
@@ -195,7 +195,7 @@
     </div>
 
     <script type="module">
-        import { crearNavbar } from '../../../js/navbar.js?v=20261229-2';
+        import { crearNavbar } from '../../../js/navbar.js?v=20261230-1';
         import '../../../js/dinero-input.js?v=20261028-1';
         import { auth, db, isAuthenticated, esAdmin, getCurrentUser } from '../../../js/auth.js?v=20261228-1';
         import { getApp } from 'https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js';
@@ -384,7 +384,7 @@
 
         // ---------- Consumo de los medidores: una línea por servicio más el total ----------
         // Los periodos sin recibo se calculan con las lecturas (la lectura del medidor es continua): solo kWh, el importe no se sabe.
-        const COLORES_S = ['#1f4e79', '#13855c', '#a05195', '#eb6834'];
+        const COLORES_S = ['#257de0', '#f47230', '#00b894', '#f2a600'];
         const diasDe = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / 86400000);
         function graficasMedidores() {
             const series = servicios.map((s, i) => ({ k: s.id, nombre: s.nombre, corto: s.nombre.replace(/^Medidor\s+/i, ''), color: COLORES_S[i % COLORES_S.length], dash: '' }));
@@ -405,7 +405,7 @@
             const fines = [...new Set(Object.values(porS).flat().map(p => p.fin))].sort();
             const per = (k, f) => porS[k].find(p => p.fin === f) || null;
             const conTotal = series.length > 1;
-            const todas = conTotal ? [...series, { k: 'total', nombre: 'Total', corto: 'Total', color: '#e8590c', dash: '5 4' }] : series;
+            const todas = conTotal ? [...series, { k: 'total', nombre: 'Total', corto: 'Total', color: '#181817', dash: '5 4' }] : series;
             // valores[k][i] y si ese dato salió de las lecturas (falta el recibo)
             const armar = calc => {
                 const val = {}, falta = {};

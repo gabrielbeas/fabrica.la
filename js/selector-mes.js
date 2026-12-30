@@ -4,22 +4,22 @@ const MESES = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', '
 
 const CSS = `
 .selmes2 { position: relative; display: block; min-width: 190px; }
-.selmes2-btn { font: inherit; font-size: 15px; color: var(--tinta, #1b2430); background: var(--fondo, #fff); border: 1px solid var(--borde-control, #9aa5b1); border-radius: var(--radio-sm, 6px); min-height: var(--alto-control, 44px); width: 100%; padding: 0 12px; display: flex; align-items: center; justify-content: space-between; gap: 8px; cursor: pointer; text-align: left; box-sizing: border-box; }
+.selmes2-btn { font: inherit; font-size: 15px; color: var(--tinta, #181817); background: var(--fondo, #fff); border: 1px solid var(--borde-control, #8c8c88); border-radius: var(--radio-sm, 6px); min-height: var(--alto-control, 44px); width: 100%; padding: 0 12px; display: flex; align-items: center; justify-content: space-between; gap: 8px; cursor: pointer; text-align: left; box-sizing: border-box; }
 .selmes2-btn svg { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-.selmes2-btn:focus-visible, .selmes2-pop button:focus-visible { outline: 2px solid var(--foco, #1f4e79); outline-offset: 2px; }
-.selmes2-pop { position: absolute; top: calc(100% + 4px); left: 0; z-index: 60; width: 280px; max-width: 90vw; background: var(--fondo-elevado, #fff); border: 1px solid var(--linea, #d5dbe1); border-radius: var(--radio-md, 10px); box-shadow: 0 8px 28px rgba(27, 36, 48, .18); padding: 12px; box-sizing: border-box; }
+.selmes2-btn:focus-visible, .selmes2-pop button:focus-visible { outline: 2px solid var(--foco, #181817); outline-offset: 2px; }
+.selmes2-pop { position: absolute; top: calc(100% + 4px); left: 0; z-index: 60; width: 280px; max-width: 90vw; background: var(--fondo-elevado, #fff); border: 1px solid var(--linea, #e2e2df); border-radius: var(--radio-md, 10px); box-shadow: 0 8px 28px rgba(24, 24, 23, .18); padding: 12px; box-sizing: border-box; }
 .selmes2-pop[hidden] { display: none; }
 .selmes2-cab { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
 .selmes2-cab strong { font-size: 15px; }
-.selmes2-cab button { font: inherit; width: 32px; height: 32px; border: none; background: none; border-radius: 6px; cursor: pointer; color: var(--tinta, #1b2430); font-size: 18px; line-height: 1; }
-.selmes2-cab button:hover { background: var(--fondo-hundido, #eef1f4); }
+.selmes2-cab button { font: inherit; width: 32px; height: 32px; border: none; background: none; border-radius: 6px; cursor: pointer; color: var(--tinta, #181817); font-size: 18px; line-height: 1; }
+.selmes2-cab button:hover { background: var(--fondo-hundido, #f5f5f3); }
 .selmes2-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
-.selmes2-grid button { font: inherit; font-size: 14px; height: 40px; border: none; background: none; border-radius: 6px; cursor: pointer; color: var(--tinta, #1b2430); }
-.selmes2-grid button:hover { background: var(--fondo-hundido, #eef1f4); }
-.selmes2-grid button.sel { background: var(--accion, #1f4e79); color: var(--on-accion, #fff); font-weight: 600; }
-.selmes2-grid button.hoy:not(.sel) { box-shadow: inset 0 0 0 1px var(--accion, #1f4e79); }
-.selmes2-pie { display: flex; justify-content: flex-end; margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--linea, #d5dbe1); }
-.selmes2-pie button { font: inherit; font-size: 13px; border: none; background: none; padding: 4px 2px; color: var(--accion, #1f4e79); cursor: pointer; }
+.selmes2-grid button { font: inherit; font-size: 14px; height: 40px; border: none; background: none; border-radius: 6px; cursor: pointer; color: var(--tinta, #181817); }
+.selmes2-grid button:hover { background: var(--fondo-hundido, #f5f5f3); }
+.selmes2-grid button.sel { background: var(--accion, #181817); color: var(--on-accion, #fff); font-weight: 600; }
+.selmes2-grid button.hoy:not(.sel) { box-shadow: inset 0 0 0 1px var(--accion, #181817); }
+.selmes2-pie { display: flex; justify-content: flex-end; margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--linea, #e2e2df); }
+.selmes2-pie button { font: inherit; font-size: 13px; border: none; background: none; padding: 4px 2px; color: var(--accion, #181817); cursor: pointer; }
 .selmes2-pie button:hover { text-decoration: underline; }`;
 
 export function selectorMes(input) {

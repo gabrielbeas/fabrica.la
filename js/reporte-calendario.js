@@ -1,5 +1,5 @@
 // Reporte en PDF del Calendario (botón «Reporte»): vacaciones y demás eventos de un periodo, carta vertical.
-import { CSS_CABECERA, cabeceraExport, nombreArchivo, cssDoc, MARGEN_VERTICAL, hoyISO } from './export-cabecera.js?v=20261118-4';
+import { CSS_CABECERA, cabeceraExport, nombreArchivo, cssDoc, MARGEN_VERTICAL, hoyISO } from './export-cabecera.js?v=20261230-1';
 import { personaDeVacacion, diasDeVacacion, saldoVacaciones } from './vacaciones.js?v=20261214-1';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -67,8 +67,8 @@ const CSS = `
     #hoja-reporte .hoja-tabla > tbody > tr { break-inside: auto; page-break-inside: auto; }
     #hoja-reporte .hoja-tabla > thead .lf-cab { box-sizing: border-box; min-height: 66px; margin-bottom: 14px !important; }
     #hoja-reporte .cab-titulo { margin: -80px 0 26px; height: 54px; display: flex; flex-direction: column; justify-content: center; }
-    #hoja-reporte .cab-titulo h1 { margin: 0 0 3px; font-size: 18px; line-height: 1.15; font-weight: 900; }
-    #hoja-reporte .cab-titulo p { margin: 0; color: #5f6670; font-size: 10.5px; line-height: 1.35; }
+    #hoja-reporte .cab-titulo h1 { margin: 0 0 3px; font-size: 18px; line-height: 1.15; font-weight: 700; }
+    #hoja-reporte .cab-titulo p { margin: 0; color: #62625e; font-size: 10.5px; line-height: 1.35; }
 }`;
 
 // La misma hoja en pantalla, para verla sin generar el PDF
@@ -77,7 +77,7 @@ ${cssDoc('#vista-reporte')}
 /* En pantalla todo se amplía a la letra del panel (14 px); el PDF conserva la medida de los exports */
 #vista-reporte { background: #fff; overflow-x: auto; zoom: 1.33; }
 #vista-reporte tr[data-fecha] { cursor: pointer; }
-#vista-reporte tr[data-fecha]:hover td, #vista-reporte tr[data-fecha]:focus-visible td, #vista-reporte tr.sel td { background: var(--accion-suave, #eaf0f6); }`;
+#vista-reporte tr[data-fecha]:hover td, #vista-reporte tr[data-fecha]:focus-visible td, #vista-reporte tr.sel td { background: var(--accion-suave, #ededea); }`;
 
 /** tipos = [{clave, nombre}] elegidos; eventosDe(clave) = eventos del Calendario de ese tipo entre las fechas. */
 function armar({ tipos, desde, hasta, personaId, manuales, personas, usuarios, eventosDe }) {

@@ -4,8 +4,8 @@
 import { db } from './auth.js?v=20261228-1';
 import { collection, getDocs, query, where } from 'https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js';
 import { cuentaDeposito, BASES_DEPOSITO } from './depositos.js?v=20261112-1';
-import { LOGO_URL } from './facturacion.js?v=20261228-6';
-import { CSS_CABECERA, cabeceraExport, nombreArchivo, cssDoc, MARGEN_VERTICAL } from './export-cabecera.js?v=20261118-4';
+import { LOGO_URL } from './facturacion.js?v=20261230-1';
+import { CSS_CABECERA, cabeceraExport, nombreArchivo, cssDoc, MARGEN_VERTICAL } from './export-cabecera.js?v=20261230-1';
 
 const MESES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -38,11 +38,11 @@ function graficaAgua(lects) {
   const W = 700, H = 110, izq = 34, abajo = 16, max = Math.max(1, ...v.map(l => l.consumo)), bw = (W - izq) / v.length;
   const barras = v.map((l, i) => {
     const h = (H - abajo - 6) * l.consumo / max;
-    return `<rect x="${izq + i * bw + 1}" y="${H - abajo - h}" width="${Math.max(1, bw - 2)}" height="${h}" fill="#17739f"/>`;
+    return `<rect x="${izq + i * bw + 1}" y="${H - abajo - h}" width="${Math.max(1, bw - 2)}" height="${h}" fill="#17678f"/>`;
   }).join('');
   const cada = Math.ceil(v.length / 12);
-  const etiquetas = v.map((l, i) => i % cada === 0 ? `<text x="${izq + i * bw + bw / 2}" y="${H - 4}" text-anchor="middle" font-size="7" fill="#5f6670">${esc(mesTxt(l.fecha.slice(0, 7)))}</text>` : '').join('');
-  return `<svg viewBox="0 0 ${W} ${H}" class="graf" role="img" aria-label="Consumo de agua por lectura"><text x="${izq - 4}" y="12" text-anchor="end" font-size="7" fill="#5f6670">${numero(max, 0)}</text><text x="${izq - 4}" y="${H - abajo}" text-anchor="end" font-size="7" fill="#5f6670">0</text><line x1="${izq}" x2="${W}" y1="${H - abajo}" y2="${H - abajo}" stroke="#dfe3e8"/>${barras}${etiquetas}</svg><p class="nota">m³ consumidos en cada lectura.</p>`;
+  const etiquetas = v.map((l, i) => i % cada === 0 ? `<text x="${izq + i * bw + bw / 2}" y="${H - 4}" text-anchor="middle" font-size="7" fill="#62625e">${esc(mesTxt(l.fecha.slice(0, 7)))}</text>` : '').join('');
+  return `<svg viewBox="0 0 ${W} ${H}" class="graf" role="img" aria-label="Consumo de agua por lectura"><text x="${izq - 4}" y="12" text-anchor="end" font-size="7" fill="#62625e">${numero(max, 0)}</text><text x="${izq - 4}" y="${H - abajo}" text-anchor="end" font-size="7" fill="#62625e">0</text><line x1="${izq}" x2="${W}" y1="${H - abajo}" y2="${H - abajo}" stroke="#e2e2df"/>${barras}${etiquetas}</svg><p class="nota">m³ consumidos en cada lectura.</p>`;
 }
 
 const ESTILO = `#hoja-reporte { display: none; }
@@ -53,16 +53,16 @@ const ESTILO = `#hoja-reporte { display: none; }
 }
 ${cssDoc('#hoja-reporte')}
 ${CSS_CABECERA}
-#hoja-reporte .sub { color: #5f6670; font-size: 10.5px; margin-top: 2px; }
+#hoja-reporte .sub { color: #62625e; font-size: 10.5px; margin-top: 2px; }
 #hoja-reporte section { break-inside: auto; }
 #hoja-reporte dl { display: grid; grid-template-columns: 150px 1fr; gap: 2px 12px; margin: 0; }
-#hoja-reporte dt { color: #5f6670; }
+#hoja-reporte dt { color: #62625e; }
 #hoja-reporte dd { margin: 0; font-weight: 600; }
 #hoja-reporte td { padding: 3px 6px; }
 #hoja-reporte .num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
 #hoja-reporte tfoot td { border-bottom: 0; }
-#hoja-reporte tr.total td { font-weight: 700; background: #f2f4f7; border-top: 1px solid #1b2430; }
-#hoja-reporte .vacio { color: #5f6670; font-size: 9.5px; margin: 4px 0 0; }
+#hoja-reporte tr.total td { font-weight: 700; background: #f5f5f3; border-top: 1px solid #181817; }
+#hoja-reporte .vacio { color: #62625e; font-size: 9.5px; margin: 4px 0 0; }
 #hoja-reporte .graf { width: 100%; height: auto; margin-top: 6px; }`;
 
 /**

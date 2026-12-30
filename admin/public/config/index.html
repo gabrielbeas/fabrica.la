@@ -5,17 +5,17 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="robots" content="noindex, nofollow">
     <title>Configuración - La Fábrica de Chocolate</title>
-    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='16' fill='%231f4e79'/><text x='50' y='64' text-anchor='middle' font-family='Roboto,Arial,sans-serif' font-weight='900' font-size='40' textLength='88' lengthAdjust='spacingAndGlyphs' fill='white'>LFdC</text></svg>">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='16' fill='%23181817'/><text x='50' y='64' text-anchor='middle' font-family='Archivo,Arial,sans-serif' font-weight='900' font-size='40' textLength='88' lengthAdjust='spacingAndGlyphs' fill='white'>LFdC</text></svg>">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=20261006">
     <meta name="apple-mobile-web-app-title" content="LFdC">
-    <link rel="stylesheet" href="../css/panel.css?v=20261204-1">
+    <link rel="stylesheet" href="../css/panel.css?v=20261230-1">
     <style>
         * { box-sizing: border-box; }
         body { font-family: var(--font-sans); background: var(--fondo); color: var(--tinta); margin: 0; }
         .main { max-width: 1300px; margin: 0 auto; padding: 30px 20px 60px; }
-        h1 { font-size: 26px; margin: 0 0 6px; }
+        h1 { font-size: 28px; margin: 0 0 6px; }
         .sub { color: var(--tinta-suave); font-size: 14px; margin: 0 0 22px; }
-        h2 { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--accion); margin: 0 0 14px; }
+        h2 { font-size: 12px; color: var(--accion); margin: 0 0 14px; }
 
         .pestanas { display: flex; gap: 4px; border-bottom: 1px solid var(--linea); margin-bottom: 24px; }
         .pestanas button { border: none; background: none; padding: 10px 16px; font-size: 15px; color: var(--tinta-suave); cursor: pointer; border-bottom: 3px solid transparent; margin-bottom: -1px; }
@@ -28,18 +28,18 @@
         .btn-sec:hover:not(:disabled) { background: var(--fondo-hundido); }
         .btn-sec:disabled { opacity: .5; cursor: not-allowed; }
 
-        .panel { border: 1px solid var(--linea); border-radius: 10px; padding: 20px 22px; margin-bottom: 20px; }
+        .panel { border: 1px solid var(--linea); border-radius: 8px; padding: 20px 22px; margin-bottom: 20px; }
         .panel p.nota { color: var(--tinta-suave); font-size: 13px; margin: 0 0 14px; line-height: 1.5; }
 
-        .tabla-wrap { border: 1px solid var(--linea); border-radius: 10px; overflow-x: auto; }
+        .tabla-wrap { border: 1px solid var(--linea); border-radius: 8px; overflow-x: auto; }
         table { width: 100%; border-collapse: collapse; font-size: 14px; }
-        th { text-align: left; font-weight: 600; color: var(--tinta-suave); font-size: 12px; text-transform: uppercase; letter-spacing: .03em; padding: 11px 14px; background: var(--fondo-hundido); border-bottom: 1px solid var(--linea); white-space: nowrap; }
+        th { text-align: left; font-weight: 600; color: var(--tinta-suave); font-size: 12px; padding: 11px 14px; background: var(--fondo-hundido); border-bottom: 1px solid var(--linea); white-space: nowrap; }
         td { padding: 10px 14px; border-bottom: 1px solid var(--linea); vertical-align: middle; }
         tbody tr:last-child td { border-bottom: none; }
         tr.inactivo td { color: var(--tinta-tenue); }
         td input[type=text], td select { padding: 7px 9px; border: 1px solid var(--borde-control); border-radius: var(--radio-sm); font-size: 14px; font-family: inherit; background: var(--fondo); }
         td input[type=text] { width: 100%; min-width: 140px; }
-        .tu { font-size: 11px; color: var(--accion); font-weight: 600; margin-left: 6px; }
+        .tu { font-size: 12px; color: var(--accion); font-weight: 600; margin-left: 6px; }
         .gris { color: var(--tinta-suave); font-size: 12px; }
 
         .switch { position: relative; display: inline-block; width: 38px; height: 22px; vertical-align: middle; cursor: pointer; }
@@ -70,7 +70,7 @@
         .valor .calc { grid-column: 2; font-size: 12px; color: var(--tinta-suave); text-align: right; }
         .fijo { font-size: 15px; font-weight: 600; text-align: right; }
         .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
-        .chips span { font-size: 12px; background: var(--ambar-suave); color: var(--tinta-suave); border-radius: 10px; padding: 2px 9px; }
+        .chips span { font-size: 12px; background: var(--ambar-suave); color: var(--tinta-suave); border-radius: 8px; padding: 2px 9px; }
 
         .pie { display: flex; gap: 12px; align-items: center; justify-content: flex-end; flex-wrap: wrap; margin-top: 6px; }
         .msg { font-size: 14px; }
@@ -94,7 +94,7 @@
     <div class="main" id="app"><div class="cargando">Cargando...</div></div>
 
     <script type="module">
-        import { crearNavbar } from '../../../js/navbar.js?v=20261229-2';
+        import { crearNavbar } from '../../../js/navbar.js?v=20261230-1';
         import '../../../js/dinero-input.js?v=20261028-1';
         import { isAuthenticated, esAdmin, getCurrentUser, db, auth } from '../../../js/auth.js?v=20261228-1';
         import { collection, getDocs, getDoc, doc, setDoc, updateDoc, arrayUnion, serverTimestamp } from 'https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js';

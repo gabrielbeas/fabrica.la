@@ -5,15 +5,15 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="robots" content="noindex, nofollow">
     <title>Propuesta y contrato - La Fábrica de Chocolate</title>
-    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='16' fill='%231f4e79'/><text x='50' y='64' text-anchor='middle' font-family='Roboto,Arial,sans-serif' font-weight='900' font-size='40' textLength='88' lengthAdjust='spacingAndGlyphs' fill='white'>LFdC</text></svg>">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='16' fill='%23181817'/><text x='50' y='64' text-anchor='middle' font-family='Archivo,Arial,sans-serif' font-weight='900' font-size='40' textLength='88' lengthAdjust='spacingAndGlyphs' fill='white'>LFdC</text></svg>">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=20261006">
     <meta name="apple-mobile-web-app-title" content="LFdC">
-    <link rel="stylesheet" href="../css/panel.css?v=20261204-1">
+    <link rel="stylesheet" href="../css/panel.css?v=20261230-1">
     <style>
         * { box-sizing: border-box; }
         body { font-family: var(--font-sans); background: var(--fondo); color: var(--tinta); margin: 0; }
         .main { max-width: 1300px; margin: 0 auto; padding: 30px 20px 60px; }
-        h1 { font-size: 26px; margin: 0 0 6px; }
+        h1 { font-size: 28px; margin: 0 0 6px; }
         .sub { color: var(--tinta-suave); font-size: 14px; margin: 0 0 20px; }
         .volver { font-size: 13px; color: var(--accion); text-decoration: none; display: inline-block; margin-bottom: 12px; }
         .volver:hover { text-decoration: underline; }
@@ -23,10 +23,10 @@
         .btn-sec:disabled { opacity: .55; cursor: not-allowed; background: var(--fondo-hundido); color: var(--tinta-suave); }
         .btn-sec { font: inherit; font-size: 14px; font-weight: 600; line-height: 20px; padding: 9px 16px; border-radius: var(--radio-sm); border: 1px solid var(--borde-control); background: var(--fondo); color: var(--tinta); cursor: pointer; }
         .btn-sec:hover:not(:disabled) { background: var(--fondo-hundido); }
-        .actual { font-size: 13px; color: var(--tinta-suave); background: var(--fondo-hundido); border-radius: 10px; padding: 12px 16px; margin-bottom: 18px; }
+        .actual { font-size: 13px; color: var(--tinta-suave); background: var(--fondo-hundido); border-radius: 8px; padding: 12px 16px; margin-bottom: 18px; }
         .actual b { color: var(--tinta); }
-        .sec { border: 1px solid var(--linea); border-left: 4px solid var(--accion); border-radius: 10px; padding: 18px 22px; margin-bottom: 16px; }
-        .sec h2 { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--accion); margin: 0 0 4px; }
+        .sec { border: 1px solid var(--linea); border-left: 4px solid var(--accion); border-radius: 8px; padding: 18px 22px; margin-bottom: 16px; }
+        .sec h2 { font-size: 12px; color: var(--accion); margin: 0 0 4px; }
         .sec .ayuda { font-size: 12px; color: var(--tinta-suave); margin: 0 0 12px; }
         .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 24px; }
         .grid .ancho { grid-column: 1 / -1; }
@@ -41,18 +41,18 @@
         input[type=text], input[type=number], input[type=date], select, textarea { width: 100%; padding: 8px 10px; border: 1px solid var(--borde-control); border-radius: 8px; font: inherit; background: #fff; }
         textarea { resize: vertical; }
         .calc { background: var(--fondo-hundido); border-radius: 8px; padding: 8px 12px; font-variant-numeric: tabular-nums; min-height: 38px; display: flex; align-items: center; }
-        .revision { border: 1px solid var(--linea); border-radius: 10px; padding: 16px 20px; margin-bottom: 16px; background: #fffdf8; border-left: 4px solid var(--ambar); }
-        .revision h2 { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: #9a6310; margin: 0 0 10px; }
+        .revision { border: 1px solid var(--linea); border-radius: 8px; padding: 16px 20px; margin-bottom: 16px; background: #fdf8ec; border-left: 4px solid var(--ambar); }
+        .revision h2 { font-size: 12px; color: #8a5200; margin: 0 0 10px; }
         .revision ul { list-style: none; margin: 0; padding: 0; font-size: 14px; }
         .revision li { padding: 3px 0; }
         .revision li.ok { color: var(--exito); }
         .revision li.falta { color: var(--peligro); }
-        .revision li.aviso { color: #9a6310; }
+        .revision li.aviso { color: #8a5200; }
         .acciones { display: flex; gap: 10px; margin-top: 20px; flex-wrap: wrap; align-items: center; }
         .err { color: var(--peligro); }
         .cargando { color: var(--tinta-suave); padding: 40px 0; text-align: center; }
         .modal-fondo { position: fixed; inset: 0; background: rgba(0,0,0,.35); display: flex; align-items: flex-start; justify-content: center; padding: 50px 16px; z-index: 1000; overflow-y: auto; }
-        .modal { background: var(--fondo); border-radius: 12px; width: 100%; max-width: 640px; padding: 26px 30px; box-shadow: 0 10px 40px rgba(0,0,0,.2); }
+        .modal { background: var(--fondo); border-radius: 8px; width: 100%; max-width: 640px; padding: 26px 30px; box-shadow: 0 10px 40px rgba(0,0,0,.2); }
         .modal h3 { margin: 0 0 12px; font-size: 18px; }
         .modal p { font-size: 14px; margin: 0 0 12px; }
         .modal .resumen { border: 1px solid var(--linea); border-radius: 8px; padding: 12px 16px; background: var(--fondo-hundido); font-size: 14px; line-height: 1.7; margin-bottom: 14px; }
@@ -75,9 +75,9 @@
         @media print {
             @page { size: letter portrait; margin: 14mm; }
             body > .main, .modal-fondo, #navbar-root, nav { display: none !important; }
-            #hoja { display: flex; min-height: 240mm; align-items: center; justify-content: center; text-align: center; color: #1b2430; font-family: Roboto, Arial, sans-serif; }
-            #hoja h1 { font-size: 34px; font-weight: 900; margin: 0 0 10px; }
-            #hoja p { font-size: 13px; color: #5f6670; margin: 0; }
+            #hoja { display: flex; min-height: 240mm; align-items: center; justify-content: center; text-align: center; color: #181817; font-family: Archivo, Arial, sans-serif; }
+            #hoja h1 { font-size: 34px; font-weight: 700; margin: 0 0 10px; }
+            #hoja p { font-size: 13px; color: #62625e; margin: 0; }
         }
     </style>
 </head>
@@ -86,14 +86,14 @@
     <div id="hoja"></div>
 
     <script type="module">
-        import { crearNavbar } from '../../../js/navbar.js?v=20261229-2';
+        import { crearNavbar } from '../../../js/navbar.js?v=20261230-1';
         import '../../../js/dinero-input.js?v=20261028-1';
-        import { fechaLarga, activarSelectoresFecha } from '../../../js/selector-fecha.js?v=20261118-1';
+        import { fechaLarga, activarSelectoresFecha } from '../../../js/selector-fecha.js?v=20261230-1';
         import { isAuthenticated, esAdmin, getCurrentUser, db } from '../../../js/auth.js?v=20261228-1';
-        import { normalizarCorreos, correoValido } from '../../../js/facturacion.js?v=20261228-6';
+        import { normalizarCorreos, correoValido } from '../../../js/facturacion.js?v=20261230-1';
         import { resumenDocumentos, datosDeContrato, depositoDeRenovacion } from '../../../js/nuevos-contratos.js?v=20261214-7';
-        import { CSS_CABECERA, cabeceraExport, nombreArchivo } from '../../../js/export-cabecera.js?v=20261118-4';
-        import { pdfPropuesta, explicacionIncremento } from '../../../js/propuesta-pdf.js?v=20261214-8';
+        import { CSS_CABECERA, cabeceraExport, nombreArchivo } from '../../../js/export-cabecera.js?v=20261230-1';
+        import { pdfPropuesta, explicacionIncremento } from '../../../js/propuesta-pdf.js?v=20261230-1';
         import { doc, getDoc, getDocs, setDoc, writeBatch, collection, query, where, serverTimestamp } from 'https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js';
 
         const app = document.getElementById('app');
@@ -405,21 +405,21 @@
 
             // PDF de la hoja de datos: lo capturado aquí es lo que después se vuelve la carátula del contrato (locales/caratula.html)
             const CSS_CARATULA = `@media print {
-                #hoja.caratula { display: block !important; min-height: 0; text-align: left; font: 10.5px/1.4 Roboto, Arial, sans-serif; color: #1b2430; }
+                #hoja.caratula { display: block !important; min-height: 0; text-align: left; font: 10.5px/1.4 Archivo, Arial, sans-serif; color: #181817; }
                 ${CSS_CABECERA}
-                #hoja.caratula h2 { font-size: 11px; text-transform: uppercase; letter-spacing: .06em; margin: 14px 0 4px; padding-bottom: 3px; border-bottom: 1px solid #dfe3e8; break-after: avoid; }
+                #hoja.caratula h2 { font-size: 11px; text-transform: uppercase; letter-spacing: .06em; margin: 14px 0 4px; padding-bottom: 3px; border-bottom: 1px solid #e2e2df; break-after: avoid; }
                 #hoja.caratula table { width: 100%; border-collapse: collapse; }
-                #hoja.caratula td { padding: 3px 6px; border-bottom: 1px solid #e6e9ee; vertical-align: top; }
-                #hoja.caratula td:first-child { width: 36%; color: #5f6670; }
+                #hoja.caratula td { padding: 3px 6px; border-bottom: 1px solid #e8e8e5; vertical-align: top; }
+                #hoja.caratula td:first-child { width: 36%; color: #62625e; }
                 #hoja.caratula td:last-child { font-weight: 600; white-space: pre-line; }
                 #hoja.caratula tr { break-inside: avoid; }
                 #hoja.caratula table.tsocios { table-layout: fixed; margin-top: 14px; }
-                #hoja.caratula table.tsocios th { text-align: left; vertical-align: bottom; font-size: 8.5px; text-transform: uppercase; letter-spacing: .05em; color: #5f6670; font-weight: 400; padding: 0 6px 3px; border-bottom: 1px solid #dfe3e8; }
-                #hoja.caratula table.tsocios th.ts { width: 36%; font-size: 11px; letter-spacing: .06em; color: #1b2430; font-weight: 700; }
+                #hoja.caratula table.tsocios th { text-align: left; vertical-align: bottom; font-size: 8.5px; text-transform: uppercase; letter-spacing: .05em; color: #62625e; font-weight: 400; padding: 0 6px 3px; border-bottom: 1px solid #e2e2df; }
+                #hoja.caratula table.tsocios th.ts { width: 36%; font-size: 11px; letter-spacing: .06em; color: #181817; font-weight: 700; }
                 #hoja.caratula table.tsocios th:nth-child(2) { width: 27%; }
-                #hoja.caratula table.tsocios .dom { color: #5f6670; font-weight: 400; font-size: 9px; margin-top: 1px; }
-                #hoja.caratula table.tsocios .ph { color: #b4bac3; font-weight: 400; font-size: 9.5px; }
-                #hoja.caratula table.tsocios td { width: auto; color: #1b2430; font-weight: 600; white-space: normal; }
+                #hoja.caratula table.tsocios .dom { color: #62625e; font-weight: 400; font-size: 9px; margin-top: 1px; }
+                #hoja.caratula table.tsocios .ph { color: #b0b0ab; font-weight: 400; font-size: 9.5px; }
+                #hoja.caratula table.tsocios td { width: auto; color: #181817; font-weight: 600; white-space: normal; }
                 #hoja.caratula td.falta { background: #fff7c2; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
                 /* El encabezado con logo se repite en cada hoja (como en la propuesta): va como thead de una tabla que envuelve la hoja */
                 #hoja.caratula table.hoja-tabla { width: 100%; border-collapse: collapse; }
@@ -427,9 +427,9 @@
                 #hoja.caratula table.hoja-tabla > tbody > tr > td, #hoja.caratula table.hoja-tabla > thead > tr > td { width: auto; padding: 0; border: 0; background: none; font: inherit; color: inherit; font-weight: inherit; white-space: normal; }
                 #hoja.caratula table.hoja-tabla > thead .lf-cab { box-sizing: border-box; min-height: 66px; margin-bottom: 14px !important; }
                 /* En la 1.ª hoja el título va a la izquierda, en el renglón del logo; las siguientes hojas solo repiten el logo con su línea */
-                #hoja.caratula .cab-titulo { margin: -80px 0 26px !important; height: 54px; display: flex; flex-direction: column; justify-content: center; font-family: Roboto, Arial, sans-serif; }
-                #hoja.caratula .cab-titulo h1 { margin: 0 0 3px; font-size: 18px; line-height: 1.15; font-weight: 900; color: #1b2430; }
-                #hoja.caratula .cab-titulo p { margin: 0; color: #5f6670; font-size: 10.5px; line-height: 1.35; }
+                #hoja.caratula .cab-titulo { margin: -80px 0 26px !important; height: 54px; display: flex; flex-direction: column; justify-content: center; font-family: Archivo, Arial, sans-serif; }
+                #hoja.caratula .cab-titulo h1 { margin: 0 0 3px; font-size: 18px; line-height: 1.15; font-weight: 700; color: #181817; }
+                #hoja.caratula .cab-titulo p { margin: 0; color: #62625e; font-size: 10.5px; line-height: 1.35; }
             }`;
             function htmlCaratula() {
                 const g = datos(), d = calcular(), moral = g.tipoPersona === 'moral', renov = g.tipoContrato === 'renovacion';

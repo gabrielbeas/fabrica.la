@@ -5,25 +5,25 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="robots" content="noindex, nofollow">
     <title>Factura de GBD - La Fábrica de Chocolate</title>
-    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='16' fill='%231f4e79'/><text x='50' y='64' text-anchor='middle' font-family='Roboto,Arial,sans-serif' font-weight='900' font-size='40' textLength='88' lengthAdjust='spacingAndGlyphs' fill='white'>LFdC</text></svg>">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='16' fill='%23181817'/><text x='50' y='64' text-anchor='middle' font-family='Archivo,Arial,sans-serif' font-weight='900' font-size='40' textLength='88' lengthAdjust='spacingAndGlyphs' fill='white'>LFdC</text></svg>">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=20261006">
     <meta name="apple-mobile-web-app-title" content="LFdC">
-    <link rel="stylesheet" href="../css/panel.css?v=20261204-1">
+    <link rel="stylesheet" href="../css/panel.css?v=20261230-1">
     <style>
         * { box-sizing: border-box; }
         body { font-family: var(--font-sans); background: var(--fondo); color: var(--tinta); margin: 0; }
         .main { max-width: 1300px; margin: 0 auto; padding: 30px 20px 60px; }
         .barra { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 20px; }
-        .barra a { color: var(--accion); text-decoration: none; font-size: 14px; }
-        h1 { font-size: 26px; margin: 0 0 4px; }
+        .barra a { color: var(--accion); text-decoration: underline; text-decoration-color: var(--borde-control); text-underline-offset: 3px; font-size: 14px; }
+        h1 { font-size: 28px; margin: 0 0 4px; }
         .sub { color: var(--tinta-suave); font-size: 14px; margin: 0 0 22px; }
         .btn { font: inherit; font-size: 14px; font-weight: 600; line-height: 20px; padding: 9px 18px; border-radius: var(--radio-sm); border: 1px solid var(--accion); background: var(--accion); color: var(--on-accion); cursor: pointer; }
         .btn:hover:not(:disabled) { background: var(--accion-hover); border-color: var(--accion-hover); }
         .btn:disabled { opacity: .5; cursor: not-allowed; }
         .btn-sec { font: inherit; font-size: 14px; font-weight: 600; line-height: 20px; padding: 9px 16px; border-radius: var(--radio-sm); border: 1px solid var(--borde-control); background: var(--fondo); color: var(--tinta); cursor: pointer; }
         .btn-sec:hover:not(:disabled) { background: var(--fondo-hundido); }
-        .panel { border: 1px solid var(--linea); border-radius: 10px; padding: 20px 22px; margin-bottom: 20px; }
-        .panel h2 { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--accion); margin: 0 0 14px; display: flex; justify-content: space-between; align-items: center; }
+        .panel { border: 1px solid var(--linea); border-radius: 8px; padding: 20px 22px; margin-bottom: 20px; }
+        .panel h2 { font-size: 12px; color: var(--accion); margin: 0 0 14px; display: flex; justify-content: space-between; align-items: center; }
         table { width: 100%; border-collapse: collapse; font-size: 14px; }
         th { text-align: left; font-weight: 600; color: var(--tinta-suave); font-size: 12px; padding: 8px; border-bottom: 1px solid var(--linea); }
         td { padding: 8px; border-bottom: 1px solid var(--fondo-hundido); vertical-align: middle; }
@@ -33,7 +33,7 @@
         .tot td { font-weight: 700; border-top: 1px solid var(--borde-control); border-bottom: none; }
         .avisos { background: var(--atencion-suave); color: var(--atencion); border-radius: var(--radio-sm); padding: 10px 14px; font-size: 13px; margin-top: 14px; }
         .datos { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
-        .datos .k { font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--tinta-suave); margin-bottom: 4px; }
+        .datos .k { font-size: 12px; color: var(--tinta-suave); margin-bottom: 4px; }
         .datos a { color: var(--tinta); }
         .campos { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 20px; margin-top: 16px; }
         .campos label { display: block; font-size: 12px; color: var(--tinta-suave); margin-bottom: 4px; }
@@ -44,13 +44,13 @@
         .e-pagado { background: var(--exito); color: var(--fondo); } select.estado option { background: var(--fondo); color: var(--tinta); } .e-tarde { background: var(--peligro-suave); color: var(--peligro); } .e-gracia { background: var(--accion-suave); color: var(--accion); }
         .ok { color: var(--exito); } .err { color: var(--peligro); }
         .tarjetas { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 18px; }
-        .tarjeta { border: 1px solid var(--linea); border-radius: 10px; padding: 14px 16px; }
-        .tarjeta .et { font-size: 12px; color: var(--tinta-suave); text-transform: uppercase; letter-spacing: .04em; }
-        .tarjeta .val { font-size: 22px; font-weight: 700; margin-top: 6px; font-variant-numeric: tabular-nums; font-family: var(--font-mono); }
+        .tarjeta { border: 1px solid var(--linea); border-radius: 8px; padding: 14px 16px; }
+        .tarjeta .et { font-size: 12px; color: var(--tinta-suave); }
+        .tarjeta .val { font-size: 24px; font-weight: 700; margin-top: 6px; font-variant-numeric: tabular-nums; font-family: var(--font-mono); }
         .tarjeta .det { font-size: 12px; color: var(--tinta-suave); margin-top: 4px; }
         .graf svg { width: 100%; height: auto; display: block; }
-        .graf svg text { font-size: 11px; fill: var(--tinta-suave); font-family: var(--font-sans); }
-        .graf .barra { fill: var(--accion); } .graf g.b:hover .barra { fill: #2f6fa8; }
+        .graf svg text { font-size: 12px; fill: var(--tinta-suave); font-family: var(--font-sans); }
+        .graf .barra { fill: var(--accion); } .graf g.b:hover .barra { fill: #3d3d3a; }
         .graf .hit { fill: transparent; }
         .anios { font-size: 13px; color: var(--tinta-suave); margin-top: 10px; display: flex; flex-wrap: wrap; gap: 6px 22px; }
         .anios b { color: var(--tinta); font-family: var(--font-mono); font-weight: 600; }
@@ -67,11 +67,11 @@
     <div class="main" id="app"><p style="color:var(--tinta-tenue)">Cargando...</p></div>
 
     <script type="module">
-        import { crearNavbar } from '../../../js/navbar.js?v=20261229-2';
+        import { crearNavbar } from '../../../js/navbar.js?v=20261230-1';
         import '../../../js/dinero-input.js?v=20261028-1';
         import { isAuthenticated, esAdmin, getCurrentUser, db } from '../../../js/auth.js?v=20261228-1';
         import { doc, getDoc, getDocs, collection, query, where, updateDoc, serverTimestamp } from 'https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js';
-        import { ESTADOS, opcionesEstado, mesTxt, dinero, esc, r2, ordenLocales, rentaDelMes, contratoEnMes, calcGBD, conceptoGBDTxt, normalizarCorreos, correoValido } from '../../../js/facturacion.js?v=20261228-6';
+        import { ESTADOS, opcionesEstado, mesTxt, dinero, esc, r2, ordenLocales, rentaDelMes, contratoEnMes, calcGBD, conceptoGBDTxt, normalizarCorreos, correoValido } from '../../../js/facturacion.js?v=20261230-1';
 
         const app = document.getElementById('app');
         const params = new URLSearchParams(location.search);
@@ -215,13 +215,13 @@
             const ticks = Array.from({ length: Math.round(tope / paso) + 1 }, (_, i) => i * paso);
             const miles = v => (v >= 1000 ? `${+(v / 1000).toFixed(0)} mil` : String(v));
             const svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Pagos recibidos por mes">
-                ${ticks.map(t => `<line x1="${izq}" x2="${W}" y1="${y(t)}" y2="${y(t)}" stroke="#e4e8ec"/><text x="${izq - 8}" y="${y(t) + 4}" text-anchor="end">${miles(t)}</text>`).join('')}
+                ${ticks.map(t => `<line x1="${izq}" x2="${W}" y1="${y(t)}" y2="${y(t)}" stroke="#e2e2df"/><text x="${izq - 8}" y="${y(t) + 4}" text-anchor="end">${miles(t)}</text>`).join('')}
                 ${meses.map((m, i) => {
                     const v = sumaMes(m), x = izq + i * ancho + (ancho - barra) / 2, top = y(v);
                     const det = (porMes[m] || []).map(p => `${fechaCorta(p.fecha)}: ${dinero(p.importe)}${p.nota ? ` (${p.nota})` : ''}`).join('\n');
                     return `<g class="b"><title>${esc(`${MESES_C[+m.slice(5) - 1]} ${m.slice(0, 4)}: ${v ? dinero(v) : 'sin pago'}${det ? '\n' + det : ''}`)}</title>
                         <rect class="hit" x="${izq + i * ancho}" y="${arriba}" width="${ancho}" height="${H - abajo - arriba}"/>
-                        ${v ? `<rect class="barra" x="${x}" y="${top}" width="${barra}" height="${H - abajo - top}" rx="2"/>` : `<line x1="${x}" x2="${x + barra}" y1="${H - abajo - 1}" y2="${H - abajo - 1}" stroke="#d08a1e" stroke-width="2"/>`}
+                        ${v ? `<rect class="barra" x="${x}" y="${top}" width="${barra}" height="${H - abajo - top}" rx="2"/>` : `<line x1="${x}" x2="${x + barra}" y1="${H - abajo - 1}" y2="${H - abajo - 1}" stroke="#b87514" stroke-width="2"/>`}
                         ${i % cada === 0 || i === meses.length - 1 ? `<text x="${izq + i * ancho + (i === meses.length - 1 ? ancho : ancho / 2)}" y="${H - 8}" text-anchor="${i === meses.length - 1 ? 'end' : 'middle'}">${MESES_C[+m.slice(5) - 1]} ${m.slice(2, 4)}</text>` : ''}</g>`;
                 }).join('')}
             </svg>`;

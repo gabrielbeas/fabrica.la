@@ -5,15 +5,15 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="robots" content="noindex, nofollow">
     <title>Reportes - La Fábrica de Chocolate</title>
-    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='16' fill='%231f4e79'/><text x='50' y='64' text-anchor='middle' font-family='Roboto,Arial,sans-serif' font-weight='900' font-size='40' textLength='88' lengthAdjust='spacingAndGlyphs' fill='white'>LFdC</text></svg>">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='16' fill='%23181817'/><text x='50' y='64' text-anchor='middle' font-family='Archivo,Arial,sans-serif' font-weight='900' font-size='40' textLength='88' lengthAdjust='spacingAndGlyphs' fill='white'>LFdC</text></svg>">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=20261006">
     <meta name="apple-mobile-web-app-title" content="LFdC">
-    <link rel="stylesheet" href="../css/panel.css?v=20261204-1">
+    <link rel="stylesheet" href="../css/panel.css?v=20261230-1">
     <style>
         /* Solo lo propio de Reportes; lo demás viene de panel.css (sistema «Panel LFdC») */
         body { margin: 0; background: var(--fondo); color: var(--tinta); font-family: var(--font-sans); font-size: 15px; line-height: 22px; }
         .main { max-width: 1300px; margin: 0 auto; padding: 30px 20px 60px; }
-        h1 { font-size: 26px; margin: 0 0 4px; }
+        h1 { font-size: 28px; margin: 0 0 4px; }
         h2 { font-size: 16px; margin: 34px 0 12px; }
         .sub { color: var(--tinta-suave); font-size: 14px; margin: 0; }
         .cabeza { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; flex-wrap: wrap; margin-bottom: 20px; }
@@ -24,36 +24,36 @@
         .anios button[aria-pressed="true"] { background: var(--accion); color: var(--fondo); font-weight: 700; }
 
         .tarjetas { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px; }
-        .tarjeta { border: 1px solid var(--linea); border-radius: 10px; padding: 14px 16px; }
-        .tarjeta .et { font-size: 12px; color: var(--tinta-suave); text-transform: uppercase; letter-spacing: .04em; }
-        .tarjeta .val { font-size: 23px; font-weight: 700; margin-top: 6px; font-variant-numeric: tabular-nums; }
+        .tarjeta { border: 1px solid var(--linea); border-radius: 8px; padding: 14px 16px; }
+        .tarjeta .et { font-size: 12px; color: var(--tinta-suave); }
+        .tarjeta .val { font-size: 24px; font-weight: 700; margin-top: 6px; font-variant-numeric: tabular-nums; }
         .tarjeta .det { font-size: 12px; color: var(--tinta-suave); margin-top: 4px; line-height: 17px; }
         .tarjeta.alerta .val { color: var(--peligro); }
         .sube { color: var(--exito); font-weight: 700; } .baja { color: var(--peligro); font-weight: 700; }
 
-        .grafica { border: 1px solid var(--linea); border-radius: 10px; padding: 14px 16px 10px; }
+        .grafica { border: 1px solid var(--linea); border-radius: 8px; padding: 14px 16px 10px; }
         .leyenda { display: flex; gap: 16px; flex-wrap: wrap; font-size: 12px; color: var(--tinta-suave); margin: 0 0 12px; }
         .leyenda i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; }
         .lienzo { position: relative; height: 240px; margin: 8px 0 26px 58px; }
         .rejilla { position: absolute; left: 0; right: 0; border-top: 1px solid var(--linea); }
-        .rejilla span { position: absolute; right: calc(100% + 8px); top: -8px; font-size: 11px; line-height: 16px; color: var(--tinta-suave); white-space: nowrap; }
+        .rejilla span { position: absolute; right: calc(100% + 8px); top: -8px; font-size: 12px; line-height: 16px; color: var(--tinta-suave); white-space: nowrap; }
         .columnas { position: absolute; inset: 0; display: flex; align-items: stretch; }
         .col { flex: 1 1 0; min-width: 0; position: relative; display: flex; align-items: flex-end; justify-content: center; gap: 2px; padding: 0 3%; }
-        .col:hover, .col:focus-visible { background: rgba(31, 78, 121, .07); outline: none; }
+        .col:hover, .col:focus-visible { background: rgba(24, 24, 23, .07); outline: none; }
         .col b { display: block; flex: 1 1 0; max-width: 26px; border-radius: 4px 4px 0 0; }
-        .col em { position: absolute; top: 100%; left: 50%; transform: translateX(-50%); margin-top: 6px; font-style: normal; font-size: 11px; line-height: 16px; color: var(--tinta-suave); white-space: nowrap; }
+        .col em { position: absolute; top: 100%; left: 50%; transform: translateX(-50%); margin-top: 6px; font-style: normal; font-size: 12px; line-height: 16px; color: var(--tinta-suave); white-space: nowrap; }
         .lienzo.fina .col { padding: 0 1px; }
-        .globo { position: fixed; z-index: 30; pointer-events: none; background: var(--fondo-elevado); border: 1px solid var(--linea); box-shadow: 0 6px 20px rgba(27, 36, 48, .14); border-radius: var(--radio-md); padding: 8px 12px; font-size: 12px; line-height: 18px; min-width: 170px; }
+        .globo { position: fixed; z-index: 30; pointer-events: none; background: var(--fondo-elevado); border: 1px solid var(--linea); box-shadow: 0 6px 20px rgba(24, 24, 23, .14); border-radius: var(--radio-md); padding: 8px 12px; font-size: 12px; line-height: 18px; min-width: 170px; }
         .globo strong { display: block; margin-bottom: 2px; }
         .globo div { display: flex; justify-content: space-between; gap: 14px; font-variant-numeric: tabular-nums; }
         .globo i { display: inline-block; width: 8px; height: 8px; border-radius: 2px; margin-right: 6px; }
         details { margin-top: 4px; font-size: 13px; }
         summary { cursor: pointer; color: var(--accion); }
 
-        .tabla-wrap { overflow-x: auto; border: 1px solid var(--linea); border-radius: 10px; }
+        .tabla-wrap { overflow-x: auto; border: 1px solid var(--linea); border-radius: 8px; }
         details .tabla-wrap { margin-top: 8px; }
         table.rp { width: 100%; border-collapse: collapse; font-size: 13px; }
-        table.rp th { text-align: left; font-size: 11px; font-weight: 700; color: var(--tinta-suave); text-transform: uppercase; letter-spacing: .04em; padding: 9px 10px; background: var(--fondo-hundido); border-bottom: 1px solid var(--linea); white-space: nowrap; }
+        table.rp th { text-align: left; font-size: 12px; font-weight: 700; color: var(--tinta-suave); padding: 9px 10px; background: var(--fondo-hundido); border-bottom: 1px solid var(--linea); white-space: nowrap; }
         table.rp th button { font: inherit; text-transform: inherit; letter-spacing: inherit; color: inherit; background: none; border: none; padding: 0; cursor: pointer; }
         table.rp th button:hover { color: var(--accion); }
         table.rp td { padding: 8px 10px; border-bottom: 1px solid var(--fondo-hundido); }
@@ -65,13 +65,13 @@
         .listas { display: grid; grid-template-columns: repeat(auto-fit, minmax(330px, 1fr)); gap: 14px; margin-top: 14px; }
         .lista h3 { font-size: 13px; margin: 0 0 6px; }
         .lista .tabla-wrap td:first-child { white-space: normal; }
-        .nada { color: var(--tinta-suave); font-size: 13px; border: 1px solid var(--linea); border-radius: 10px; padding: 14px 16px; }
+        .nada { color: var(--tinta-suave); font-size: 13px; border: 1px solid var(--linea); border-radius: 8px; padding: 14px 16px; }
         .cargando { color: var(--tinta-suave); text-align: center; padding: 40px 16px; }
         .err { color: var(--peligro); }
         .pie { color: var(--tinta-suave); font-size: 13px; margin-top: 22px; }
         @media (max-width: 700px) {
             .lienzo { height: 190px; margin-left: 48px; }
-            .col em { font-size: 9px; }
+            .col em { font-size: 12px; }
             .col { padding: 0 1px; gap: 1px; }
             .listas { grid-template-columns: 1fr; }
             .anios button { padding: 6px 10px; font-size: 13px; }
@@ -82,15 +82,15 @@
     <div class="main" id="app"><div class="cargando">Cargando...</div></div>
 
     <script type="module">
-        import { crearNavbar } from '../../../js/navbar.js?v=20261229-2';
+        import { crearNavbar } from '../../../js/navbar.js?v=20261230-1';
         import { isAuthenticated, esAdmin, db, basePath } from '../../../js/auth.js?v=20261228-1';
-        import { ESTADOS, dinero, esc, r2, totalesFactura, calcGBD, cargarConfigGeneral, contratoEnMes, rentaDelMes } from '../../../js/facturacion.js?v=20261228-6';
+        import { ESTADOS, dinero, esc, r2, totalesFactura, calcGBD, cargarConfigGeneral, contratoEnMes, rentaDelMes } from '../../../js/facturacion.js?v=20261230-1';
         import { cuentaDeposito } from '../../../js/depositos.js?v=20261112-1';
         import { collection, getDocs } from 'https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js';
 
         const app = document.getElementById('app');
         const MESES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
-        const COLOR = { actual: '#3a7abf', anterior: '#b8bfc8', cobrado: '#2e7d32', gbd: '#8a5bb0' };
+        const COLOR = { actual: '#181817', anterior: '#b9b9b5', cobrado: '#2e7d32', gbd: '#6a4ce2' };
         const hoy = new Date();
         const hoyISO = new Date(hoy.getTime() - hoy.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
         const mesHoy = hoyISO.slice(0, 7);
@@ -391,7 +391,7 @@
             const renta = r2(activos.reduce((s, c) => s + rentaDelMes(c, mesHoy).renta, 0));
             const depositos = activos.map(c => ({ c, saldo: cuentaDeposito(c).saldo })).filter(x => x.saldo > 0.005).sort((a, b) => b.saldo - a.saldo);
             const vencidas = filas.filter(f => f.vencida);
-            const link = c => `<a href="${basePath()}locales/caratula.html?id=${encodeURIComponent(c.id)}">${esc(c.razonSocial || c.id)}</a><div style="font-size:11px;color:var(--tinta-suave)">Locales ${esc((c.locales || []).join(', '))}</div>`;
+            const link = c => `<a href="${basePath()}locales/caratula.html?id=${encodeURIComponent(c.id)}">${esc(c.razonSocial || c.id)}</a><div style="font-size:12px;color:var(--tinta-suave)">Locales ${esc((c.locales || []).join(', '))}</div>`;
             const proximos = (campo, dias) => activos.filter(c => esFecha(c[campo]) && diasHasta(c[campo]) <= dias).sort((a, b) => a[campo].localeCompare(b[campo]));
             const cuando = f => { const d = diasHasta(f); return d < 0 ? `<span class="rojo">hace ${-d} días</span>` : d === 0 ? 'hoy' : `en ${d} días`; };
             const lista = (titulo, cabeza, filasHtml, vacio) => `<div class="lista"><h3>${titulo}</h3>${filasHtml.length

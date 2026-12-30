@@ -5,19 +5,19 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="robots" content="noindex, nofollow">
     <title>Tesorería - La Fábrica de Chocolate</title>
-    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='16' fill='%231f4e79'/><text x='50' y='64' text-anchor='middle' font-family='Roboto,Arial,sans-serif' font-weight='900' font-size='40' textLength='88' lengthAdjust='spacingAndGlyphs' fill='white'>LFdC</text></svg>">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='16' fill='%23181817'/><text x='50' y='64' text-anchor='middle' font-family='Archivo,Arial,sans-serif' font-weight='900' font-size='40' textLength='88' lengthAdjust='spacingAndGlyphs' fill='white'>LFdC</text></svg>">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=20261006">
     <meta name="apple-mobile-web-app-title" content="LFdC">
-    <link rel="stylesheet" href="../css/panel.css?v=20261204-1">
+    <link rel="stylesheet" href="../css/panel.css?v=20261230-1">
     <style>
         * { box-sizing: border-box; }
         body { font-family: var(--font-sans); background: var(--fondo); color: var(--tinta); margin: 0; }
         .main { max-width: 1300px; margin: 0 auto; padding: 24px 28px 60px; --alto-teso: 114px; }
-        .proto { background: var(--ambar-suave); border-radius: 10px; padding: 10px 14px; font-size: 13px; margin-bottom: 18px; }
+        .proto { background: var(--ambar-suave); border-radius: 8px; padding: 10px 14px; font-size: 13px; margin-bottom: 18px; }
         /* Barra de Tesorería: filas «Cuentas» y «Reportes», fija bajo las pestañas del panel */
         .teso-fija { position: sticky; top: var(--alto-pestanas, 0px); z-index: 10; background: #fff; padding: 8px 0 0; margin-bottom: 20px; }
-        .teso-barra { border: 1px solid var(--linea); border-radius: 10px; overflow: hidden; background: #fff; }
-        .teso-fija.pegada .teso-barra { box-shadow: 0 8px 18px -10px rgba(27, 36, 48, .35); }
+        .teso-barra { border: 1px solid var(--linea); border-radius: 8px; overflow: hidden; background: #fff; }
+        .teso-fija.pegada .teso-barra { box-shadow: 0 8px 18px -10px rgba(24, 24, 23, .35); }
         .teso-fila { display: flex; height: 62px; }
         .teso-fila + .teso-fila { height: 42px; border-top: 1px solid var(--linea); }
         .teso-fila h2 { flex: none; width: 108px; margin: 0; padding: 0 16px; display: flex; align-items: center; font-size: 14px; font-weight: 700; background: var(--fondo-hundido); border-right: 1px solid var(--linea); }
@@ -28,8 +28,8 @@
         .teso-des button:focus-visible { outline: 2px solid var(--accion); outline-offset: -3px; }
         .teso-des .cta-b { flex: 1 0 142px; padding: 0 16px; }
         .teso-des .cta-b:last-child { border-right: 0; }
-        .teso-des .cta-b small { display: block; font-size: 12.5px; line-height: 18px; font-weight: 500; color: var(--tinta-suave); }
-        .teso-des .cta-b .num { display: block; font-size: 15.5px; line-height: 22px; font-weight: 700; }
+        .teso-des .cta-b small { display: block; font-size: 13px; line-height: 18px; font-weight: 500; color: var(--tinta-suave); }
+        .teso-des .cta-b .num { display: block; font-size: 15px; line-height: 22px; font-weight: 700; }
         .teso-des .fin { margin-left: auto; border-right: 0; border-left: 1px solid var(--linea); }
         .teso-des button.act, .teso-des button.act small { color: var(--accion); }
         .teso-des button.act { background: var(--accion-suave); }
@@ -47,14 +47,14 @@
         .btn-sec { font: inherit; font-size: 14px; font-weight: 600; line-height: 20px; padding: 9px 16px; border-radius: var(--radio-sm); border: 1px solid var(--borde-control); background: var(--fondo); color: var(--tinta); cursor: pointer; }
         .btn-sec:hover:not(:disabled) { background: var(--fondo-hundido); }
         /* Cabecera */
-        h1 { font-size: 26px; margin: 0 0 14px; font-weight: 900; }
+        h1 { font-size: 28px; margin: 0 0 14px; font-weight: 700; }
         .tabs { display: flex; gap: 6px; border-bottom: 1px solid var(--linea); margin-bottom: 16px; }
         .tab { background: none; border: none; padding: 10px 16px; font: inherit; font-size: 14px; color: var(--tinta-suave); cursor: pointer; border-bottom: 3px solid transparent; margin-bottom: -1px; }
         .tab.act { color: var(--accion); font-weight: 600; border-bottom-color: var(--accion); }
         /* Movimientos */
         .caja { border: 1px solid var(--linea); border-radius: 12px; padding: 16px 18px; }
         .cab-mov { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
-        .cab-mov h3 { margin: 0; font-size: 17px; font-weight: 900; }
+        .cab-mov h3 { margin: 0; font-size: 18px; font-weight: 700; }
         .barra { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
         .barra input[type=search], .barra select { font: inherit; font-size: 13px; padding: 8px 10px; border: 1px solid var(--borde-control); border-radius: var(--radio-sm); background: #fff; color: var(--tinta); }
         .barra input[type=search] { width: 190px; }
@@ -69,12 +69,12 @@
         .tabla-wrap.princ thead th { position: sticky; top: calc(var(--alto-pestanas, 0px) + var(--alto-teso) - 3px); background: #fff; z-index: 3; box-shadow: inset 0 -1px 0 var(--linea); }
         .tabla-wrap.princ.interna thead th { top: 0; }
         table { width: 100%; border-collapse: collapse; font-size: 14px; min-width: 0; }
-        th { text-align: left; font-weight: 600; color: var(--tinta-suave); font-size: 12px; text-transform: uppercase; letter-spacing: .03em; padding: 10px 12px; border-bottom: 1px solid var(--linea); white-space: nowrap; user-select: none; }
+        th { text-align: left; font-weight: 600; color: var(--tinta-suave); font-size: 12px; padding: 10px 12px; border-bottom: 1px solid var(--linea); white-space: nowrap; user-select: none; }
         th.ord { cursor: pointer; }
         .lin-top.cta.cta-sel { font-weight: 700; color: var(--accion); }
         th.ord:hover { color: var(--tinta); }
         th.ord.act { color: var(--accion); }
-        th .flecha { font-size: 9px; margin-left: 5px; opacity: .35; letter-spacing: -1px; }
+        th .flecha { font-size: 12px; margin-left: 5px; opacity: .35; letter-spacing: -1px; }
         th.ord.act .flecha { opacity: 1; }
         th.th-ban { padding-left: 6px; padding-right: 4px; white-space: nowrap; }
         th.th-ban .th-flag svg { width: 12px; height: 12px; vertical-align: -1px; }
@@ -89,7 +89,7 @@
         .ingreso { color: var(--exito); }
         .rev { width: 20px; height: 20px; border-radius: 50%; border: 1.5px solid var(--borde-control); background: #fff; cursor: pointer; padding: 0; display: inline-flex; align-items: center; justify-content: center; color: transparent; font-size: 12px; line-height: 1; }
         .rev.si { background: var(--exito); border-color: var(--exito); color: #fff; }
-        .etq { display: inline-block; background: var(--fondo-hundido); border-radius: 10px; padding: 1px 8px; font-size: 12px; color: var(--tinta-suave); margin-right: 4px; }
+        .etq { display: inline-block; background: var(--fondo-hundido); border-radius: 8px; padding: 1px 8px; font-size: 12px; color: var(--tinta-suave); margin-right: 4px; }
         .sin { color: var(--peligro); font-size: 13px; }
         .vacio { text-align: center; color: var(--tinta-suave); padding: 36px; }
         .banda { background: none; border: none; color: var(--borde-control); cursor: pointer; padding: 2px; display: inline-flex; }
@@ -98,15 +98,15 @@
         .banda.on svg { fill: currentColor; }
         tr.mov:hover .banda:not(.on) { color: var(--tinta-suave); }
         tr.mov { cursor: pointer; }
-        .mod-fondo { position: fixed; inset: 0; background: rgba(27,36,48,.45); display: flex; align-items: flex-start; justify-content: center; padding: 36px 16px; overflow: auto; z-index: 1000; }
-        .mod { background: #fff; border-radius: 14px; width: 100%; max-width: 760px; box-shadow: 0 20px 60px rgba(0,0,0,.25); }
+        .mod-fondo { position: fixed; inset: 0; background: rgba(24, 24, 23,.45); display: flex; align-items: flex-start; justify-content: center; padding: 36px 16px; overflow: auto; z-index: 1000; }
+        .mod { background: #fff; border-radius: 8px; width: 100%; max-width: 760px; box-shadow: 0 20px 60px rgba(0,0,0,.25); }
         .mod-cab { display: flex; justify-content: space-between; align-items: center; padding: 18px 26px; border-bottom: 1px solid var(--linea); }
-        .mod-cab h2 { margin: 0; font-size: 20px; font-weight: 900; }
-        .mod-x { background: var(--fondo-hundido); border: none; border-radius: 50%; width: 32px; height: 32px; font-size: 20px; cursor: pointer; color: var(--tinta-suave); line-height: 1; }
+        .mod-cab h2 { margin: 0; font-size: 18px; font-weight: 700; }
+        .mod-x { background: var(--fondo-hundido); border: none; border-radius: 50%; width: 32px; height: 32px; font-size: 18px; cursor: pointer; color: var(--tinta-suave); line-height: 1; }
         .mod-cuerpo { padding: 20px 26px; }
         .mod-pie { display: flex; justify-content: flex-end; gap: 10px; padding: 14px 26px; border-top: 1px solid var(--linea); }
         .mod-fila-top { display: flex; gap: 12px; align-items: flex-end; padding-bottom: 16px; margin-bottom: 16px; border-bottom: 1px solid var(--linea); flex-wrap: wrap; }
-        .mod-ico { width: 44px; height: 44px; border: 1px solid var(--linea); border-radius: 10px; background: #fff; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
+        .mod-ico { width: 44px; height: 44px; border: 1px solid var(--linea); border-radius: 8px; background: #fff; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
         .mod-ico .rev { pointer-events: none; }
         .mod-ico.banda { padding: 0; }
         .mod-ico.banda svg { width: 18px; height: 18px; }
@@ -139,9 +139,9 @@
         .cfg-top { display: flex; align-items: center; gap: 16px; margin-bottom: 8px; }
         .cfg-sec { margin-bottom: 22px; }
         .cfg-cab { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
-        .cfg-cab h2 { margin: 0; font-size: 18px; font-weight: 900; }
+        .cfg-cab h2 { margin: 0; font-size: 18px; font-weight: 700; }
         .tag-grid { display: flex; flex-wrap: wrap; gap: 8px; }
-        .tag { background: var(--fondo-hundido); border: none; border-radius: var(--radio-sm); padding: 6px 14px; font: inherit; font-size: 12px; text-transform: uppercase; letter-spacing: .02em; color: var(--tinta); cursor: pointer; }
+        .tag { background: var(--fondo-hundido); border: none; border-radius: var(--radio-sm); padding: 6px 14px; font: inherit; font-size: 12px; letter-spacing: .02em; color: var(--tinta); cursor: pointer; }
         .tag:hover { background: var(--accion-suave); color: var(--accion); }
         .tabla-cfg { table-layout: auto; }
         .tabla-cfg tr.fila-cfg { cursor: pointer; }
@@ -159,7 +159,7 @@
         .combo-vacio { padding: 10px 12px; font-size: 13px; color: var(--tinta-suave); }
         .sync { position: fixed; right: 18px; bottom: 14px; background: #fff; border: 1px solid var(--linea); border-radius: 20px; padding: 6px 14px; font-size: 12px; color: var(--tinta-suave); box-shadow: 0 4px 14px rgba(0,0,0,.12); z-index: 900; }
         .sync.err { color: var(--peligro); border-color: var(--peligro); }
-        td.numm { color: var(--tinta-tenue, #9aa2ad); text-align: right; font-variant-numeric: tabular-nums; font-size: 12px; }
+        td.numm { color: var(--tinta-tenue, #9a9a95); text-align: right; font-variant-numeric: tabular-nums; font-size: 12px; }
         .cfg-sec[hidden] { display: none; }
         .grp-fila td { background: var(--fondo-hundido); cursor: pointer; }
         .grp-cnt { color: var(--tinta-suave); font-size: 13px; margin-left: 10px; }
@@ -170,7 +170,7 @@
         .dash { display: flex; flex-direction: column; gap: 16px; }
         .kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
         .kpi { border: 1px solid var(--linea); border-radius: 12px; padding: 16px 18px; display: flex; flex-direction: column; gap: 4px; }
-        .kpi-t { font-size: 12px; color: var(--tinta-suave); text-transform: uppercase; letter-spacing: .03em; font-weight: 600; }
+        .kpi-t { font-size: 12px; color: var(--tinta-suave); font-weight: 600; }
         .kpi-v { font-size: 24px; font-weight: 700; }
         .kpi small { font-size: 12px; color: var(--tinta-suave); }
         .kpi small.bien { color: var(--exito); }
@@ -197,7 +197,7 @@
         .bar-fila.subsub .bar-pista { height: 7px; }
         .dona-caja .dona2 { width: 190px; height: 190px; }
         .bar-fila .punto { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 7px; vertical-align: 0; }
-        .bar-n .sub-padre { display: block; font-size: 11px; color: var(--tinta-suave); margin-left: 16px; overflow: hidden; text-overflow: ellipsis; }
+        .bar-n .sub-padre { display: block; font-size: 12px; color: var(--tinta-suave); margin-left: 16px; overflow: hidden; text-overflow: ellipsis; }
         .dona-caja { display: flex; gap: 22px; align-items: center; }
         .dona-caja .dona { width: 170px; height: 170px; flex: none; }
         .dona-lista { flex: 1; min-width: 0; }
@@ -218,20 +218,20 @@
         .m-pill { position: relative; display: flex; align-items: center; height: 46px; border: 1px solid var(--linea); border-radius: 26px; background: #fff; box-shadow: 0 2px 8px rgba(0,0,0,.08); padding: 0 6px 0 8px; }
         .m-nuevo, .m-menu-b { background: none; border: none; font: inherit; color: var(--tinta); cursor: pointer; }
         .m-nuevo { display: flex; align-items: center; gap: 8px; font-weight: 600; font-size: 15px; padding: 0 10px 0 2px; }
-        .m-mas { display: inline-flex; width: 30px; height: 30px; border-radius: 50%; background: var(--tinta); color: #fff; align-items: center; justify-content: center; font-size: 20px; line-height: 1; padding-bottom: 2px; }
-        .m-menu-b { font-size: 22px; padding: 0 10px; }
+        .m-mas { display: inline-flex; width: 30px; height: 30px; border-radius: 50%; background: var(--tinta); color: #fff; align-items: center; justify-content: center; font-size: 18px; line-height: 1; padding-bottom: 2px; }
+        .m-menu-b { font-size: 24px; padding: 0 10px; }
         .m-menu { position: absolute; right: 0; top: 52px; min-width: 190px; background: #fff; border: 1px solid var(--linea); border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,.18); z-index: 30; overflow: hidden; }
         .m-menu[hidden] { display: none; }
         .m-menu button { display: block; width: 100%; text-align: left; background: none; border: none; padding: 13px 16px; font: inherit; font-size: 15px; cursor: pointer; }
         .m-menu button:hover { background: var(--fondo-hundido); }
-        .m-tit { font-size: 26px; font-weight: 900; margin: 0 0 6px; }
-        .m-saldo { font-size: 36px; font-weight: 700; }
+        .m-tit { font-size: 28px; font-weight: 700; margin: 0 0 6px; }
+        .m-saldo { font-size: 28px; font-weight: 700; }
         .m-sub { color: var(--tinta-suave); font-size: 14px; margin-top: 4px; }
         .m-chips { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 8px; }
         .m-chips { scrollbar-width: none; }
         .m-chips::-webkit-scrollbar { display: none; }
         .m-chips .chip { white-space: nowrap; flex: none; }
-        .m-h2 { font-size: 22px; font-weight: 400; margin: 18px 0 12px; }
+        .m-h2 { font-size: 24px; font-weight: 400; margin: 18px 0 12px; }
         .m-busca { display: flex; align-items: center; gap: 12px; }
         .m-busca input { flex: 1; min-width: 0; font: inherit; font-size: 15px; padding: 13px 16px; border: 1px solid var(--linea); border-radius: 24px; background: var(--fondo-hundido); }
         .m-filtro { background: none; border: none; font-size: 24px; color: var(--accion); cursor: pointer; padding: 4px 6px; }
@@ -269,7 +269,7 @@
         tr.fila-total td b { font-weight: 700; }
         tr.mov.excl td { color: var(--tinta-suave); }
         .tabla-wrap.sin-rev th:nth-child(5), .tabla-wrap.sin-rev td:nth-child(5), .tabla-wrap.sin-rev col[data-k="rev"] { display: none; }
-        .marca-excl { font-size: 11px; color: var(--tinta-suave); border: 1px solid #d5dbe3; border-radius: 10px; padding: 0 6px; white-space: nowrap; }
+        .marca-excl { font-size: 12px; color: var(--tinta-suave); border: 1px solid #e2e2df; border-radius: 8px; padding: 0 6px; white-space: nowrap; }
         .flecha-mes { display: inline-block; width: 14px; color: var(--tinta-suave); }
     </style>
 </head>
@@ -277,10 +277,10 @@
     <div class="main" id="app"><div style="color:var(--tinta-suave);padding:40px 0;text-align:center">Cargando...</div></div>
 
     <script type="module">
-        import { crearNavbar } from '../../../js/navbar.js?v=20261229-2';
-        import { CSS_CABECERA, cabeceraExport, nombreArchivo, cssDoc, MARGEN_VERTICAL, MARGEN_HORIZONTAL } from '../../../js/export-cabecera.js?v=20261118-4';
+        import { crearNavbar } from '../../../js/navbar.js?v=20261230-1';
+        import { CSS_CABECERA, cabeceraExport, nombreArchivo, cssDoc, MARGEN_VERTICAL, MARGEN_HORIZONTAL } from '../../../js/export-cabecera.js?v=20261230-1';
         import '../../../js/dinero-input.js?v=20261028-1';
-        import { selectorFecha } from '../../../js/selector-fecha.js?v=20261118-1';
+        import { selectorFecha } from '../../../js/selector-fecha.js?v=20261230-1';
         import { isAuthenticated, esAdmin, getCurrentUser, db, basePath } from '../../../js/auth.js?v=20261228-1';
         import { collection, getDocs, doc, getDoc, writeBatch, serverTimestamp } from 'https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js';
         import { cuentaDeposito } from '../../../js/depositos.js?v=20261112-1';
@@ -430,7 +430,7 @@
             return new Promise(resuelve => {
                 const nCat = new Set(local.movs.map(m => m.categoria).filter(Boolean)).size, nBen = new Set(local.movs.map(m => m.beneficiario).filter(Boolean)).size;
                 app.innerHTML = '<div style="max-width:640px;margin:60px auto;border:1px solid var(--linea);border-radius:12px;padding:26px 30px">'
-                    + '<h1 style="margin:0 0 8px;font-size:22px">Pasar tus datos a Firestore</h1>'
+                    + '<h1 style="margin:0 0 8px;font-size:24px">Pasar tus datos a Firestore</h1>'
                     + '<p style="color:var(--tinta-suave);font-size:14px;margin:0 0 16px">Encontré datos de la versión de prueba guardados en este navegador y Tesorería todavía está vacía en Firestore.</p>'
                     + '<ul style="font-size:14px;line-height:1.7;margin:0 0 18px;padding-left:20px"><li><strong>' + (local.cuentas || []).length + '</strong> cuentas</li><li><strong>' + local.movs.length.toLocaleString('es-MX') + '</strong> movimientos</li><li><strong>' + nCat + '</strong> categorías y <strong>' + nBen + '</strong> beneficiarios en uso</li></ul>'
                     + '<p style="font-size:13px;color:var(--tinta-suave);margin:0 0 18px">Se copian a Firestore tal cual están. La copia del navegador no se borra: queda como respaldo con otro nombre.</p>'
@@ -928,7 +928,7 @@
                 [...filtro.origenes].forEach(o => { if (!origenes.includes(o)) filtro.origenes.delete(o); });
                 const lista = filasRep(rep), ini = hayFiltroRep(rep) ? 0 : rep.inicial(), total = Math.round((sumaRep(lista) + ini) * 100) / 100;
                 const fechas = FECHAS_REP.concat([...new Set(base.map(m => m.fecha.slice(0, 4)))].sort().reverse().map(a => [a, a]));
-                const th = (col, titulo, der) => `<th data-ord="${col}" tabindex="0" style="cursor:pointer;user-select:none;white-space:nowrap;padding:8px;border-bottom:1px solid var(--linea);font-size:11px;text-transform:uppercase;text-align:${der ? 'right' : 'left'}">${titulo} <span style="font-size:8px;opacity:${repOrden.col === col ? 1 : .4}">${repOrden.col === col ? (repOrden.dir === 1 ? '▲' : '▼') : '▲▼'}</span></th>`;
+                const th = (col, titulo, der) => `<th data-ord="${col}" tabindex="0" style="cursor:pointer;user-select:none;white-space:nowrap;padding:8px;border-bottom:1px solid var(--linea);font-size:12px;text-transform:uppercase;text-align:${der ? 'right' : 'left'}">${titulo} <span style="font-size:8px;opacity:${repOrden.col === col ? 1 : .4}">${repOrden.col === col ? (repOrden.dir === 1 ? '▲' : '▼') : '▲▼'}</span></th>`;
                 const td = 'style="padding:8px;border-bottom:1px solid var(--linea);vertical-align:top"';
                 app.innerHTML = `${barraHtml()}<div>
                     <div class="cab-h"><h1>${rep.titulo}</h1><div class="barra"><button class="btn-sec" id="bRepPdf">Exportar PDF</button></div></div>
@@ -948,7 +948,7 @@
                         <tbody>${lista.length ? `<tr style="font-weight:700"><td ${td}></td><td ${td} colspan="4">${rep.total}${ini ? ` (con saldo inicial de ${dinero(ini)})` : ''}</td><td class="num" id="repTotal" ${td.replace('top', 'top;text-align:right;white-space:nowrap')}>${dinero(total)}</td></tr>` : ''}${mesesRep(rep, lista).map(g => `<tr style="background:var(--fondo-hundido);font-weight:700"><td ${td}><input type="checkbox" data-mes="${g.k}" aria-label="Seleccionar ${g.titulo}"></td><td ${td} colspan="4">${g.titulo}</td><td class="num" ${td.replace('top', 'top;text-align:right;white-space:nowrap')}>${dinero(sumaRep(g.movs))}</td></tr>`
                             + g.movs.map(m => `<tr class="mov" tabindex="0" title="${m.caja ? 'Abrir en Caja Chica' : 'Abrir el movimiento'}" ${m.caja ? `data-caja="${m.caja}"` : `data-mid="${m.id}"`}><td ${td} data-casilla><input type="checkbox" data-sel="${llaveRep(m)}" data-en="${g.k}" aria-label="Seleccionar ${rep.uno}"></td><td ${td.replace('top', 'top;white-space:nowrap')}>${fechaRep(m.fecha)}</td><td ${td}>${esc(m.beneficiario)}</td><td ${td}>${esc(m.nota)}</td><td ${td}>${esc(m.origen)}</td><td class="num" ${td.replace('top', 'top;text-align:right;white-space:nowrap')}>${dinero(m.monto)}</td></tr>`).join('')).join('') || `<tr><td colspan="6" class="vacio">${base.length ? 'Ningún movimiento coincide con los filtros.' : `Todavía no hay ${rep.varios}.`}</td></tr>`}</tbody>
                     </table></div>
-                    <div id="repTotalSel" hidden style="position:sticky;bottom:0;z-index:4;display:flex;justify-content:space-between;align-items:center;gap:12px;background:var(--accion);color:var(--on-accion);border-radius:10px;padding:12px 16px;margin-top:8px"></div>
+                    <div id="repTotalSel" hidden style="position:sticky;bottom:0;z-index:4;display:flex;justify-content:space-between;align-items:center;gap:12px;background:var(--accion);color:var(--on-accion);border-radius: 8px;padding:12px 16px;margin-top:8px"></div>
                     </div>
                 </div>`;
                 ligarBarra();
@@ -968,7 +968,7 @@
                     marca(app.querySelector('[data-todos]'), casillas);
                     const sel = lista.filter(m => repSel.has(llaveRep(m))), barra = document.getElementById('repTotalSel');
                     barra.hidden = !sel.length; barra.style.display = sel.length ? 'flex' : 'none';
-                    barra.innerHTML = `<span>${cuantos(rep, sel.length)} seleccionado${sel.length === 1 ? '' : 's'}</span><span class="num" style="font-size:20px;font-weight:700">Total ${dinero(sumaRep(sel))}</span>`;
+                    barra.innerHTML = `<span>${cuantos(rep, sel.length)} seleccionado${sel.length === 1 ? '' : 's'}</span><span class="num" style="font-size:18px;font-weight:700">Total ${dinero(sumaRep(sel))}</span>`;
                     document.getElementById('bRepPdf').textContent = sel.length ? 'Exportar selección (PDF)' : 'Exportar PDF';
                 };
                 const marcar = (grupo, on) => { grupo.forEach(c => { if (on) repSel.add(c.dataset.sel); else repSel.delete(c.dataset.sel); }); pintarSel(); };
@@ -1018,8 +1018,8 @@
                     #hoja-reporte table.hoja-tabla > tbody > tr > td, #hoja-reporte table.hoja-tabla > thead > tr > td { padding: 0; border: 0; font: inherit; }
                     #hoja-reporte table.hoja-tabla > thead .lf-cab { box-sizing: border-box; min-height: 66px; margin-bottom: 14px !important; }
                     #hoja-reporte .cab-titulo { margin: -80px 0 26px !important; height: 54px; display: flex; flex-direction: column; justify-content: center; }
-                    #hoja-reporte .cab-titulo h1 { margin: 0 0 3px; font-size: 18px; line-height: 1.15; font-weight: 900; }
-                    #hoja-reporte .cab-titulo p { margin: 0; color: #5f6670; }
+                    #hoja-reporte .cab-titulo h1 { margin: 0 0 3px; font-size: 18px; line-height: 1.15; font-weight: 700; }
+                    #hoja-reporte .cab-titulo p { margin: 0; color: #62625e; }
                     #hoja-reporte .res { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }`;
                 const hoy = new Date().toLocaleDateString('es-MX', { day: 'numeric', month: 'long', year: 'numeric' });
                 hoja.innerHTML = `<table class="hoja-tabla">
@@ -1109,8 +1109,8 @@
                 const ptsSvg = puntos.map((v, i) => `<circle cx="${px(i).toFixed(1)}" cy="${py(v).toFixed(1)}" r="${nMeses > 24 ? 2.5 : 3.5}" fill="var(--accion)"><title>${cap(MESES[+serie[i].k.slice(5) - 1])}: ${dinero(v)}</title></circle>`).join('');
                 const etqLin = serie.map((x, i) => `<text x="${px(i).toFixed(1)}" y="${HL + 12}" text-anchor="middle" font-size="11" fill="var(--tinta-suave)">${x.etq}</text>`).join('');
                 // Gastos por categoría principal y mayores gastos / ingresos por beneficiario, cada uno con gráfica de dona
-                const PALETA = ['#1f4e79', '#17739f', '#d08a1e', '#2e7d32', '#7b5ea7', '#b3261e', '#3c78b4', '#8a5300', '#0f766e', '#a8487a'];
-                const OTROS_COLOR = '#c4c9d0';
+                const PALETA = ['#257de0', '#f47230', '#00b894', '#f2a600', '#ee7fac', '#008a17', '#6a4ce2', '#ec4647', '#181817', '#8c8c88'];
+                const OTROS_COLOR = '#c9c9c5';
                 const perTxt = todo ? 'Todo el histórico' : anio ? st.mesDash : cap(MESES[mm - 1]) + ' ' + aa;
                 // Agrupa en los primeros n y "Otros" con el resto, para que la dona sume el 100 %
                 const conOtros = (pares, n, nomOtros) => {
@@ -1390,25 +1390,25 @@
                         #tr-impresion .tr-rep { font-size: 9.5px; line-height: 1.35; }   /* reporte denso: letra un punto más chica que el resto de los exports */
                         ${CSS_CABECERA}
                         #tr-impresion .tr-rep .tarjetas { display: grid; gap: 8px; margin-bottom: 12px; }
-                        #tr-impresion .tr-rep .tarjetas div { border: 1px solid #dfe3e8; border-radius: 6px; padding: 6px 10px; }
-                        #tr-impresion .tr-rep .tarjetas span { display: block; font-size: 8.5px; text-transform: uppercase; letter-spacing: .05em; color: #5f6670; margin-bottom: 2px; }
+                        #tr-impresion .tr-rep .tarjetas div { border: 1px solid #e2e2df; border-radius: 6px; padding: 6px 10px; }
+                        #tr-impresion .tr-rep .tarjetas span { display: block; font-size: 8.5px; text-transform: uppercase; letter-spacing: .05em; color: #62625e; margin-bottom: 2px; }
                         #tr-impresion .tr-rep .tarjetas b { display: block; font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
                         #tr-impresion .tr-rep table { width: 100% !important; border-collapse: collapse; table-layout: fixed; margin: 0; }
                         #tr-impresion .tr-rep th, #tr-impresion .tr-rep td { font-size: 9.5px; line-height: 1.35; overflow-wrap: break-word; word-break: normal; }
-                        #tr-impresion .tr-rep th { font-size: 8px; white-space: nowrap; border: none; border-bottom: 1px solid #1b2430; }
-                        #tr-impresion .tr-rep td { padding: 4px 6px; border: none; border-bottom: 1px solid #e6e9ee; vertical-align: top; }
+                        #tr-impresion .tr-rep th { font-size: 8px; white-space: nowrap; border: none; border-bottom: 1px solid #181817; }
+                        #tr-impresion .tr-rep td { padding: 4px 6px; border: none; border-bottom: 1px solid #e8e8e5; vertical-align: top; }
                         #tr-impresion .tr-rep thead { display: table-header-group; }
                         #tr-impresion .tr-rep tfoot { display: table-row-group; }
                         #tr-impresion .tr-rep tr { break-inside: avoid; page-break-inside: avoid; }
                         #tr-impresion .tr-rep th.n { text-align: right; }
                         #tr-impresion .tr-rep td.n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; }
                         #tr-impresion .tr-rep .nw { white-space: nowrap; }
-                        #tr-impresion .tr-rep tr.mes td { background: #f2f4f7; font-weight: 700; border-top: 1px solid #8a929c; border-bottom: 1px solid #8a929c; }
-                        #tr-impresion .tr-rep tfoot td { font-weight: 700; border-top: 1px solid #1b2430; border-bottom: 1px solid #1b2430; background: #f2f4f7; }
+                        #tr-impresion .tr-rep tr.mes td { background: #f5f5f3; font-weight: 700; border-top: 1px solid #8c8c88; border-bottom: 1px solid #8c8c88; }
+                        #tr-impresion .tr-rep tfoot td { font-weight: 700; border-top: 1px solid #181817; border-bottom: 1px solid #181817; background: #f5f5f3; }
                         #tr-impresion .tr-rep .neg { color: #b3261e; }
-                        #tr-impresion .tr-rep .tenue { color: #8a929c; }
-                        #tr-impresion .tr-rep .band { color: #d08a1e; font-size: 9px; }
-                        #tr-impresion .tr-rep .pie { font-size: 9px; color: #5f6670; margin-top: 10px; }
+                        #tr-impresion .tr-rep .tenue { color: #8c8c88; }
+                        #tr-impresion .tr-rep .band { color: #b87514; font-size: 9px; }
+                        #tr-impresion .tr-rep .pie { font-size: 9px; color: #62625e; margin-top: 10px; }
                         #tr-impresion.vertical .tr-rep th, #tr-impresion.vertical .tr-rep td { font-size: 8.5px; }
                         #tr-impresion.vertical .tr-rep td { padding: 3px 4px; }
                         #tr-impresion.vertical .tr-rep th { padding: 4px; font-size: 7.5px; }
@@ -1993,11 +1993,11 @@
 
             function abrirImportar() {
                 const fondo = document.createElement('div');
-                fondo.style.cssText = 'position:fixed;inset:0;background:rgba(27,36,48,.45);display:flex;align-items:flex-start;justify-content:center;padding:40px 16px;overflow:auto;z-index:1000';
+                fondo.style.cssText = 'position:fixed;inset:0;background:rgba(24, 24, 23,.45);display:flex;align-items:flex-start;justify-content:center;padding:40px 16px;overflow:auto;z-index:1000';
                 const campoCss = 'width:100%;padding:8px 10px;border:1px solid var(--borde-control);border-radius:6px;font:inherit';
                 const etiqCss = 'display:block;font-size:12px;color:var(--tinta-suave);margin-bottom:4px';
                 fondo.innerHTML = '<div style="background:#fff;border-radius:12px;max-width:860px;width:100%;padding:22px 26px">'
-                    + '<h2 style="margin:0 0 4px;font-size:20px;font-weight:900">Importar movimientos desde CSV</h2>'
+                    + '<h2 style="margin:0 0 4px;font-size:18px;font-weight: 700">Importar movimientos desde CSV</h2>'
                     + '<p style="margin:0 0 16px;color:var(--tinta-suave);font-size:13px">Sube el CSV que exporta Simplifi (una cuenta por archivo). El archivo se lee en tu navegador y solo se guardan en Firestore los movimientos nuevos: los que ya existen no se duplican.</p>'
                     + '<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px 18px">'
                     + '<div><label style="' + etiqCss + '">Cuenta destino</label><select id="iCuenta" style="' + campoCss + '"></select></div>'
@@ -2019,7 +2019,7 @@
                     const v = $i('iVista'), btn = $i('iCargar');
                     $i('iNuevaWrap').style.display = $i('iCuenta').value === '__nueva' ? 'block' : 'none';
                     if (!leido) { v.innerHTML = ''; btn.disabled = true; return; }
-                    if (leido.error) { v.innerHTML = '<div style="background:#fdecea;color:var(--peligro);padding:10px 14px;border-radius:8px;font-size:13px">' + esc(leido.error) + '</div>'; btn.disabled = true; return; }
+                    if (leido.error) { v.innerHTML = '<div style="background:#fbe9e7;color:var(--peligro);padding:10px 14px;border-radius:8px;font-size:13px">' + esc(leido.error) + '</div>'; btn.disabled = true; return; }
                     const destino = $i('iCuenta').value, quitar = $i('iQuitar').checked && destino !== '__nueva';
                     const existentes = {}; MOVS.filter(m => m.cuenta === destino && !(quitar && m.ejemplo)).forEach(m => { const k = llave(m); existentes[k] = (existentes[k] || 0) + 1; });
                     const vistos = {}, nuevas = [], dup = [];
@@ -2027,7 +2027,7 @@
                     leido.nuevas = nuevas;
                     const ing = nuevas.filter(m => m.monto > 0).reduce((a, m) => a + m.monto, 0), gas = nuevas.filter(m => m.monto < 0).reduce((a, m) => a + m.monto, 0);
                     const fechas = leido.filas.map(m => m.fecha).sort();
-                    const caja = (t, h) => '<div style="border:1px solid var(--linea);border-radius:8px;padding:8px 14px"><div style="font-size:11px;color:var(--tinta-suave);text-transform:uppercase">' + t + '</div>' + h + '</div>';
+                    const caja = (t, h) => '<div style="border:1px solid var(--linea);border-radius:8px;padding:8px 14px"><div style="font-size:12px;color:var(--tinta-suave);">' + t + '</div>' + h + '</div>';
                     v.innerHTML = '<div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:10px">'
                         + [['Leídos', leido.filas.length], ['Nuevos', nuevas.length], ['Ya existían', dup.length], ['Con error', leido.errores.length]].map(([t, n]) => caja(t, '<div style="font-size:18px;font-weight:700">' + n + '</div>')).join('')
                         + caja('Periodo', '<div style="font-size:14px;font-weight:600;margin-top:4px">' + (fechas.length ? fechas[0] + ' a ' + fechas[fechas.length - 1] : '-') + '</div>')

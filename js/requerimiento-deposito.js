@@ -2,8 +2,8 @@
 // Lo usan la carátula y la sección Depósitos. Los datos bancarios salen de config_cobro/cuenta (solo Firestore).
 import { db, getCurrentUser } from './auth.js?v=20261228-1';
 import { doc, getDoc, addDoc, updateDoc, collection, serverTimestamp } from 'https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js';
-import { imprimirHojas, LOGO_URL } from './facturacion.js?v=20261228-6';
-import { CSS_CABECERA, cabeceraExport, nombreArchivo, cssDoc } from './export-cabecera.js?v=20261118-4';
+import { imprimirHojas, LOGO_URL } from './facturacion.js?v=20261230-1';
+import { CSS_CABECERA, cabeceraExport, nombreArchivo, cssDoc } from './export-cabecera.js?v=20261230-1';
 import { cuentaDeposito } from './depositos.js?v=20261112-1';
 
 const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
@@ -77,8 +77,8 @@ Total a pagar: ${dinero(totalPagar)}` : ''}
                 .rq p { margin: 0 0 12px; text-align: justify; font-size: 11px; line-height: 1.5; }
                 .rq p.nota { font-size: 9.5px; font-style: italic; margin: 0 0 14px; }
                 .rq table { margin: 0 0 12px; }
-                .rq .banco { border: 1px solid #dfe3e8; border-radius: 6px; padding: 8px 12px; margin: 0 0 24px; display: grid; grid-template-columns: 90px 1fr; gap: 2px 8px; }
-                .rq .banco b { font-weight: 400; color: #5f6670; }
+                .rq .banco { border: 1px solid #e2e2df; border-radius: 6px; padding: 8px 12px; margin: 0 0 24px; display: grid; grid-template-columns: 90px 1fr; gap: 2px 8px; }
+                .rq .banco b { font-weight: 400; color: #62625e; }
             </style>
             ${cabeceraExport('Requerimiento de pago', [`Guadalajara, Jalisco, a ${larga(hoy)}`, `Referencia: Local ${esc(locales)} · ${otros.length ? 'Saldo del depósito en garantía y otros conceptos' : 'Saldo del depósito en garantía'}`], LOGO_URL)}
             <div class="dest"><strong>${esc(c.razonSocial)}</strong><br>

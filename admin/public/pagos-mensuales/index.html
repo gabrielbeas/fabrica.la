@@ -5,15 +5,15 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="robots" content="noindex, nofollow">
     <title>Pagos mensuales - La Fábrica de Chocolate</title>
-    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='16' fill='%231f4e79'/><text x='50' y='64' text-anchor='middle' font-family='Roboto,Arial,sans-serif' font-weight='900' font-size='40' textLength='88' lengthAdjust='spacingAndGlyphs' fill='white'>LFdC</text></svg>">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='16' fill='%23181817'/><text x='50' y='64' text-anchor='middle' font-family='Archivo,Arial,sans-serif' font-weight='900' font-size='40' textLength='88' lengthAdjust='spacingAndGlyphs' fill='white'>LFdC</text></svg>">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=20261006">
     <meta name="apple-mobile-web-app-title" content="LFdC">
-    <link rel="stylesheet" href="../css/panel.css?v=20261204-1">
+    <link rel="stylesheet" href="../css/panel.css?v=20261230-1">
     <style>
         /* Solo lo propio de Pagos mensuales; lo demás viene de panel.css (sistema «Panel LFdC») */
         body { margin: 0; background: var(--fondo); color: var(--tinta); font-family: var(--font-sans); font-size: 15px; line-height: 22px; }
         .main { max-width: 1300px; margin: 0 auto; padding: 30px 20px 60px; }
-        h1 { font-size: 26px; margin: 0 0 4px; }
+        h1 { font-size: 28px; margin: 0 0 4px; }
         .sub { color: var(--tinta-suave); font-size: 14px; margin: 0 0 22px; }
         .cabeza { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; flex-wrap: wrap; margin-bottom: 18px; }
         .anio { display: inline-flex; align-items: center; gap: 4px; }
@@ -21,23 +21,23 @@
         .anio button:hover { background: var(--fondo-hundido); }
         .anio strong { min-width: 64px; text-align: center; font-size: 18px; }
         .tarjetas { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin-bottom: 22px; }
-        .tarjeta { border: 1px solid var(--linea); border-radius: 10px; padding: 14px 16px; }
-        .tarjeta .et { font-size: 12px; color: var(--tinta-suave); text-transform: uppercase; letter-spacing: .04em; }
-        .tarjeta .val { font-size: 22px; font-weight: 700; margin-top: 6px; font-variant-numeric: tabular-nums; }
+        .tarjeta { border: 1px solid var(--linea); border-radius: 8px; padding: 14px 16px; }
+        .tarjeta .et { font-size: 12px; color: var(--tinta-suave); }
+        .tarjeta .val { font-size: 24px; font-weight: 700; margin-top: 6px; font-variant-numeric: tabular-nums; }
         .tarjeta .det { font-size: 12px; color: var(--tinta-suave); margin-top: 4px; }
         .tarjeta.alerta .val { color: var(--peligro); } .tarjeta.bien .val { color: var(--exito); }
         .leyenda { display: flex; gap: 16px; flex-wrap: wrap; font-size: 12px; color: var(--tinta-suave); margin: 0 0 10px; }
         .leyenda i { display: inline-block; width: 10px; height: 10px; border-radius: 999px; margin-right: 6px; vertical-align: -1px; }
 
-        .tabla-wrap { overflow-x: auto; border: 1px solid var(--linea); border-radius: 10px; }
+        .tabla-wrap { overflow-x: auto; border: 1px solid var(--linea); border-radius: 8px; }
         table.pm { width: 100%; border-collapse: collapse; font-size: 13px; min-width: 1060px; }
-        table.pm th { text-align: center; font-size: 12px; font-weight: 600; color: var(--tinta-suave); text-transform: uppercase; letter-spacing: .04em; padding: 10px 4px; background: var(--fondo-hundido); border-bottom: 1px solid var(--linea); }
+        table.pm th { text-align: center; font-size: 12px; font-weight: 600; color: var(--tinta-suave); padding: 10px 4px; background: var(--fondo-hundido); border-bottom: 1px solid var(--linea); }
         table.pm th:first-child { text-align: left; padding-left: 14px; }
         table.pm td { padding: 6px 4px; border-bottom: 1px solid var(--fondo-hundido); text-align: center; height: 40px; }
         table.pm td.nombre { text-align: left; padding-left: 14px; width: 170px; }
         table.pm td.nombre button { font: inherit; border: none; background: none; padding: 0; cursor: pointer; color: var(--tinta); text-align: left; }
         table.pm td.nombre button:hover { color: var(--accion); text-decoration: underline; }
-        table.pm tr.grupo td { background: var(--fondo-hundido); text-align: left; padding: 8px 14px; font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--accion); height: auto; }
+        table.pm tr.grupo td { background: var(--fondo-hundido); text-align: left; padding: 8px 14px; font-size: 12px; font-weight: 700; color: var(--accion); height: auto; }
         table.pm th.actual, table.pm td.actual { background: var(--accion-suave); }
         table.pm tr.grupo td { background: var(--fondo-hundido); }
         .na { color: var(--tinta-tenue); }
@@ -82,7 +82,7 @@
     <div class="main" id="app"><div class="cargando">Cargando...</div></div>
 
     <script type="module">
-        import { crearNavbar } from '../../../js/navbar.js?v=20261229-2';
+        import { crearNavbar } from '../../../js/navbar.js?v=20261230-1';
         import { isAuthenticated, esAdmin, getCurrentUser, db } from '../../../js/auth.js?v=20261228-1';
         import { collection, getDocs, doc, setDoc, query, where, serverTimestamp } from 'https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js';
 

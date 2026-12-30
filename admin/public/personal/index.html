@@ -5,10 +5,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="robots" content="noindex, nofollow">
     <title>Personal - La Fábrica de Chocolate</title>
-    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='16' fill='%231f4e79'/><text x='50' y='64' text-anchor='middle' font-family='Roboto,Arial,sans-serif' font-weight='900' font-size='40' textLength='88' lengthAdjust='spacingAndGlyphs' fill='white'>LFdC</text></svg>">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='16' fill='%23181817'/><text x='50' y='64' text-anchor='middle' font-family='Archivo,Arial,sans-serif' font-weight='900' font-size='40' textLength='88' lengthAdjust='spacingAndGlyphs' fill='white'>LFdC</text></svg>">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=20261006">
     <meta name="apple-mobile-web-app-title" content="LFdC">
-    <link rel="stylesheet" href="../css/panel.css?v=20261204-1">
+    <link rel="stylesheet" href="../css/panel.css?v=20261230-1">
     <style>
         /* Solo lo propio de Personal; lo demás viene de panel.css (sistema «Panel LFdC») */
         body { margin: 0; background: var(--fondo); color: var(--tinta); font-family: var(--font-sans); font-size: 15px; line-height: 22px; }
@@ -37,7 +37,7 @@
         .volver:hover { text-decoration: underline; }
         .ficha { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: var(--espacio-3); }
         .caja { border: 1px solid var(--linea); border-radius: var(--radio-lg); padding: var(--espacio-4); display: flex; flex-direction: column; gap: var(--espacio-2); }
-        .caja h2 { margin: 0; font-size: 13px; line-height: 18px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--tinta-suave); }
+        .caja h2 { margin: 0; font-size: 13px; line-height: 18px; font-weight: 700; color: var(--tinta-suave); }
         .caja dl { margin: 0; display: grid; grid-template-columns: minmax(110px, auto) 1fr; gap: 6px var(--espacio-3); font-size: 14px; line-height: 20px; }
         .caja dt { color: var(--tinta-suave); }
         .caja dd { margin: 0; overflow-wrap: anywhere; }
@@ -71,7 +71,7 @@
         .enlace:hover { text-decoration-color: var(--tinta); }
         .lf-modal-fondo:not(.abierto) { display: none; }
         .lf-modal .lf-subtitulo-pag { margin: calc(-1 * var(--espacio-3)) 0 0; }
-        .lf-modal .grupo { grid-column: 1 / -1; margin: var(--espacio-2) 0 0; font-size: 13px; line-height: 18px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--tinta-suave); }
+        .lf-modal .grupo { grid-column: 1 / -1; margin: var(--espacio-2) 0 0; font-size: 13px; line-height: 18px; font-weight: 700; color: var(--tinta-suave); }
         .msg { font-size: 13px; line-height: 18px; color: var(--peligro); margin-right: auto; }
         .hist div { padding: var(--espacio-2) 0; border-top: 1px solid var(--linea); font-size: 14px; line-height: 20px; }
         .hist div:first-child { border-top: none; }
@@ -105,8 +105,8 @@
                 <div class="lf-campo"><label for="p_telefono">Teléfono</label><input id="p_telefono" type="tel" maxlength="30"></div>
                 <div class="lf-campo"><label for="p_correo">Correo personal</label><input id="p_correo" type="email" maxlength="120"></div>
                 <div class="lf-campo"><label for="p_fechaNacimiento">Fecha de nacimiento</label><input type="date" id="p_fechaNacimiento"></div>
-                <div class="lf-campo"><label for="p_curp">CURP</label><input id="p_curp" maxlength="18" style="text-transform:uppercase"></div>
-                <div class="lf-campo"><label for="p_rfc">RFC</label><input id="p_rfc" maxlength="13" style="text-transform:uppercase"></div>
+                <div class="lf-campo"><label for="p_curp">CURP</label><input id="p_curp" maxlength="18" style=""></div>
+                <div class="lf-campo"><label for="p_rfc">RFC</label><input id="p_rfc" maxlength="13" style=""></div>
                 <div class="lf-campo"><label for="p_nss">NSS (IMSS)</label><input id="p_nss" maxlength="11" inputmode="numeric"></div>
                 <div class="lf-campo lf-ancho"><label for="p_direccion">Domicilio</label><input id="p_direccion" maxlength="200"></div>
                 <p class="grupo">Contacto de emergencia</p>
@@ -204,8 +204,8 @@
     <input type="file" id="iCamara" accept="image/*" capture="environment" class="oculto">
 
     <script type="module">
-        import { crearNavbar } from '../../../js/navbar.js?v=20261229-2';
-        import { CSS_CABECERA, cabeceraExport, nombreArchivo, cssDoc, MARGEN_VERTICAL } from '../../../js/export-cabecera.js?v=20261118-4';
+        import { crearNavbar } from '../../../js/navbar.js?v=20261230-1';
+        import { CSS_CABECERA, cabeceraExport, nombreArchivo, cssDoc, MARGEN_VERTICAL } from '../../../js/export-cabecera.js?v=20261230-1';
         import { auth, db, isAuthenticated, esAdmin, getCurrentUser } from '../../../js/auth.js?v=20261228-1';
         import { getApp } from 'https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js';
         import { telefonoWhatsApp } from '../../../js/whatsapp.js?v=20261104-1';
@@ -572,18 +572,18 @@
                 }
                 ${cssDoc('#hoja-formulario')}
                 ${CSS_CABECERA}
-                #hoja-formulario .sub { color: #5f6670; font-size: 10.5px; margin-top: 2px; }
-                #hoja-formulario .inst { background: #f2f4f7; border-radius: 6px; padding: 8px 10px; margin: 0 0 10px; }
+                #hoja-formulario .sub { color: #62625e; font-size: 10.5px; margin-top: 2px; }
+                #hoja-formulario .inst { background: #f5f5f3; border-radius: 6px; padding: 8px 10px; margin: 0 0 10px; }
                 #hoja-formulario .rej { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 18px; }
                 #hoja-formulario .fc.ancho { grid-column: 1 / -1; }
-                #hoja-formulario .fc span { display: block; font-size: 8.5px; text-transform: uppercase; letter-spacing: .05em; color: #5f6670; }
-                #hoja-formulario .ln { min-height: 22px; border-bottom: 1px solid #1b2430; padding: 3px 2px 1px; font-size: 12px; font-weight: 600; }
+                #hoja-formulario .fc span { display: block; font-size: 8.5px; text-transform: uppercase; letter-spacing: .05em; color: #62625e; }
+                #hoja-formulario .ln { min-height: 22px; border-bottom: 1px solid #181817; padding: 3px 2px 1px; font-size: 12px; font-weight: 600; }
                 #hoja-formulario .ln.alto { min-height: 44px; }
                 #hoja-formulario ul { list-style: none; margin: 0; padding: 0; }
                 #hoja-formulario li { display: flex; gap: 8px; align-items: flex-start; padding: 4px 0; }
-                #hoja-formulario .cj { flex: none; width: 13px; height: 13px; border: 1.5px solid #1b2430; border-radius: 2px; margin-top: 1px; text-align: center; line-height: 11px; font-size: 11px; font-weight: 900; }
+                #hoja-formulario .cj { flex: none; width: 13px; height: 13px; border: 1.5px solid #181817; border-radius: 2px; margin-top: 1px; text-align: center; line-height: 11px; font-size: 11px; font-weight: 700; }
                 #hoja-formulario .firmas { margin-top: 40px; }
-                #hoja-formulario .firmas > div { color: #5f6670; }`;
+                #hoja-formulario .firmas > div { color: #62625e; }`;
             cont.innerHTML = cabeceraExport('Datos del personal', ['La Fábrica de Chocolate · LAFABDECHOC S. de R.L. de C.V.'], '../css/logo-export.png') + `
                 <p class="inst"><b>Instrucciones:</b> llena con letra de molde y tinta. Los datos que ya vienen impresos son los que tenemos registrados; si alguno está mal, táchalo y escribe el correcto a un lado. Firma al final y envía una foto o PDF a Administración, junto con los documentos de la lista.</p>
                 <h2>Datos del trabajo</h2>

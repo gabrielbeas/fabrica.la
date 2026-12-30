@@ -5,37 +5,37 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="robots" content="noindex, nofollow">
     <title>Inicio - La Fábrica de Chocolate</title>
-    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='16' fill='%231f4e79'/><text x='50' y='64' text-anchor='middle' font-family='Roboto,Arial,sans-serif' font-weight='900' font-size='40' textLength='88' lengthAdjust='spacingAndGlyphs' fill='white'>LFdC</text></svg>">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='16' fill='%23181817'/><text x='50' y='64' text-anchor='middle' font-family='Archivo,Arial,sans-serif' font-weight='900' font-size='40' textLength='88' lengthAdjust='spacingAndGlyphs' fill='white'>LFdC</text></svg>">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=20261006">
     <meta name="apple-mobile-web-app-title" content="LFdC">
-    <link rel="stylesheet" href="css/panel.css?v=20261204-1">
+    <link rel="stylesheet" href="css/panel.css?v=20261230-1">
     <style>
         * { box-sizing: border-box; }
         body { font-family: var(--font-sans); background: var(--fondo); color: var(--tinta); margin: 0; }
         .main { max-width: 1300px; margin: 0 auto; padding: 30px 20px 60px; }
-        h1 { font-size: 26px; margin: 0 0 6px; }
+        h1 { font-size: 28px; margin: 0 0 6px; }
         .sub { color: var(--tinta-suave); font-size: 14px; margin: 0 0 26px; }
-        h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: var(--accion); margin: 34px 0 12px; }
+        h2 { font-size: 13px; color: var(--accion); margin: 34px 0 12px; }
 
         .tarjetas { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
-        .tarjeta { border: 1px solid var(--linea); border-radius: 10px; padding: 16px 18px; }
-        .tarjeta .et { font-size: 12px; color: var(--tinta-suave); text-transform: uppercase; letter-spacing: .04em; }
+        .tarjeta { border: 1px solid var(--linea); border-radius: 8px; padding: 16px 18px; }
+        .tarjeta .et { font-size: 12px; color: var(--tinta-suave); }
         .tarjeta .val { font-size: 24px; font-weight: 700; margin-top: 6px; font-variant-numeric: tabular-nums; }
         .tarjeta .det { font-size: 12px; color: var(--tinta-suave); margin-top: 4px; }
         @media (max-width: 800px) { .tarjetas { grid-template-columns: repeat(2, 1fr); } }
 
         .buscar { padding: 9px 12px; border: 1px solid var(--borde-control); border-radius: var(--radio-sm); font-size: 14px; width: 280px; margin-bottom: 12px; }
         .buscar:focus { outline: none; border-color: var(--accion); }
-        .tabla-wrap { border: 1px solid var(--linea); border-radius: 10px; overflow-x: auto; }
+        .tabla-wrap { border: 1px solid var(--linea); border-radius: 8px; overflow-x: auto; }
         table { width: 100%; border-collapse: collapse; font-size: 14px; }
-        th { text-align: left; font-weight: 600; color: var(--tinta-suave); font-size: 12px; text-transform: uppercase; letter-spacing: .03em; padding: 11px 14px; background: var(--fondo-hundido); border-bottom: 1px solid var(--linea); white-space: nowrap; }
+        th { text-align: left; font-weight: 600; color: var(--tinta-suave); font-size: 12px; padding: 11px 14px; background: var(--fondo-hundido); border-bottom: 1px solid var(--linea); white-space: nowrap; }
         td { padding: 10px 14px; border-bottom: 1px solid var(--linea); vertical-align: top; }
         tbody tr:last-child td { border-bottom: none; }
         .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
         .gris { color: var(--tinta-suave); font-size: 12px; }
         .correos label { display: flex; gap: 8px; align-items: baseline; padding: 1px 0; cursor: pointer; }
         .correos input[type=checkbox] { flex: none; width: 16px; height: 16px; margin: 0; position: relative; top: 3px; accent-color: var(--accion); cursor: pointer; }
-        .correos a { color: var(--accion); text-decoration: none; overflow-wrap: anywhere; }
+        .correos a { color: var(--accion); text-decoration: underline; text-decoration-color: var(--borde-control); text-underline-offset: 3px; overflow-wrap: anywhere; }
         .correos a:hover { text-decoration: underline; }
         /* Barra para escribir a los correos marcados */
         .barra-correo { display: flex; flex-wrap: wrap; gap: 8px 10px; align-items: center; padding: 10px 14px; margin-bottom: 12px; border: 1px solid var(--linea); border-radius: var(--radio-md); background: var(--fondo-hundido); font-size: 13px; }
@@ -45,14 +45,14 @@
         .barra-correo .escribir { font: inherit; font-size: 13px; font-weight: 600; height: 34px; padding: 0 14px; border: none; border-radius: var(--radio-sm); background: var(--accion); color: var(--on-accion); cursor: pointer; }
         .barra-correo .escribir:disabled { background: var(--linea); color: var(--tinta-tenue); cursor: not-allowed; }
         .barra-correo .aviso-largo { flex-basis: 100%; color: var(--atencion); font-size: 12px; }
-        .correos .tipo { font-size: 11px; color: var(--tinta-tenue); }
+        .correos .tipo { font-size: 12px; color: var(--tinta-tenue); }
         a.loc { color: var(--tinta); text-decoration: none; font-weight: 600; }
         a.loc:hover { color: var(--accion); }
         .tabla-met tbody tr.fila-prop { cursor: pointer; }
         .tabla-met tbody tr.fila-prop:hover td { background: var(--fondo-hundido); }
         /* Fila resaltada en las dos tablas a la vez: al pasar el mouse por el cotizador también se marca la fila del local, y al revés */
         .met-lado tr.resalta td { background: var(--fondo-hundido); }
-        .vencido { color: var(--peligro); font-size: 11px; font-weight: 600; }
+        .vencido { color: var(--peligro); font-size: 12px; font-weight: 600; }
         /* Locales y metrajes: cada fila en una sola línea (en pantallas anchas) */
         @media (min-width: 901px) { .tabla-met td, .tabla-met th { white-space: nowrap; } }
         /* Cotizador por local (a la derecha de la tabla de metrajes; filas alineadas con ella) */
@@ -124,13 +124,13 @@
         .cal-leyenda { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 10px 0 12px; font-size: 13px; line-height: 18px; color: var(--tinta-suave); }
         .cal-leyenda span { display: inline-flex; align-items: center; gap: 6px; }
         .cal-leyenda i { width: 10px; height: 10px; border-radius: 50%; }
-        .cal-mes { border: 1px solid var(--linea); border-radius: 10px; overflow: hidden; }
+        .cal-mes { border: 1px solid var(--linea); border-radius: 8px; overflow: hidden; }
         .cal-sem, .cal-dias { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); }
-        .cal-sem div { padding: 8px 0; font-size: 11px; line-height: 14px; letter-spacing: .05em; text-transform: uppercase; text-align: center; color: var(--tinta-suave); background: var(--fondo-hundido); }
+        .cal-sem div { padding: 8px 0; font-size: 12px; line-height: 14px; text-align: center; color: var(--tinta-suave); background: var(--fondo-hundido); }
         .cal-dia { min-width: 0; min-height: 104px; padding: 6px; border-top: 1px solid var(--linea); border-right: 1px solid var(--linea); }
         .cal-dia:nth-child(7n) { border-right: 0; }
-        .cal-dia.finde { background: color-mix(in srgb, #000 4%, var(--fondo)); }
-        .cal-dia.fuera { background: color-mix(in srgb, var(--accion) 7%, var(--fondo-hundido)); }
+        .cal-dia.finde { background: color-mix(in srgb, #000 2%, var(--fondo)); }
+        .cal-dia.fuera { background: color-mix(in srgb, var(--accion) 3%, var(--fondo-hundido)); }
         .cal-n { display: inline-block; min-width: 24px; height: 24px; line-height: 24px; border-radius: 12px; font-size: 13px; font-weight: 600; text-align: center; color: var(--tinta-suave); }
         .cal-dia.fuera .cal-n { color: var(--tinta-tenue); }
         .cal-dia.oficial .cal-n { color: #b3261e; }   /* feriado: número en rojo; la línea cruzada del Calendario tapaba los eventos */
@@ -151,8 +151,8 @@
         /* Tarjetas del inicio (operario) */
         .apps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin-top: 10px; }
         @media (max-width: 900px) { .apps { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-        .app { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; padding: 20px 18px; border: 1px solid var(--linea); border-radius: 14px; background: var(--fondo); color: var(--tinta); text-decoration: none; transition: transform .15s, box-shadow .15s, border-color .15s; }
-        .app:hover { transform: translateY(-3px); box-shadow: 0 0 0 .5px var(--accion), 0 8px 22px rgba(31, 78, 121,.18); border-color: var(--accion); }
+        .app { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; padding: 20px 18px; border: 1px solid var(--linea); border-radius: 8px; background: var(--fondo); color: var(--tinta); text-decoration: none; transition: transform .15s, box-shadow .15s, border-color .15s; }
+        .app:hover { transform: translateY(-3px); box-shadow: 0 0 0 .5px var(--accion), 0 8px 22px rgba(24, 24, 23,.18); border-color: var(--accion); }
         .app .ico { width: 46px; height: 46px; border-radius: 12px; display: flex; align-items: center; justify-content: center; background: var(--accion-suave); }
         .app .ico svg { width: 24px; height: 24px; stroke: var(--accion); fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
         .app .nom { font-weight: 600; font-size: 15px; }
@@ -161,7 +161,7 @@
         @media (max-width: 700px) {
             .apps { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
             .app { padding: 14px; gap: 8px; border-radius: 12px; }
-            .app .ico { width: 38px; height: 38px; border-radius: 10px; }
+            .app .ico { width: 38px; height: 38px; border-radius: 8px; }
             .app .ico svg { width: 20px; height: 20px; }
             .app .nom { font-size: 14px; }
             .app:hover { transform: none; }
@@ -169,7 +169,7 @@
         th.ord { cursor: pointer; user-select: none; }
         th.ord:hover { color: var(--tinta); }
         th.ord.act { color: var(--accion); }
-        th.ord .flecha { font-size: 9px; margin-left: 5px; opacity: .35; letter-spacing: -1px; }
+        th.ord .flecha { font-size: 12px; margin-left: 5px; opacity: .35; letter-spacing: -1px; }
         th.ord.act .flecha { opacity: 1; }
         .acceso { display: inline-block; margin-top: 10px; padding: 11px 20px; border-radius: var(--radio-sm); background: var(--accion); color: var(--on-accion); text-decoration: none; font-weight: 600; font-size: 14px; }
     </style>
@@ -178,13 +178,13 @@
     <div class="main" id="app"><div class="cargando">Cargando...</div></div>
 
     <script type="module">
-        import { crearNavbar } from '../../js/navbar.js?v=20261229-2';
+        import { crearNavbar } from '../../js/navbar.js?v=20261230-1';
         import '../../js/dinero-input.js?v=20261028-1';
         import { getCurrentUser, isAuthenticated, esAdmin, db, basePath } from '../../js/auth.js?v=20261228-1';
         import { collection, getDocs, query, where } from 'https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js';
         import { correosDeContrato, abrirCorreo, CORREO_REMITENTE, urlGmail } from '../../js/correos-contrato.js?v=20261014-6';
-        import { cargarConfigGeneral, totalesFactura, mesTxt, mesMas, r2 } from '../../js/facturacion.js?v=20261228-6';
-        import { alertasContrato, cuandoTxt, COLOR_NIVEL, COLOR_OTRA } from '../../js/alertas-contrato.js?v=20261112-2';
+        import { cargarConfigGeneral, totalesFactura, mesTxt, mesMas, r2 } from '../../js/facturacion.js?v=20261230-1';
+        import { alertasContrato, cuandoTxt, COLOR_NIVEL, COLOR_OTRA } from '../../js/alertas-contrato.js?v=20261230-1';
         import { FERIADOS } from '../../js/feriados.js?v=20261104-1';
         import { telefonoWhatsApp } from '../../js/whatsapp.js?v=20261104-1';
 
@@ -407,8 +407,8 @@
         // Solo lo relevante: sin las acciones de la Bitácora, las lecturas ya grabadas ni las ausencias del personal
         function calendarioMes(caja, { hoy, diaLimite, locatarios, nombreC, lecturas, eventos }) {
             const TIPOS = {
-                vencimiento: ['Vencimientos de contrato', '#c62828'], incremento: ['Incrementos de renta', '#ef6c00'], pago: ['Límite de pago de renta', '#ad1457'],
-                agua: ['Lecturas de agua', '#0288d1'], actividad: ['Actividades', '#1f4e79'], vacaciones: ['Vacaciones', '#8e24aa'], feriado: ['Feriados', '#2e7d32']
+                vencimiento: ['Vencimientos de contrato', '#b3261e'], incremento: ['Incrementos de renta', '#9a4a00'], pago: ['Límite de pago de renta', '#a02468'],
+                agua: ['Lecturas de agua', '#17678f'], actividad: ['Actividades', '#4f545b'], vacaciones: ['Vacaciones', '#6a4bb0'], feriado: ['Feriados', '#2a7530']
             };
             const orden = Object.keys(TIPOS), b = basePath(), diaSem = f => new Date(f + 'T12:00:00Z').getUTCDay();
             const eventosEntre = (desde, hasta) => {

@@ -5,15 +5,15 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="robots" content="noindex, nofollow">
     <title>Lecturas de Agua - La Fábrica de Chocolate</title>
-    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='16' fill='%231f4e79'/><text x='50' y='64' text-anchor='middle' font-family='Roboto,Arial,sans-serif' font-weight='900' font-size='40' textLength='88' lengthAdjust='spacingAndGlyphs' fill='white'>LFdC</text></svg>">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='16' fill='%23181817'/><text x='50' y='64' text-anchor='middle' font-family='Archivo,Arial,sans-serif' font-weight='900' font-size='40' textLength='88' lengthAdjust='spacingAndGlyphs' fill='white'>LFdC</text></svg>">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=20261006">
     <meta name="apple-mobile-web-app-title" content="LFdC">
-    <link rel="stylesheet" href="../css/panel.css?v=20261204-1">
+    <link rel="stylesheet" href="../css/panel.css?v=20261230-1">
     <style>
         * { box-sizing: border-box; }
         body { font-family: var(--font-sans); background: var(--fondo); color: var(--tinta); margin: 0; }
         .main { max-width: 1300px; margin: 0 auto; padding: 30px 20px 60px; }
-        h1 { font-size: 26px; margin: 0 0 6px; }
+        h1 { font-size: 28px; margin: 0 0 6px; }
         .sub { color: var(--tinta-suave); font-size: 14px; margin: 0 0 25px; }
 
         .controles { display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-end; margin-bottom: 20px; }
@@ -25,11 +25,11 @@
         .aviso-costo { background: var(--atencion-suave); color: var(--atencion); border-radius: 8px; padding: 10px 14px; font-size: 13px; margin: 0 0 16px; line-height: 1.6; }
         .aviso-costo .btn-sec { margin-left: 8px; padding: 6px 12px; }
         .costo-dif { color: var(--atencion); font-weight: 600; }
-        .costo-nuevo { display: block; font-size: 11px; color: var(--accion); }
+        .costo-nuevo { display: block; font-size: 12px; color: var(--accion); }
 
-        .tabla-wrap { border: 1px solid var(--linea); border-radius: 10px; overflow-x: auto; }
+        .tabla-wrap { border: 1px solid var(--linea); border-radius: 8px; overflow-x: auto; }
         table { width: 100%; border-collapse: collapse; font-size: 14px; }
-        th { text-align: left; font-weight: 600; color: var(--tinta-suave); font-size: 12px; text-transform: uppercase; letter-spacing: .03em; padding: 12px 14px; background: var(--fondo-hundido); border-bottom: 1px solid var(--linea); }
+        th { text-align: left; font-weight: 600; color: var(--tinta-suave); font-size: 12px; padding: 12px 14px; background: var(--fondo-hundido); border-bottom: 1px solid var(--linea); }
         td { padding: 10px 14px; border-bottom: 1px solid var(--linea); vertical-align: middle; }
         tr:last-child td { border-bottom: none; }
         td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
@@ -40,8 +40,8 @@
         tr.alerta td { background: var(--atencion-suave); }
         tr.alerta .consumo { color: var(--atencion); font-weight: 600; }
         tr.capturado td { background: var(--exito-suave); }
-        .etiqueta { display: inline-block; font-size: 11px; padding: 2px 8px; border-radius: 10px; background: var(--exito-suave); color: var(--exito); margin-left: 6px; }
-        .btn-borrar { margin-left: 8px; font-size: 11px; padding: 2px 8px; border: 1px solid var(--peligro-suave); background: var(--fondo); color: var(--peligro); border-radius: 10px; cursor: pointer; }
+        .etiqueta { display: inline-block; font-size: 12px; padding: 2px 8px; border-radius: 8px; background: var(--exito-suave); color: var(--exito); margin-left: 6px; }
+        .btn-borrar { margin-left: 8px; font-size: 12px; padding: 2px 8px; border: 1px solid var(--peligro-suave); background: var(--fondo); color: var(--peligro); border-radius: 8px; cursor: pointer; }
         .btn-borrar:hover { background: var(--peligro); color: var(--on-accion); }
         tfoot td { font-weight: 600; background: var(--fondo-hundido); border-top: 1px solid var(--linea); }
 
@@ -59,14 +59,14 @@
         .cal-wrap { position: relative; }
         .cal-btn { padding: 10px 12px; border: 1px solid var(--borde-control); border-radius: var(--radio-sm); font-size: 15px; background: var(--fondo); cursor: pointer; min-width: 190px; text-align: left; color: var(--tinta); }
         .cal-btn:hover, .cal-btn:focus { border-color: var(--accion); outline: none; }
-        .cal { position: absolute; top: calc(100% + 6px); left: 0; z-index: 900; background: var(--fondo); border: 1px solid var(--borde-control); border-radius: 10px; box-shadow: 0 8px 28px rgba(0,0,0,.15); padding: 12px; width: 290px; }
+        .cal { position: absolute; top: calc(100% + 6px); left: 0; z-index: 900; background: var(--fondo); border: 1px solid var(--borde-control); border-radius: 8px; box-shadow: 0 8px 28px rgba(0,0,0,.15); padding: 12px; width: 290px; }
         .cal-cab { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
         .cal-cab strong { font-size: 15px; text-transform: capitalize; }
-        .cal-cab button { border: none; background: none; font-size: 22px; line-height: 1; padding: 2px 10px; cursor: pointer; color: var(--tinta-suave); border-radius: var(--radio-sm); }
+        .cal-cab button { border: none; background: none; font-size: 24px; line-height: 1; padding: 2px 10px; cursor: pointer; color: var(--tinta-suave); border-radius: var(--radio-sm); }
         .cal-cab button:hover:not(:disabled) { background: var(--accion-suave); }
         .cal-cab button:disabled { color: var(--borde-control); cursor: default; }
         .cal-sem, .cal-dias { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; text-align: center; }
-        .cal-sem span { font-size: 11px; color: var(--tinta-suave); padding: 4px 0; }
+        .cal-sem span { font-size: 12px; color: var(--tinta-suave); padding: 4px 0; }
         .cal-dias button { position: relative; border: none; background: none; height: 36px; border-radius: var(--radio-sm); font-size: 14px; cursor: pointer; color: var(--tinta); }
         .cal-dias button:hover:not(:disabled) { background: var(--accion-suave); }
         .cal-dias button:disabled { color: var(--tinta-tenue); cursor: default; }
@@ -85,31 +85,31 @@
 
         /* Ventana de histórico */
         .modal-fondo { position: fixed; inset: 0; background: rgba(0,0,0,.35); display: flex; align-items: flex-start; justify-content: center; padding: 40px 16px; z-index: 1000; overflow-y: auto; }
-        .modal { background: var(--fondo); border-radius: 12px; width: 100%; max-width: 900px; padding: 26px 30px; box-shadow: 0 10px 40px rgba(0,0,0,.2); }
+        .modal { background: var(--fondo); border-radius: 8px; width: 100%; max-width: 900px; padding: 26px 30px; box-shadow: 0 10px 40px rgba(0,0,0,.2); }
         .modal-cab { display: flex; justify-content: space-between; align-items: flex-start; gap: 20px; border-bottom: 2px solid var(--tinta); padding-bottom: 14px; margin-bottom: 18px; }
-        .modal-cab .emp { font-size: 12px; color: var(--tinta-suave); letter-spacing: .05em; text-transform: uppercase; }
+        .modal-cab .emp { font-size: 12px; color: var(--tinta-suave); }
         .modal-cab h3 { margin: 6px 0 0; font-size: 18px; }
-        .titulo-maestro { font-size: 15px; font-weight: 900; margin: 26px 0 4px; }
+        .titulo-maestro { font-size: 15px; font-weight: 700; margin: 26px 0 4px; }
         .nota-maestro { font-size: 12px; color: var(--tinta-suave); margin: 0 0 10px; }
         .comparacion { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 12px 0 18px; }
         .comparacion div { border: 1px solid var(--linea); border-radius: 8px; padding: 10px 12px; }
-        .comparacion span { display: block; font-size: 11px; color: var(--tinta-suave); }
+        .comparacion span { display: block; font-size: 12px; color: var(--tinta-suave); }
         .comparacion strong { display: block; font-size: 16px; margin-top: 4px; font-variant-numeric: tabular-nums; }
-        .comparacion small { display: block; margin-top: 2px; font-size: 11px; color: var(--tinta-suave); }
+        .comparacion small { display: block; margin-top: 2px; font-size: 12px; color: var(--tinta-suave); }
         .comparacion .alerta-dif { background: var(--atencion-suave); border-color: var(--atencion); }
         .comparacion .alerta-dif small { color: var(--atencion); font-weight: 600; }
         .comparacion + .nota-maestro { margin-top: 0; }
         @media (max-width: 700px) { .comparacion { grid-template-columns: repeat(2, 1fr); } }
         .resumen-h { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin-bottom: 18px; }
         .resumen-h div { border: 1px solid var(--linea); border-radius: 8px; padding: 10px 12px; }
-        .resumen-h span { display: block; font-size: 11px; color: var(--tinta-suave); }
+        .resumen-h span { display: block; font-size: 12px; color: var(--tinta-suave); }
         .resumen-h strong { display: block; font-size: 16px; margin-top: 4px; font-variant-numeric: tabular-nums; }
         .tabla-h td { padding: 7px 10px; font-size: 13px; }
         .tabla-h th { padding: 9px 10px; }
         .tabla-h tr.sub td { font-weight: 600; background: var(--fondo-hundido); border-top: 1px solid var(--borde-control); }
         .tabla-h tr.neg td { background: var(--atencion-suave); }
         .tabla-h tr.anom td { background: var(--peligro-suave); color: var(--peligro); }
-        .anom-txt { font-size: 11px; font-style: normal; font-weight: 600; }
+        .anom-txt { font-size: 12px; font-style: normal; font-weight: 600; }
         .barra-c { width: 120px; }
         .barra-c span { display: block; height: 8px; border-radius: 4px; background: var(--accion); opacity: .6; }
         .nota-h { font-size: 12px; color: var(--tinta-suave); margin: 14px 0 0; }
@@ -117,7 +117,7 @@
         .sin-pesos .pesos { display: none !important; }
         .resumen-h.cuatro { grid-template-columns: repeat(4, 1fr); }
         input.bloqueada { background: var(--fondo-hundido); color: var(--tinta-suave); cursor: not-allowed; }
-        .nota-bloq { display: block; font-size: 11px; color: var(--tinta-suave); margin-top: 3px; font-weight: 400; }
+        .nota-bloq { display: block; font-size: 12px; color: var(--tinta-suave); margin-top: 3px; font-weight: 400; }
         @media (max-width: 700px) { .resumen-h { grid-template-columns: repeat(2, 1fr); } .barra-c { display: none; } }
     </style>
 </head>
@@ -125,10 +125,10 @@
     <div class="main" id="app"><div class="cargando">Cargando lecturas...</div></div>
 
     <script type="module">
-        import { crearNavbar } from '../../../js/navbar.js?v=20261229-2';
+        import { crearNavbar } from '../../../js/navbar.js?v=20261230-1';
         import '../../../js/dinero-input.js?v=20261028-1';
         import { getCurrentUser, isAuthenticated, esAdmin, db, auth } from '../../../js/auth.js?v=20261228-1';
-        import { CSS_CABECERA, cabeceraExport, nombreArchivo, cssDoc, MARGEN_VERTICAL } from '../../../js/export-cabecera.js?v=20261118-4';
+        import { CSS_CABECERA, cabeceraExport, nombreArchivo, cssDoc, MARGEN_VERTICAL } from '../../../js/export-cabecera.js?v=20261230-1';
         import {
             collection, getDocs, doc, getDoc, setDoc, deleteDoc, writeBatch, serverTimestamp
         } from 'https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js';
@@ -226,7 +226,7 @@
 
             app.innerHTML = `
                 <h1>Lecturas de Agua</h1>
-                <p class="sub">Captura la lectura de cada medidor. ${admin ? 'El consumo y el importe se calculan solos.' : `El consumo se calcula solo. Puedes corregir las lecturas que capturaste durante ${HORAS_CORRECCION} horas; después, solo el administrador.`}${esAdmin() ? ' <a href="siapa.html" style="color:#1f4e79;text-decoration:none">Ver recibos de SIAPA →</a>' : ''}</p>
+                <p class="sub">Captura la lectura de cada medidor. ${admin ? 'El consumo y el importe se calculan solos.' : `El consumo se calcula solo. Puedes corregir las lecturas que capturaste durante ${HORAS_CORRECCION} horas; después, solo el administrador.`}${esAdmin() ? ' <a href="siapa.html" style="color:inherit;text-decoration:underline;text-underline-offset:3px">Ver recibos de SIAPA →</a>' : ''}</p>
 
                 <div class="controles">
                     <div class="campo">
@@ -470,7 +470,7 @@
                         <thead><tr><th>Fecha</th><th>Periodo</th><th class="num">Lectura (m³)</th><th class="num">Consumo (m³)</th><th></th><th class="num pesos">Costo m³</th><th class="num pesos">Importe</th></tr></thead>
                         <tbody>${cuerpo}</tbody>
                     </table>
-                    <p class="nota-h"><span class="pesos">Importes con IVA incluido, al costo por m³ vigente en cada lectura. </span>En amarillo: consumo negativo (la lectura bajó).${anomalas ? ` <strong style="color:#c62828">En rojo: ${anomalas} lectura${anomalas > 1 ? 's' : ''} con consumo imposible (más de ${ANOMALO.toLocaleString('es-MX')} m³); no se suma${anomalas > 1 ? 'n' : ''} en los totales.</strong>` : ''}</p>` : '<p class="nota-h">Este tubo no tiene lecturas registradas.</p>'}
+                    <p class="nota-h"><span class="pesos">Importes con IVA incluido, al costo por m³ vigente en cada lectura. </span>En amarillo: consumo negativo (la lectura bajó).${anomalas ? ` <strong style="color:#b3261e">En rojo: ${anomalas} lectura${anomalas > 1 ? 's' : ''} con consumo imposible (más de ${ANOMALO.toLocaleString('es-MX')} m³); no se suma${anomalas > 1 ? 'n' : ''} en los totales.</strong>` : ''}</p>` : '<p class="nota-h">Este tubo no tiene lecturas registradas.</p>'}
                 </div>`;
             const cerrar = () => { fondo.remove(); document.removeEventListener('keydown', teclas); };
             const teclas = e => { if (e.key === 'Escape') cerrar(); };
@@ -504,14 +504,14 @@
                     #hoja-lecturas table.hoja-tabla > thead { display: table-header-group; }
                     #hoja-lecturas table.hoja-tabla > tbody > tr > td, #hoja-lecturas table.hoja-tabla > thead > tr > td { padding: 0; border: 0; font: inherit; }
                     #hoja-lecturas table.hoja-tabla > thead .lf-cab { box-sizing: border-box; min-height: 66px; margin-bottom: 14px !important; }
-                    #hoja-lecturas .cab-titulo { margin: -80px 0 26px !important; height: 54px; display: flex; flex-direction: column; justify-content: center; font-family: Roboto, Arial, sans-serif; }
-                    #hoja-lecturas .cab-titulo h1 { margin: 0 0 3px; font-size: 18px; line-height: 1.15; font-weight: 900; color: #1b2430; }
-                    #hoja-lecturas .cab-titulo p { margin: 0; color: #5f6670; font-size: 10.5px; line-height: 1.35; }
-                    #hoja-lecturas .fecha-ant { display: block; font-size: 8.5px; color: #5f6670; }
-                    #hoja-lecturas tr.neg td { background: #fff4e0; }
+                    #hoja-lecturas .cab-titulo { margin: -80px 0 26px !important; height: 54px; display: flex; flex-direction: column; justify-content: center; font-family: Archivo, Arial, sans-serif; }
+                    #hoja-lecturas .cab-titulo h1 { margin: 0 0 3px; font-size: 18px; line-height: 1.15; font-weight: 700; color: #181817; }
+                    #hoja-lecturas .cab-titulo p { margin: 0; color: #62625e; font-size: 10.5px; line-height: 1.35; }
+                    #hoja-lecturas .fecha-ant { display: block; font-size: 8.5px; color: #62625e; }
+                    #hoja-lecturas tr.neg td { background: #fbf0da; }
                     #hoja-lecturas tr.anom td { color: #b3261e; }
                     #hoja-lecturas .res.tres { grid-template-columns: repeat(3, 1fr); }
-                    #hoja-lecturas .res .alerta { border-color: #d08a1e; }`;
+                    #hoja-lecturas .res .alerta { border-color: #b87514; }`;
                 document.head.appendChild(st);
             }
             hoja.innerHTML = html;
