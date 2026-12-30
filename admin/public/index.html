@@ -179,6 +179,7 @@
 
     <script type="module">
         import { crearNavbar } from '../../js/navbar.js?v=20261230-6';
+        import { recibosPorVencer } from '../../js/recibos-calendario.js?v=20261230-1';
         import '../../js/dinero-input.js?v=20261028-1';
         import { getCurrentUser, isAuthenticated, esAdmin, db, basePath } from '../../js/auth.js?v=20261228-1';
         import { collection, getDocs, query, where } from 'https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js';
@@ -303,13 +304,14 @@
         async function vistaResumen() {
             const hoy = hoyISO(), mes = hoy.slice(0, 7), anio = +hoy.slice(0, 4), mesN = +hoy.slice(5, 7), dia = +hoy.slice(8);
             const datos = async q => (await getDocs(q)).docs.map(d => ({ id: d.id, ...d.data() }));
-            const [config, abiertas, lecturas, eventos, conceptos, pagos] = await Promise.all([
+            const [config, abiertas, lecturas, eventos, conceptos, pagos, recibos] = await Promise.all([
                 cargarConfigGeneral(),
                 datos(query(collection(db, 'facturas'), where('estadoPago', 'in', ['pendiente', 'en_proceso']))),
                 datos(query(collection(db, 'agua_lecturas'), where('fecha', '>=', mes + '-01'))),
                 datos(collection(db, 'calendario_eventos')),
                 datos(collection(db, 'pagos_mensuales_conceptos')),
-                datos(query(collection(db, 'pagos_mensuales'), where('anio', '==', anio)))
+                datos(query(collection(db, 'pagos_mensuales'), where('anio', '==', anio))),
+                recibosPorVencer(db)
             ]);
             if (location.hash.length > 1) return;   // mientras cargaba se abrió Directorio o Locales
             const diaLimite = Number(config.diaLimitePago) || 10;
@@ -371,6 +373,7 @@
                 agrega(`${m}-${String(diaLimite).padStart(2, '0')}`, 'Límite de pago de renta');
                 if (!lecturas.some(l => l.fecha.startsWith(m))) agrega(`${m}-21`, 'Toca lectura de agua');
             });
+            recibos.forEach(r => agrega(r.fecha, `${r.titulo} (${dinero(r.importe)})`));
             FERIADOS.forEach(([f, t]) => agrega(f, `Feriado: ${t}`));
             // Un evento de varios días que ya empezó sale con la fecha de hoy
             eventos.forEach(e => { const fin = e.fin && e.fin >= e.inicio ? e.fin : e.inicio; if (e.inicio && fin >= hoy) agrega(e.inicio < hoy ? hoy : e.inicio, e.titulo); });
@@ -389,7 +392,7 @@
                         ${listaHTML(prox, 8, x => `<div class="ini-dia"><span class="lf-num">${fechaTxt(x.f)}</span><span>${esc(x.t)}</span></div>`, `Nada en los próximos ${DIAS_PROXIMOS} días.`, n => `<a href="${b}calendarios/">${n} más en el Calendario</a>`)}
                     </div></section>
                 </div>`;
-            calendarioMes(document.getElementById('cal'), { hoy, diaLimite, locatarios, nombreC, lecturas, eventos });
+            calendarioMes(document.getElementById('cal'), { hoy, diaLimite, locatarios, nombreC, lecturas, eventos, recibos });
             if (!total) return;
             const ver = modo => {
                 document.getElementById('alertas').innerHTML = gruposHTML(modo === 'fecha' ? porFecha : porTipo);
@@ -405,9 +408,9 @@
         }
         // Calendario del mes a todo el ancho, con las mismas reglas y colores que la sección Calendario (TIPOS en calendarios/index.html).
         // Solo lo relevante: sin las acciones de la Bitácora, las lecturas ya grabadas ni las ausencias del personal
-        function calendarioMes(caja, { hoy, diaLimite, locatarios, nombreC, lecturas, eventos }) {
+        function calendarioMes(caja, { hoy, diaLimite, locatarios, nombreC, lecturas, eventos, recibos }) {
             const TIPOS = {
-                vencimiento: ['Vencimientos de contrato', '#b3261e'], incremento: ['Incrementos de renta', '#9a4a00'], pago: ['Límite de pago de renta', '#a02468'],
+                vencimiento: ['Vencimientos de contrato', '#b3261e'], incremento: ['Incrementos de renta', '#9a4a00'], pago: ['Límite de pago de renta', '#a02468'], recibo: ['Recibos de SIAPA y CFE', '#2b4acb'],
                 agua: ['Lecturas de agua', '#17678f'], actividad: ['Actividades', '#4f545b'], vacaciones: ['Vacaciones', '#6a4bb0'], feriado: ['Feriados', '#2a7530']
             };
             const orden = Object.keys(TIPOS), b = basePath(), diaSem = f => new Date(f + 'T12:00:00Z').getUTCDay();
@@ -418,6 +421,7 @@
                     agrega('pago', `${m}-${String(diaLimite).padStart(2, '0')}`, 'Límite de pago de renta', `${b}facturacion/?mes=${m}`);
                     if (m >= hoy.slice(0, 7) && !lecturas.some(l => l.fecha.startsWith(m))) agrega('agua', `${m}-21`, 'Toca lectura de agua', `${b}agua/lecturas.html`);
                 }
+                recibos.forEach(r => agrega('recibo', r.fecha, `${r.titulo} (${dinero(r.importe)})`, b + r.ruta));
                 FERIADOS.forEach(([f, t]) => agrega('feriado', f, t, `${b}calendarios/`));
                 eventos.forEach(e => {
                     if (!e.inicio) return;

@@ -136,6 +136,7 @@
 
     <script type="module">
         import { crearNavbar } from '../../../js/navbar.js?v=20261230-6';
+        import { recibosPorVencer } from '../../../js/recibos-calendario.js?v=20261230-1';
         import { isAuthenticated, esAdmin, getCurrentUser, db } from '../../../js/auth.js?v=20261228-1';
         import { collection, getDocs, getDoc, addDoc, updateDoc, deleteDoc, doc, serverTimestamp } from 'https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js';
         import { FERIADOS } from '../../../js/feriados.js?v=20261104-1';
@@ -161,6 +162,7 @@
             vencimiento: { nombre: 'Vencimientos de contrato', color: '#b3261e', auto: true, soloAdmin: true },
             incremento:  { nombre: 'Incrementos de renta',     color: '#9a4a00', auto: true, soloAdmin: true },
             pago:        { nombre: 'Límite de pago de renta',  color: '#a02468', auto: true, soloAdmin: true },
+            recibo:      { nombre: 'Recibos de SIAPA y CFE',   color: '#2b4acb', auto: true, soloAdmin: true },
             agua:        { nombre: 'Lecturas de agua',         color: '#17678f', auto: true },
             bitacora:    { nombre: 'Bitácora',                 color: '#6b6a1f', auto: true },
             personal:    { nombre: 'Ausencias del personal',   color: '#0b6b63', auto: true, soloAdmin: true },
@@ -178,7 +180,7 @@
         let admin = false, user = null;
         // El admin edita cualquier evento capturado; el operario solo los que él capturó
         const puedeEditar = ev => admin || (!!ev?.creadoPor && ev.creadoPor === user?.email);
-        let manuales = [], contratos = [], lecturas = [], bitacora = [], ausencias = [], personal = [];
+        let manuales = [], contratos = [], lecturas = [], bitacora = [], ausencias = [], personal = [], recibos = [];
         let mesVista = hoy.slice(0, 7), diaSel = hoy;
         let activos = new Set(Object.keys(TIPOS));
 
@@ -207,6 +209,7 @@
             lecturas = snapLec.docs.map(d => d.data());
             contratos = snapC ? snapC.docs.map(d => ({ id: d.id, ...d.data() })).filter(c => c.estado !== 'terminado') : [];
             bitacora = await tareaBitacora;
+            if (admin) recibos = await recibosPorVencer(db);
             // Ausencias del personal (vacaciones, faltas, permisos, incapacidades): solo admin
             // Personal (solo admin): para ligar cada vacación a su persona
             if (admin) personal = await getDocs(collection(db, 'personal')).then(sn => sn.docs.map(d => ({ id: d.id, ...d.data() })).filter(p => p.activo !== false).sort((a, b) => (a.nombre || '').localeCompare(b.nombre || '', 'es'))).catch(() => []);
@@ -233,6 +236,8 @@
                 const hayLectura = [...fechasLec].some(f => f.startsWith(ym));
                 if (!hayLectura && dentro(ym + '-21') && ym >= hoy.slice(0, 7)) ev.push({ tipo: 'agua', fecha: ym + '-21', titulo: 'Toca lectura de agua', det: 'Todavía no hay lecturas grabadas este mes', link: '../agua/lecturas.html' });
             }
+            // Vencimiento de los recibos de SIAPA y CFE (solo admin)
+            recibos.forEach(r => { if (dentro(r.fecha)) ev.push({ tipo: 'recibo', fecha: r.fecha, titulo: r.titulo, det: [`Total a pagar ${r.importe.toLocaleString('es-MX', { style: 'currency', currency: 'MXN' })}`, r.det].filter(Boolean).join(' · '), link: '../' + r.ruta }); });
             // Lecturas grabadas
             const porFecha = {};
             lecturas.forEach(l => { if (dentro(l.fecha)) porFecha[l.fecha] = (porFecha[l.fecha] || 0) + 1; });
