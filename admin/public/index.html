@@ -117,7 +117,7 @@
         .ini-dia { display: flex; gap: 16px; padding: 12px 0; border-bottom: 1px solid var(--linea); }
         .ini-dia .lf-num { flex: none; width: 64px; font-size: 14px; color: var(--tinta-suave); }
         /* Calendario del mes: mismo aspecto que la sección Calendario */
-        .cal { margin-top: 40px; }
+        .cal { margin: 28px 0 40px; }
         .cal-nav { display: flex; gap: 8px; }
         .cal-nav .lf-btn { height: 36px; justify-content: center; text-decoration: none; }
         .cal-nav .paso { width: 36px; padding: 0; font-size: 18px; }
@@ -380,6 +380,7 @@
             app.innerHTML = `
                 <h1>Inicio</h1>
                 <p class="sub">${mayus(new Date(hoy + 'T12:00:00').toLocaleDateString('es-MX', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }))}</p>
+                <section class="cal" id="cal"></section>
                 <div class="ini-cols">
                     <section><div class="ini-cab"><h2 class="lf-seccion">Alertas${total ? ` (${total})` : ''}</h2>
                         ${total ? '<div class="ini-ver" role="group" aria-label="Agrupar las alertas"><button type="button" data-ver="tipo">Por tipo</button><button type="button" data-ver="fecha">Por fecha</button></div>' : ''}</div>
@@ -387,8 +388,7 @@
                     <section><div class="ini-cab"><h2 class="lf-seccion">Próximos ${DIAS_PROXIMOS} días</h2></div><div class="ini-lista">
                         ${listaHTML(prox, 8, x => `<div class="ini-dia"><span class="lf-num">${fechaTxt(x.f)}</span><span>${esc(x.t)}</span></div>`, `Nada en los próximos ${DIAS_PROXIMOS} días.`, n => `<a href="${b}calendarios/">${n} más en el Calendario</a>`)}
                     </div></section>
-                </div>
-                <section class="cal" id="cal"></section>`;
+                </div>`;
             calendarioMes(document.getElementById('cal'), { hoy, diaLimite, locatarios, nombreC, lecturas, eventos });
             if (!total) return;
             const ver = modo => {
