@@ -100,6 +100,14 @@
         .ini-cols { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 32px; margin-top: 28px; }
         @media (max-width: 900px) { .ini-cols { grid-template-columns: minmax(0, 1fr); } }
         .ini-lista { margin-top: 12px; border-top: 1px solid var(--linea); font-size: 15px; line-height: 22px; }
+        .ini-lista.grupos { margin-top: 0; border-top: 0; }
+        .ini-grupo { margin: 24px 0 0; padding-bottom: 8px; border-bottom: 1px solid var(--linea); font-size: 14px; line-height: 20px; font-weight: 700; }
+        .ini-grupo:first-child { margin-top: 16px; }
+        .ini-cab { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; min-height: 38px; }   /* misma altura en las dos columnas */
+        .ini-ver { display: flex; border: 1px solid var(--borde-control); border-radius: var(--radio-sm); overflow: hidden; }
+        .ini-ver button { width: 132px; height: 36px; border: 0; background: var(--fondo); color: var(--tinta); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+        .ini-ver button[aria-pressed=true] { background: var(--accion); color: #fff; }
+        .ini-ver button:focus-visible { outline: 2px solid var(--accion); outline-offset: -4px; }
         .ini-fila { display: flex; align-items: center; gap: 16px; padding: 14px 0; border-bottom: 1px solid var(--linea); }
         .ini-fila > div { flex: 1; min-width: 0; }
         .ini-punto { flex: none; width: 10px; height: 10px; border-radius: 2px; }
@@ -284,24 +292,46 @@
 
             const alertas = locatarios.map(c => ({ c, a: alertasContrato(c) }));
 
-            // Lista de alertas, de lo más urgente a lo menos: contratos e incrementos vencidos o a 30 días; facturas vencidas, lectura del mes
-            // y pagos atrasados; contratos que vencen después (hasta 90 días) y depósitos con saldo
-            const deContratos = alertas.flatMap(({ c, a }) => a.lista.map(e => ({ dias: e.dias, color: e.tipo === 'Fin de contrato' ? COLOR_NIVEL[e.nivel] : COLOR_OTRA, redonda: e.tipo === 'Fin de contrato',
-                t: `${e.tipo}: ${nombreC(c)}`, d: [localesC(c), `${fechaTxt(e.fecha)} (${cuandoTxt(e.dias)})`].filter(Boolean).join(' · '), b: 'Ver contrato', href: caratula(c.id) })))
+            // Alertas por tipo, siempre en este orden, o por fecha de vencimiento (se elige arriba de la lista y se recuerda en este navegador).
+            // Dentro de cada grupo, primero lo más urgente; un grupo vacío no sale. dias = los que faltan (negativo = vencida; sin dias = sin fecha)
+            // n = cuántas alertas junta el renglón (por defecto 1)
+            const deContratos = (tipo, redonda) => alertas.flatMap(({ c, a }) => a.lista.filter(e => e.tipo === tipo).map(e => ({ dias: e.dias, color: redonda ? COLOR_NIVEL[e.nivel] : COLOR_OTRA, redonda,
+                t: nombreC(c), d: [localesC(c), `${fechaTxt(e.fecha)} (${cuandoTxt(e.dias)})`].filter(Boolean).join(' · '), b: 'Ver contrato', href: caratula(c.id) })))
                 .sort((x, y) => x.dias - y.dias);
-            const pend = deContratos.filter(x => x.dias <= 30);
-            const vencidas = abiertas.filter(f => f.mes < mes || (f.mes === mes && dia > diaLimite)).sort((x, y) => x.mes.localeCompare(y.mes));
-            if (vencidas.length) {
-                const ms = [...new Set(vencidas.map(f => f.mes))];
-                pend.push({ t: plural(vencidas.length, 'factura vencida', 'facturas vencidas'), d: `${dinero(sumar(vencidas))} · ${ms.length === 1 ? mesTxt(ms[0]) : `desde ${mesTxt(ms[0])}`}`, b: 'Ver facturación', href: `${b}facturacion/?mes=${ms[0]}` });
-            }
-            if (dia >= 21 && !lecturas.some(l => l.fecha.startsWith(mes))) pend.push({ t: 'Faltan las lecturas de agua', d: `Todavía no hay lecturas de ${mesTxt(mes)}`, b: 'Capturar', href: `${b}agua/lecturas.html` });
+            const diasDesde = f => Math.round((Date.parse(hoy) - Date.parse(f)) / 864e5);
+            const vencidas = abiertas.filter(f => f.mes < mes || (f.mes === mes && dia > diaLimite));
+            const facturasVencidas = [...new Set(vencidas.map(f => f.mes))].sort().map(m => {
+                const l = vencidas.filter(f => f.mes === m);
+                return { n: l.length, t: mayus(mesTxt(m)), dias: -diasDesde(`${m}-${String(diaLimite).padStart(2, '0')}`), d: `${plural(l.length, 'factura', 'facturas')} · ${dinero(sumar(l))}`, b: 'Ver facturación', href: `${b}facturacion/?mes=${m}` };
+            });
+            const sinLecturas = dia >= 21 && !lecturas.some(l => l.fecha.startsWith(mes)) ? [{ dias: 21 - dia, t: mayus(mesTxt(mes)), d: 'Todavía no hay lecturas', b: 'Capturar', href: `${b}agua/lecturas.html` }] : [];
             // Igual que en Pagos mensuales: atrasado = mes del año en curso que ya pasó y no está pagado
             const pagado = new Set(pagos.filter(p => ['pagado', 'pago_tarde'].includes(p.estado)).map(p => p.id));
-            const atrasados = conceptos.filter(c => c.activo !== false).flatMap(c => (c.meses || []).filter(m => m < mesN && !pagado.has(`${c.id}_${anio}-${String(m).padStart(2, '0')}`)).map(() => c.nombre));
-            if (atrasados.length) pend.push({ t: plural(atrasados.length, 'pago mensual atrasado', 'pagos mensuales atrasados'), d: [...new Set(atrasados)].slice(0, 3).join(', ') + (new Set(atrasados).size > 3 ? '…' : ''), b: 'Ver pagos', href: `${b}pagos-mensuales/` });
-            pend.push(...deContratos.filter(x => x.dias > 30), ...alertas.filter(x => x.a.saldo).map(({ c, a }) => ({
-                t: `Depósito por pagar: ${nombreC(c)}`, d: [localesC(c), dinero(a.saldo)].filter(Boolean).join(' · '), b: 'Ver depósito', href: `${b}depositos/ficha.html?id=${encodeURIComponent(c.id)}` })));
+            const pagosAtrasados = conceptos.filter(c => c.activo !== false).map(c => ({ c, m: (c.meses || []).filter(m => m < mesN && !pagado.has(`${c.id}_${anio}-${String(m).padStart(2, '0')}`)).sort((x, y) => x - y) }))
+                .filter(x => x.m.length).sort((x, y) => x.m[0] - y.m[0])
+                .map(({ c, m }) => ({ n: m.length, dias: -diasDesde(`${anio}-${String(m[0] + 1).padStart(2, '0')}-01`) - 1, t: c.nombre, d: `${plural(m.length, 'mes', 'meses')}: ${m.map(x => MESES[x - 1].toLowerCase()).join(', ')}`, b: 'Ver pagos', href: `${b}pagos-mensuales/` }));
+            const depositos = alertas.filter(x => x.a.saldo).map(({ c, a }) => ({
+                t: nombreC(c), d: [localesC(c), dinero(a.saldo)].filter(Boolean).join(' · '), b: 'Ver depósito', href: `${b}depositos/ficha.html?id=${encodeURIComponent(c.id)}` }));
+            const cuantas = l => l.reduce((s, x) => s + (x.n || 1), 0);
+            const porTipo = [
+                ['Fin de contrato', deContratos('Fin de contrato', true)],
+                ['Incremento de renta', deContratos('Incremento de renta', false)],
+                ['Facturas vencidas', facturasVencidas],
+                ['Lecturas de agua', sinLecturas],
+                ['Pagos mensuales atrasados', pagosAtrasados],
+                ['Depósito por pagar', depositos]
+            ].filter(([, l]) => l.length);
+            const todas = porTipo.flatMap(([tipo, l]) => l.map(x => ({ ...x, t: `${tipo}: ${x.t}` })));
+            const total = cuantas(todas);
+            const entre = (de, a) => todas.filter(x => x.dias >= de && x.dias <= a).sort((x, y) => x.dias - y.dias);
+            const porFecha = [
+                ['Vencidas', entre(-Infinity, -1)],
+                ['En 30 días o menos', entre(0, 30)],
+                ['De 31 a 60 días', entre(31, 60)],
+                ['De 61 a 90 días', entre(61, Infinity)],
+                ['Sin fecha de vencimiento', todas.filter(x => x.dias === undefined)]
+            ].filter(([, l]) => l.length);
+            const gruposHTML = grupos => grupos.map(([titulo, l]) => `<h3 class="ini-grupo">${titulo} (${cuantas(l)})</h3>` + l.map(p => `<div class="ini-fila"><i class="ini-punto" style="background:${p.color || COLOR_OTRA};${p.redonda ? 'border-radius:50%' : ''}"></i><div><strong>${esc(p.t)}</strong><span>${esc(p.d)}</span></div><a class="lf-btn" href="${esc(p.href)}">${p.b}</a></div>`).join('')).join('');
 
             // Próximos días: lo mismo que marca el Calendario
             const prox = [], hasta = sumarDias(hoy, DIAS_PROXIMOS), dentro = f => f >= hoy && f <= hasta;
@@ -321,13 +351,25 @@
                 <h1>Inicio</h1>
                 <p class="sub">${mayus(new Date(hoy + 'T12:00:00').toLocaleDateString('es-MX', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }))}</p>
                 <div class="ini-cols">
-                    <section><h2 class="lf-seccion">Alertas${pend.length ? ` (${pend.length})` : ''}</h2><div class="ini-lista">
-                        ${pend.map(p => `<div class="ini-fila"><i class="ini-punto" style="background:${p.color || COLOR_OTRA};${p.redonda ? 'border-radius:50%' : ''}"></i><div><strong>${esc(p.t)}</strong><span>${esc(p.d)}</span></div><a class="lf-btn" href="${esc(p.href)}">${p.b}</a></div>`).join('') || '<p class="ini-vacio">No hay alertas.</p>'}
-                    </div></section>
-                    <section><h2 class="lf-seccion">Próximos ${DIAS_PROXIMOS} días</h2><div class="ini-lista">
+                    <section><div class="ini-cab"><h2 class="lf-seccion">Alertas${total ? ` (${total})` : ''}</h2>
+                        ${total ? '<div class="ini-ver" role="group" aria-label="Agrupar las alertas"><button type="button" data-ver="tipo">Por tipo</button><button type="button" data-ver="fecha">Por fecha</button></div>' : ''}</div>
+                        <div class="ini-lista${total ? ' grupos' : ''}" id="alertas">${total ? '' : '<p class="ini-vacio">No hay alertas.</p>'}</div></section>
+                    <section><div class="ini-cab"><h2 class="lf-seccion">Próximos ${DIAS_PROXIMOS} días</h2></div><div class="ini-lista">
                         ${listaHTML(prox, 8, x => `<div class="ini-dia"><span class="lf-num">${fechaTxt(x.f)}</span><span>${esc(x.t)}</span></div>`, `Nada en los próximos ${DIAS_PROXIMOS} días.`, n => `<a href="${b}calendarios/">${n} más en el Calendario</a>`)}
                     </div></section>
                 </div>`;
+            if (!total) return;
+            const ver = modo => {
+                document.getElementById('alertas').innerHTML = gruposHTML(modo === 'fecha' ? porFecha : porTipo);
+                app.querySelectorAll('[data-ver]').forEach(x => x.setAttribute('aria-pressed', x.dataset.ver === modo));
+            };
+            app.querySelectorAll('[data-ver]').forEach(x => x.addEventListener('click', () => {
+                ver(x.dataset.ver);
+                try { localStorage.setItem('inicio_alertas_v1', x.dataset.ver); } catch (e) { /* sin almacenamiento */ }
+            }));
+            let modo = 'tipo';
+            try { modo = localStorage.getItem('inicio_alertas_v1') === 'fecha' ? 'fecha' : 'tipo'; } catch (e) { /* sin almacenamiento */ }
+            ver(modo);
         }
         const fechaTxt = f => { const [y, m, d] = f.split('-').map(Number); return `${d} ${MESES[m - 1].slice(0, 3)}${y === new Date().getFullYear() || f > hoyISO() ? '' : ' ' + y}`; };
         const sumarDias = (f, n) => { const [y, m, d] = f.split('-').map(Number); return new Date(Date.UTC(y, m - 1, d + n)).toISOString().slice(0, 10); };
