@@ -500,7 +500,9 @@
         // ---------- Tabla de recibos ----------
         function filas(nombreS) {
             const fs = document.getElementById('fServicio').value, fe = document.getElementById('fEstado').value;
-            const lista = recibos.filter(r => (!fs || r.servicioId === fs) && (!fe || estadoDe(r) === fe));
+            // Por medidor (M1, M2, M14...) y, dentro de cada uno, del recibo más reciente al más antiguo
+            const lista = recibos.filter(r => (!fs || r.servicioId === fs) && (!fe || estadoDe(r) === fe))
+                .sort((a, b) => nombreS(a.servicioId).localeCompare(nombreS(b.servicioId), 'es', { numeric: true }) || (b.periodoFin || '').localeCompare(a.periodoFin || ''));
             const tbody = document.getElementById('filas');
             tbody.innerHTML = lista.map(r => {
                 const c = costoKwh(r);
