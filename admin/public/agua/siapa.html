@@ -47,10 +47,7 @@
         .grafica .leyenda i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 5px; vertical-align: -1px; }
         .grafica svg { width: 100%; height: auto; display: block; overflow: visible; }
         .grafica svg text { font-size: 12px; fill: var(--tinta-suave); }
-        .grafica .barra-g { fill: var(--accion); }
-        .grafica .barra-g.nota { fill: url(#rayas); }
         .grafica .hit { fill: transparent; cursor: default; }
-        .grafica .hit:hover + .barra-g, .grafica g.sel .barra-g { opacity: .75; }
         .grafica.linea .serie { fill: none; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
         .grafica.linea .punto { stroke: var(--on-accion); stroke-width: 2; }
         .grafica.linea svg text.etq { font-size: 12px; font-weight: 600; fill: var(--tinta-suave); }
@@ -151,6 +148,7 @@
     <script type="module">
         import { crearNavbar } from '../../../js/navbar.js?v=20261230-6';
         import { CSS_CABECERA, cabeceraExport, nombreArchivo, cssDoc, MARGEN_VERTICAL } from '../../../js/export-cabecera.js?v=20261230-1';
+        import { lineasHTML, activarLineas } from '../../../js/grafica-lineas.js?v=20261230-1';
         import '../../../js/dinero-input.js?v=20261028-1';
         import { isAuthenticated, esAdmin, getCurrentUser, db } from '../../../js/auth.js?v=20261228-1';
         import { collection, getDocs, getDoc, doc, setDoc, deleteDoc, serverTimestamp } from 'https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js';
@@ -887,49 +885,17 @@
             </div>`;
         }
 
-        // Barras simples, una sola medida por gráfica, con tooltip al pasar el mouse
+        // Línea simple, una sola medida por gráfica; el círculo hueco es un periodo con nota de SIAPA (no se leyó el medidor)
         function grafica(id, titulo, valor, fmt) {
-            const el = document.getElementById(id);
-            const datos = periodos.map(p => ({ p, v: valor(p) || 0 }));
-            const W = 560, H = 190, izq = 46, abajo = 22, arriba = 6;
-            const max = Math.max(...datos.map(d => d.v)) || 1;
-            const paso = Math.pow(10, Math.floor(Math.log10(max))) / 2;
-            const tope = Math.ceil(max / paso) * paso;
-            const ticks = [0, tope / 2, tope];
-            const ancho = (W - izq) / datos.length, barra = Math.max(4, ancho - 2);
-            const y = v => arriba + (H - arriba - abajo) * (1 - v / tope);
-            const etiquetaCada = Math.ceil(datos.length / 9);
-            el.innerHTML = `<h3>${titulo}</h3>
-                <div class="leyenda"><span><i style="background:#181817"></i>Lectura tomada</span><span><i style="background-image:repeating-linear-gradient(45deg,#181817 0 2px,#fbf0da 2px 4px)"></i>Con nota de SIAPA (210 / 206)</span></div>
-                <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(titulo)}">
-                    <defs><pattern id="rayas" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="4" height="4" fill="#deded9"/><rect width="2" height="4" fill="#181817"/></pattern></defs>
-                    ${ticks.map(t => `<line x1="${izq}" x2="${W}" y1="${y(t)}" y2="${y(t)}" stroke="#eee"/><text x="${izq - 6}" y="${y(t) + 3}" text-anchor="end">${fmt(t).replace(' m³', '')}</text>`).join('')}
-                    ${datos.map((d, i) => {
-                        const x = izq + i * ancho + (ancho - barra) / 2, top = y(d.v), alto = Math.max(0, H - abajo - top);
-                        const r = Math.min(4, barra / 2, alto);
-                        const path = `M${x},${H - abajo} V${top + r} Q${x},${top} ${x + r},${top} H${x + barra - r} Q${x + barra},${top} ${x + barra},${top + r} V${H - abajo} Z`;
-                        return `<g data-i="${i}">
-                            <rect class="hit" x="${izq + i * ancho}" y="${arriba}" width="${ancho}" height="${H - abajo - arriba}"/>
-                            <path class="barra-g ${d.p.nota ? 'nota' : ''}" d="${path}" style="pointer-events:none"/>
-                            ${i % etiquetaCada === 0 || i === datos.length - 1 ? `<text x="${izq + i * ancho + ancho / 2}" y="${H - 6}" text-anchor="middle">${mesCorto(d.p.fechaLectura)}</text>` : ''}
-                        </g>`;
-                    }).join('')}
-                </svg>
-                <div class="tip"></div>`;
-            const tip = el.querySelector('.tip');
-            el.querySelectorAll('g[data-i]').forEach(g => {
-                const d = datos[+g.dataset.i];
-                g.querySelector('.hit').addEventListener('mousemove', e => {
-                    tip.innerHTML = `<strong>${fmt(d.v)}</strong>${mesLargo(d.p.fechaLectura)} · lectura ${fechaCorta(d.p.fechaLectura)}<br><span class="gris">${numero(d.p.m3)} m³ en ${numero(d.p.dias)} días · ${pesos(d.p.importe)}${d.p.nota ? ` · nota ${esc(d.p.nota)}` : ''}</span>`;
-                    tip.style.display = 'block';
-                    const caja = el.getBoundingClientRect();
-                    let left = e.clientX - caja.left + 12;
-                    if (left + tip.offsetWidth > caja.width) left = e.clientX - caja.left - tip.offsetWidth - 12;
-                    tip.style.left = Math.max(4, left) + 'px';
-                    tip.style.top = (e.clientY - caja.top - tip.offsetHeight - 10) + 'px';
-                });
-                g.querySelector('.hit').addEventListener('mouseleave', () => { tip.style.display = 'none'; });
-            });
+            const cada = Math.ceil(periodos.length / 7), n = periodos.length;
+            const series = [{ nombre: titulo.replace(' por periodo', ''), color: '#181817' }];
+            const puntos = periodos.map((p, i) => ({
+                eje: (n - 1 - i) % cada ? '' : mesCorto(p.fechaLectura), titulo: mesLargo(p.fechaLectura), valores: [valor(p) || 0], hueca: !!p.nota,
+                nota: `Lectura del ${fechaCorta(p.fechaLectura)}\n${numero(p.m3)} m³ en ${numero(p.dias)} días · ${pesos(p.importe)}${p.nota ? `\nNota de SIAPA: ${p.nota}` : ''}`
+            }));
+            document.getElementById(id).innerHTML = `<h3>${titulo}</h3><p class="gris" style="margin:0 0 4px;font-size:12px">${periodos.some(p => p.nota) ? 'Círculo hueco: periodo con nota de SIAPA (210 / 206). ' : ''}Un periodo de más días, como los trimestres de 2024, sale más alto.</p>`
+                + lineasHTML({ id: id + 'L', series, puntos, eje: v => fmt(v).replace(' m³', ''), fmt, alto: 210, titulo });
+            activarLineas(id + 'L', { series, puntos, fmt });
         }
 
         function abrirVentana(html, alAbrir) {

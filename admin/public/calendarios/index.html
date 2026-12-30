@@ -100,6 +100,12 @@
         .chip { display: block; font-size: 12px; line-height: 1.25; padding: 2px 6px; border-radius: 4px; margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; border-left: 3px solid; }
         .mas { font-size: 12px; color: var(--tinta-suave); margin-top: 3px; padding-left: 4px; }
 
+        /* Recibo de SIAPA por pagar (no está domiciliado): rojo sólido con un pulso */
+        @keyframes pulso-pagar { 0% { box-shadow: 0 0 0 0 rgba(179, 38, 30, .55); } 70%, 100% { box-shadow: 0 0 0 7px rgba(179, 38, 30, 0); } }
+        .por-pagar { animation: pulso-pagar 1.8s ease-out infinite; }
+        .chip.por-pagar { background: #b3261e !important; border-color: #b3261e !important; color: #fff !important; font-weight: 600; }
+        @media (prefers-reduced-motion: reduce) { .por-pagar { animation: none !important; } }
+
         /* Panel derecho */
         .panel { border: 1px solid var(--linea); border-radius: 8px; padding: 18px; margin-bottom: 16px; }
         .panel h3 { margin: 0 0 12px; font-size: 16px; }
@@ -136,6 +142,7 @@
 
     <script type="module">
         import { crearNavbar } from '../../../js/navbar.js?v=20261230-6';
+        import { recibosPorVencer } from '../../../js/recibos-calendario.js?v=20261230-2';
         import { isAuthenticated, esAdmin, getCurrentUser, db } from '../../../js/auth.js?v=20261228-1';
         import { collection, getDocs, getDoc, addDoc, updateDoc, deleteDoc, doc, serverTimestamp } from 'https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js';
         import { FERIADOS } from '../../../js/feriados.js?v=20261104-1';
@@ -161,6 +168,7 @@
             vencimiento: { nombre: 'Vencimientos de contrato', color: '#b3261e', auto: true, soloAdmin: true },
             incremento:  { nombre: 'Incrementos de renta',     color: '#9a4a00', auto: true, soloAdmin: true },
             pago:        { nombre: 'Límite de pago de renta',  color: '#a02468', auto: true, soloAdmin: true },
+            recibo:      { nombre: 'Recibos de SIAPA y CFE',   color: '#2b4acb', auto: true, soloAdmin: true },
             agua:        { nombre: 'Lecturas de agua',         color: '#17678f', auto: true },
             bitacora:    { nombre: 'Bitácora',                 color: '#6b6a1f', auto: true },
             personal:    { nombre: 'Ausencias del personal',   color: '#0b6b63', auto: true, soloAdmin: true },
@@ -178,7 +186,7 @@
         let admin = false, user = null;
         // El admin edita cualquier evento capturado; el operario solo los que él capturó
         const puedeEditar = ev => admin || (!!ev?.creadoPor && ev.creadoPor === user?.email);
-        let manuales = [], contratos = [], lecturas = [], bitacora = [], ausencias = [], personal = [];
+        let manuales = [], contratos = [], lecturas = [], bitacora = [], ausencias = [], personal = [], recibos = [];
         let mesVista = hoy.slice(0, 7), diaSel = hoy;
         let activos = new Set(Object.keys(TIPOS));
 
@@ -207,6 +215,7 @@
             lecturas = snapLec.docs.map(d => d.data());
             contratos = snapC ? snapC.docs.map(d => ({ id: d.id, ...d.data() })).filter(c => c.estado !== 'terminado') : [];
             bitacora = await tareaBitacora;
+            if (admin) recibos = await recibosPorVencer(db);
             // Ausencias del personal (vacaciones, faltas, permisos, incapacidades): solo admin
             // Personal (solo admin): para ligar cada vacación a su persona
             if (admin) personal = await getDocs(collection(db, 'personal')).then(sn => sn.docs.map(d => ({ id: d.id, ...d.data() })).filter(p => p.activo !== false).sort((a, b) => (a.nombre || '').localeCompare(b.nombre || '', 'es'))).catch(() => []);
@@ -233,6 +242,8 @@
                 const hayLectura = [...fechasLec].some(f => f.startsWith(ym));
                 if (!hayLectura && dentro(ym + '-21') && ym >= hoy.slice(0, 7)) ev.push({ tipo: 'agua', fecha: ym + '-21', titulo: 'Toca lectura de agua', det: 'Todavía no hay lecturas grabadas este mes', link: '../agua/lecturas.html' });
             }
+            // Vencimiento de los recibos de SIAPA y CFE (solo admin)
+            recibos.forEach(r => { if (dentro(r.fecha)) ev.push({ tipo: 'recibo', fecha: r.fecha, titulo: r.titulo, det: [`Total a pagar ${r.importe.toLocaleString('es-MX', { style: 'currency', currency: 'MXN' })}`, r.det].filter(Boolean).join(' · '), link: '../' + r.ruta, pagar: r.porPagar }); });
             // Lecturas grabadas
             const porFecha = {};
             lecturas.forEach(l => { if (dentro(l.fecha)) porFecha[l.fecha] = (porFecha[l.fecha] || 0) + 1; });
@@ -301,7 +312,7 @@
                                 const cls = [f.slice(0, 7) !== mesVista && 'fuera', f === hoy && 'hoy', f === diaSel && 'sel', (d.getDay() === 0 || d.getDay() === 6) && 'finde', esOficial(f) && 'oficial'].filter(Boolean).join(' ');
                                 return `<div class="dia ${cls}" data-f="${f}">
                                     <span class="n">${d.getDate()}</span>
-                                    ${lista.slice(0, 3).map((e, i) => `<span class="chip" data-ev="${i}" role="button" tabindex="0" style="border-color:${TIPOS[e.tipo].color};background:${TIPOS[e.tipo].color}14;color:${TIPOS[e.tipo].color}" title="${esc(e.titulo)}">${esc(e.titulo)}</span>`).join('')}
+                                    ${lista.slice(0, 3).map((e, i) => `<span class="chip${e.pagar ? ' por-pagar' : ''}" data-ev="${i}" role="button" tabindex="0" style="border-color:${TIPOS[e.tipo].color};background:${TIPOS[e.tipo].color}14;color:${TIPOS[e.tipo].color}" title="${esc(e.titulo)}">${esc(e.titulo)}</span>`).join('')}
                                     ${lista.length > 3 ? `<div class="mas" role="button" tabindex="0">+${lista.length - 3} más</div>` : ''}
                                 </div>`;
                             }).join('')}
@@ -394,7 +405,7 @@
 
         const filaEvento = (e, conFecha = false) => `
             <div class="ev">
-                <span class="punto" style="background:${TIPOS[e.tipo].color}"></span>
+                <span class="punto${e.pagar ? ' por-pagar' : ''}" style="background:${e.pagar ? '#b3261e' : TIPOS[e.tipo].color}"></span>
                 <div style="flex:1;min-width:0">
                     <div class="tit">${esc(e.titulo)}</div>
                     ${e.det ? `<div class="det">${esc(e.det)}</div>` : ''}

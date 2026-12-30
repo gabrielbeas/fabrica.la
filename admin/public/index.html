@@ -137,6 +137,12 @@
         .cal-dia.hoy .cal-n { background: var(--accion); color: var(--on-accion); }
         .cal-ev { display: block; margin-top: 3px; padding: 3px 6px; border-left: 3px solid; border-radius: 4px; font-size: 12px; line-height: 16px; text-decoration: none; overflow-wrap: anywhere; }
         .cal-ev:hover { filter: brightness(.95); }
+        /* Recibo de SIAPA por pagar (no está domiciliado): rojo sólido con un pulso */
+        @keyframes pulso-pagar { 0% { box-shadow: 0 0 0 0 rgba(179, 38, 30, .55); } 70%, 100% { box-shadow: 0 0 0 7px rgba(179, 38, 30, 0); } }
+        .por-pagar { animation: pulso-pagar 1.8s ease-out infinite; }
+        .cal-ev.por-pagar { background: #b3261e !important; border-color: #b3261e !important; color: #fff !important; font-weight: 600; }
+        .ini-dia.pagar { color: #b3261e; font-weight: 600; }
+        @media (prefers-reduced-motion: reduce) { .por-pagar { animation: none !important; } }
         .cal-lista { display: none; }
         /* Celular: el mes compacto con barritas de color y, debajo, la lista del mes */
         @media (max-width: 700px) {
@@ -179,6 +185,7 @@
 
     <script type="module">
         import { crearNavbar } from '../../js/navbar.js?v=20261230-6';
+        import { recibosPorVencer } from '../../js/recibos-calendario.js?v=20261230-2';
         import '../../js/dinero-input.js?v=20261028-1';
         import { getCurrentUser, isAuthenticated, esAdmin, db, basePath } from '../../js/auth.js?v=20261228-1';
         import { collection, getDocs, query, where } from 'https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js';
@@ -303,13 +310,14 @@
         async function vistaResumen() {
             const hoy = hoyISO(), mes = hoy.slice(0, 7), anio = +hoy.slice(0, 4), mesN = +hoy.slice(5, 7), dia = +hoy.slice(8);
             const datos = async q => (await getDocs(q)).docs.map(d => ({ id: d.id, ...d.data() }));
-            const [config, abiertas, lecturas, eventos, conceptos, pagos] = await Promise.all([
+            const [config, abiertas, lecturas, eventos, conceptos, pagos, recibos] = await Promise.all([
                 cargarConfigGeneral(),
                 datos(query(collection(db, 'facturas'), where('estadoPago', 'in', ['pendiente', 'en_proceso']))),
                 datos(query(collection(db, 'agua_lecturas'), where('fecha', '>=', mes + '-01'))),
                 datos(collection(db, 'calendario_eventos')),
                 datos(collection(db, 'pagos_mensuales_conceptos')),
-                datos(query(collection(db, 'pagos_mensuales'), where('anio', '==', anio)))
+                datos(query(collection(db, 'pagos_mensuales'), where('anio', '==', anio))),
+                recibosPorVencer(db)
             ]);
             if (location.hash.length > 1) return;   // mientras cargaba se abrió Directorio o Locales
             const diaLimite = Number(config.diaLimitePago) || 10;
@@ -365,12 +373,13 @@
 
             // Próximos días: lo mismo que marca el Calendario
             const prox = [], hasta = sumarDias(hoy, DIAS_PROXIMOS), dentro = f => f >= hoy && f <= hasta;
-            const agrega = (f, t) => { if (f && dentro(f)) prox.push({ f, t }); };
+            const agrega = (f, t, pagar) => { if (f && dentro(f)) prox.push({ f, t, pagar }); };
             locatarios.forEach(c => { agrega(c.fin, `Vence contrato: ${nombreC(c)}`); agrega(c.incremento, `Incremento de renta: ${nombreC(c)}`); });
             [mes, mesMas(mes, 1)].forEach(m => {
                 agrega(`${m}-${String(diaLimite).padStart(2, '0')}`, 'Límite de pago de renta');
                 if (!lecturas.some(l => l.fecha.startsWith(m))) agrega(`${m}-21`, 'Toca lectura de agua');
             });
+            recibos.forEach(r => agrega(r.fecha, `${r.titulo} (${dinero(r.importe)})`, r.porPagar));
             FERIADOS.forEach(([f, t]) => agrega(f, `Feriado: ${t}`));
             // Un evento de varios días que ya empezó sale con la fecha de hoy
             eventos.forEach(e => { const fin = e.fin && e.fin >= e.inicio ? e.fin : e.inicio; if (e.inicio && fin >= hoy) agrega(e.inicio < hoy ? hoy : e.inicio, e.titulo); });
@@ -386,10 +395,10 @@
                         ${total ? '<div class="ini-ver" role="group" aria-label="Agrupar las alertas"><button type="button" data-ver="tipo">Por tipo</button><button type="button" data-ver="fecha">Por fecha</button></div>' : ''}</div>
                         <div class="ini-lista${total ? ' grupos' : ''}" id="alertas">${total ? '' : '<p class="ini-vacio">No hay alertas.</p>'}</div></section>
                     <section><div class="ini-cab"><h2 class="lf-seccion">Próximos ${DIAS_PROXIMOS} días</h2></div><div class="ini-lista">
-                        ${listaHTML(prox, 8, x => `<div class="ini-dia"><span class="lf-num">${fechaTxt(x.f)}</span><span>${esc(x.t)}</span></div>`, `Nada en los próximos ${DIAS_PROXIMOS} días.`, n => `<a href="${b}calendarios/">${n} más en el Calendario</a>`)}
+                        ${listaHTML(prox, 8, x => `<div class="ini-dia${x.pagar ? ' pagar' : ''}"><span class="lf-num">${fechaTxt(x.f)}</span><span>${esc(x.t)}</span></div>`, `Nada en los próximos ${DIAS_PROXIMOS} días.`, n => `<a href="${b}calendarios/">${n} más en el Calendario</a>`)}
                     </div></section>
                 </div>`;
-            calendarioMes(document.getElementById('cal'), { hoy, diaLimite, locatarios, nombreC, lecturas, eventos });
+            calendarioMes(document.getElementById('cal'), { hoy, diaLimite, locatarios, nombreC, lecturas, eventos, recibos });
             if (!total) return;
             const ver = modo => {
                 document.getElementById('alertas').innerHTML = gruposHTML(modo === 'fecha' ? porFecha : porTipo);
@@ -405,19 +414,20 @@
         }
         // Calendario del mes a todo el ancho, con las mismas reglas y colores que la sección Calendario (TIPOS en calendarios/index.html).
         // Solo lo relevante: sin las acciones de la Bitácora, las lecturas ya grabadas ni las ausencias del personal
-        function calendarioMes(caja, { hoy, diaLimite, locatarios, nombreC, lecturas, eventos }) {
+        function calendarioMes(caja, { hoy, diaLimite, locatarios, nombreC, lecturas, eventos, recibos }) {
             const TIPOS = {
-                vencimiento: ['Vencimientos de contrato', '#b3261e'], incremento: ['Incrementos de renta', '#9a4a00'], pago: ['Límite de pago de renta', '#a02468'],
+                vencimiento: ['Vencimientos de contrato', '#b3261e'], incremento: ['Incrementos de renta', '#9a4a00'], pago: ['Límite de pago de renta', '#a02468'], recibo: ['Recibos de SIAPA y CFE', '#2b4acb'],
                 agua: ['Lecturas de agua', '#17678f'], actividad: ['Actividades', '#4f545b'], vacaciones: ['Vacaciones', '#6a4bb0'], feriado: ['Feriados', '#2a7530']
             };
             const orden = Object.keys(TIPOS), b = basePath(), diaSem = f => new Date(f + 'T12:00:00Z').getUTCDay();
             const eventosEntre = (desde, hasta) => {
-                const ev = [], agrega = (tipo, f, t, href) => { if (f && f >= desde && f <= hasta) ev.push({ tipo, f, t, href }); };
+                const ev = [], agrega = (tipo, f, t, href, pagar) => { if (f && f >= desde && f <= hasta) ev.push({ tipo, f, t, href, pagar }); };
                 locatarios.forEach(c => { agrega('vencimiento', c.fin, `Vence contrato: ${nombreC(c)}`, caratula(c.id)); agrega('incremento', c.incremento, `Incremento de renta: ${nombreC(c)}`, caratula(c.id)); });
                 for (let m = desde.slice(0, 7); m <= hasta.slice(0, 7); m = mesMas(m, 1)) {
                     agrega('pago', `${m}-${String(diaLimite).padStart(2, '0')}`, 'Límite de pago de renta', `${b}facturacion/?mes=${m}`);
                     if (m >= hoy.slice(0, 7) && !lecturas.some(l => l.fecha.startsWith(m))) agrega('agua', `${m}-21`, 'Toca lectura de agua', `${b}agua/lecturas.html`);
                 }
+                recibos.forEach(r => agrega('recibo', r.fecha, `${r.titulo} (${dinero(r.importe)})`, b + r.ruta, r.porPagar));
                 FERIADOS.forEach(([f, t]) => agrega('feriado', f, t, `${b}calendarios/`));
                 eventos.forEach(e => {
                     if (!e.inicio) return;
@@ -432,13 +442,13 @@
                 let celdas = '';
                 for (let f = desde; f <= hasta; f = sumarDias(f, 1)) {
                     const cls = [!f.startsWith(mes) && 'fuera', f === hoy && 'hoy', [0, 6].includes(diaSem(f)) && 'finde', FERIADOS.some(([x]) => x === f) && 'oficial'].filter(Boolean).join(' ');
-                    celdas += `<div class="cal-dia ${cls}"><span class="cal-n">${+f.slice(8)}</span>${ev.filter(e => e.f === f).map(e => { const c = TIPOS[e.tipo][1]; return `<a class="cal-ev" href="${esc(e.href)}" title="${esc(e.t)}" style="border-color:${c};background:color-mix(in srgb, ${c} 9%, #fff);color:${c}">${esc(e.t)}</a>`; }).join('')}</div>`;
+                    celdas += `<div class="cal-dia ${cls}"><span class="cal-n">${+f.slice(8)}</span>${ev.filter(e => e.f === f).map(e => { const c = TIPOS[e.tipo][1]; return `<a class="cal-ev${e.pagar ? ' por-pagar' : ''}" href="${esc(e.href)}" title="${esc(e.t)}" style="border-color:${c};background:color-mix(in srgb, ${c} 9%, #fff);color:${c}">${esc(e.t)}</a>`; }).join('')}</div>`;
                 }
                 caja.innerHTML = `<div class="ini-cab"><h2 class="lf-seccion">Calendario de ${mesTxt(mes)}</h2>
                         <div class="cal-nav"><button type="button" class="lf-btn paso" data-mes="${mesMas(mes, -1)}" aria-label="Mes anterior">‹</button><button type="button" class="lf-btn" data-mes="${hoy.slice(0, 7)}">Hoy</button><button type="button" class="lf-btn paso" data-mes="${mesMas(mes, 1)}" aria-label="Mes siguiente">›</button><a class="lf-btn" href="${b}calendarios/">Abrir Calendario</a></div></div>
                     <div class="cal-leyenda">${Object.values(TIPOS).map(([t, c]) => `<span><i style="background:${c}"></i>${t}</span>`).join('')}</div>
                     <div class="cal-mes"><div class="cal-sem">${['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'].map(d => `<div>${d}</div>`).join('')}</div><div class="cal-dias">${celdas}</div></div>
-                    <div class="cal-lista">${delMes.map(e => `<a class="ini-dia" href="${esc(e.href)}"><span class="lf-num">${fechaTxt(e.f)}</span><i class="ini-punto" style="background:${TIPOS[e.tipo][1]}"></i><span>${esc(e.t)}</span></a>`).join('') || '<p class="ini-vacio">Nada en este mes.</p>'}</div>`;
+                    <div class="cal-lista">${delMes.map(e => `<a class="ini-dia${e.pagar ? ' pagar' : ''}" href="${esc(e.href)}"><span class="lf-num">${fechaTxt(e.f)}</span><i class="ini-punto${e.pagar ? ' por-pagar' : ''}" style="background:${e.pagar ? '#b3261e' : TIPOS[e.tipo][1]}"></i><span>${esc(e.t)}</span></a>`).join('') || '<p class="ini-vacio">Nada en este mes.</p>'}</div>`;
                 caja.querySelectorAll('[data-mes]').forEach(x => x.addEventListener('click', () => {
                     const etiqueta = x.getAttribute('aria-label');
                     dibujar(x.dataset.mes);
