@@ -60,7 +60,7 @@
         .filtros { display: flex; flex-wrap: wrap; gap: var(--espacio-2) var(--espacio-3); align-items: flex-end; }
         .filtros .lf-campo { flex: 0 1 200px; }
         .lf-tabla th.der, .lf-tabla td.der { text-align: right; }
-        #filas .lf-acciones { flex-wrap: nowrap; }
+        #filas .lf-acciones { flex-wrap: nowrap; justify-content: flex-end; }   /* a la derecha: «Corregir» y el bote quedan en línea aunque falte «Pago» */
         #filas td, table:has(> #filas) th { padding-left: 10px; padding-right: 10px; }
         .fecha { white-space: nowrap; }
         .enlace { font: inherit; font-size: 13px; line-height: 18px; border: none; background: none; padding: 0; color: var(--tinta); cursor: pointer; text-decoration: underline; text-decoration-color: var(--ambar); text-decoration-thickness: 2px; text-underline-offset: 3px; }
