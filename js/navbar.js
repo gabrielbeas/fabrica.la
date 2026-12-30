@@ -390,18 +390,18 @@ function agregarEstilosNavbar() {
 
     /* Reloj de las tres ciudades: en pantallas anchas termina donde termina el contenido; en angostas es una franja sobre las pestañas */
     .nav-reloj { flex: none; display: flex; gap: 24px; align-self: center; margin-left: auto; padding-left: 16px; white-space: nowrap; font-variant-numeric: tabular-nums; }
-    .nav-reloj div { font-size: 14px; line-height: 18px; color: var(--tinta, #181817); }
+    .nav-reloj div { font-size: 16px; line-height: 20px; color: var(--tinta, #181817); }
     .nav-reloj strong { font-weight: 700; }
     .nav-reloj i { font-style: normal; color: var(--tinta-suave, #62625e); }
-    .nav-reloj span { display: block; font-size: 12px; line-height: 16px; }
+    .nav-reloj span { display: block; font-size: 14px; line-height: 17px; }
     .navbar-pestanas::after { content: ""; flex: 0 1000 max(20px, calc((100% - 1300px) / 2)); }
     @media screen and (max-width: 900px) {
       :root:root { --alto-pestanas: 98px; }
       .navbar-pestanas { height: 98px; padding-top: 42px; }
       .navbar-pestanas::after { display: none; }
       .nav-reloj { position: absolute; top: 0; left: 0; right: 0; height: 42px; margin: 0; padding: 0 14px; gap: 8px; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--linea, #e2e2df); }
-      .nav-reloj div { font-size: 13px; line-height: 17px; }
-      .nav-reloj span { line-height: 15px; }
+      .nav-reloj div { font-size: 14px; line-height: 18px; }
+      .nav-reloj span { font-size: 13px; line-height: 16px; }
     }
 
     /* Lo que una página pegue arriba con position: sticky va debajo de las pestañas: top: var(--alto-pestanas, 0px) */
