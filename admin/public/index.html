@@ -116,6 +116,36 @@
         .ini-fila .lf-btn { flex: none; width: 140px; padding: 0 8px; justify-content: center; text-decoration: none; }   /* todos del mismo ancho */
         .ini-dia { display: flex; gap: 16px; padding: 12px 0; border-bottom: 1px solid var(--linea); }
         .ini-dia .lf-num { flex: none; width: 64px; font-size: 14px; color: var(--tinta-suave); }
+        /* Calendario del mes: mismo aspecto que la sección Calendario */
+        .cal { margin: 28px 0 40px; }
+        .cal-nav { display: flex; gap: 8px; }
+        .cal-nav .lf-btn { height: 36px; justify-content: center; text-decoration: none; }
+        .cal-nav .paso { width: 36px; padding: 0; font-size: 18px; }
+        .cal-leyenda { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 10px 0 12px; font-size: 13px; line-height: 18px; color: var(--tinta-suave); }
+        .cal-leyenda span { display: inline-flex; align-items: center; gap: 6px; }
+        .cal-leyenda i { width: 10px; height: 10px; border-radius: 50%; }
+        .cal-mes { border: 1px solid var(--linea); border-radius: 10px; overflow: hidden; }
+        .cal-sem, .cal-dias { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); }
+        .cal-sem div { padding: 8px 0; font-size: 11px; line-height: 14px; letter-spacing: .05em; text-transform: uppercase; text-align: center; color: var(--tinta-suave); background: var(--fondo-hundido); }
+        .cal-dia { min-width: 0; min-height: 104px; padding: 6px; border-top: 1px solid var(--linea); border-right: 1px solid var(--linea); }
+        .cal-dia:nth-child(7n) { border-right: 0; }
+        .cal-dia.finde { background: color-mix(in srgb, #000 4%, var(--fondo)); }
+        .cal-dia.fuera { background: color-mix(in srgb, var(--accion) 7%, var(--fondo-hundido)); }
+        .cal-n { display: inline-block; min-width: 24px; height: 24px; line-height: 24px; border-radius: 12px; font-size: 13px; font-weight: 600; text-align: center; color: var(--tinta-suave); }
+        .cal-dia.fuera .cal-n { color: var(--tinta-tenue); }
+        .cal-dia.oficial .cal-n { color: #b3261e; }   /* feriado: número en rojo; la línea cruzada del Calendario tapaba los eventos */
+        .cal-dia.hoy .cal-n { background: var(--accion); color: var(--on-accion); }
+        .cal-ev { display: block; margin-top: 3px; padding: 3px 6px; border-left: 3px solid; border-radius: 4px; font-size: 12px; line-height: 16px; text-decoration: none; overflow-wrap: anywhere; }
+        .cal-ev:hover { filter: brightness(.95); }
+        .cal-lista { display: none; }
+        /* Celular: el mes compacto con barritas de color y, debajo, la lista del mes */
+        @media (max-width: 700px) {
+            .cal-dia { min-height: 52px; padding: 4px 3px; }
+            .cal-ev { height: 5px; padding: 0; border: 0; border-radius: 3px; font-size: 0; background: currentColor !important; }
+            .cal-lista { display: block; margin-top: 12px; font-size: 15px; line-height: 22px; }
+            .cal-lista a { color: inherit; text-decoration: none; }
+            .cal-lista .ini-punto { align-self: center; border-radius: 50%; }
+        }
         .ini-vacio { margin: 0; padding: 14px 0; font-size: 14px; color: var(--tinta-suave); }
         .ini-vacio a { color: var(--accion); }
         /* Tarjetas del inicio (operario) */
@@ -350,6 +380,7 @@
             app.innerHTML = `
                 <h1>Inicio</h1>
                 <p class="sub">${mayus(new Date(hoy + 'T12:00:00').toLocaleDateString('es-MX', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }))}</p>
+                <section class="cal" id="cal"></section>
                 <div class="ini-cols">
                     <section><div class="ini-cab"><h2 class="lf-seccion">Alertas${total ? ` (${total})` : ''}</h2>
                         ${total ? '<div class="ini-ver" role="group" aria-label="Agrupar las alertas"><button type="button" data-ver="tipo">Por tipo</button><button type="button" data-ver="fecha">Por fecha</button></div>' : ''}</div>
@@ -358,6 +389,7 @@
                         ${listaHTML(prox, 8, x => `<div class="ini-dia"><span class="lf-num">${fechaTxt(x.f)}</span><span>${esc(x.t)}</span></div>`, `Nada en los próximos ${DIAS_PROXIMOS} días.`, n => `<a href="${b}calendarios/">${n} más en el Calendario</a>`)}
                     </div></section>
                 </div>`;
+            calendarioMes(document.getElementById('cal'), { hoy, diaLimite, locatarios, nombreC, lecturas, eventos });
             if (!total) return;
             const ver = modo => {
                 document.getElementById('alertas').innerHTML = gruposHTML(modo === 'fecha' ? porFecha : porTipo);
@@ -370,6 +402,50 @@
             let modo = 'tipo';
             try { modo = localStorage.getItem('inicio_alertas_v1') === 'fecha' ? 'fecha' : 'tipo'; } catch (e) { /* sin almacenamiento */ }
             ver(modo);
+        }
+        // Calendario del mes a todo el ancho, con las mismas reglas y colores que la sección Calendario (TIPOS en calendarios/index.html).
+        // Solo lo relevante: sin las acciones de la Bitácora, las lecturas ya grabadas ni las ausencias del personal
+        function calendarioMes(caja, { hoy, diaLimite, locatarios, nombreC, lecturas, eventos }) {
+            const TIPOS = {
+                vencimiento: ['Vencimientos de contrato', '#c62828'], incremento: ['Incrementos de renta', '#ef6c00'], pago: ['Límite de pago de renta', '#ad1457'],
+                agua: ['Lecturas de agua', '#0288d1'], actividad: ['Actividades', '#1f4e79'], vacaciones: ['Vacaciones', '#8e24aa'], feriado: ['Feriados', '#2e7d32']
+            };
+            const orden = Object.keys(TIPOS), b = basePath(), diaSem = f => new Date(f + 'T12:00:00Z').getUTCDay();
+            const eventosEntre = (desde, hasta) => {
+                const ev = [], agrega = (tipo, f, t, href) => { if (f && f >= desde && f <= hasta) ev.push({ tipo, f, t, href }); };
+                locatarios.forEach(c => { agrega('vencimiento', c.fin, `Vence contrato: ${nombreC(c)}`, caratula(c.id)); agrega('incremento', c.incremento, `Incremento de renta: ${nombreC(c)}`, caratula(c.id)); });
+                for (let m = desde.slice(0, 7); m <= hasta.slice(0, 7); m = mesMas(m, 1)) {
+                    agrega('pago', `${m}-${String(diaLimite).padStart(2, '0')}`, 'Límite de pago de renta', `${b}facturacion/?mes=${m}`);
+                    if (m >= hoy.slice(0, 7) && !lecturas.some(l => l.fecha.startsWith(m))) agrega('agua', `${m}-21`, 'Toca lectura de agua', `${b}agua/lecturas.html`);
+                }
+                FERIADOS.forEach(([f, t]) => agrega('feriado', f, t, `${b}calendarios/`));
+                eventos.forEach(e => {
+                    if (!e.inicio) return;
+                    const fin = e.fin && e.fin >= e.inicio ? e.fin : e.inicio;
+                    for (let f = e.inicio < desde ? desde : e.inicio; f <= fin && f <= hasta; f = sumarDias(f, 1)) agrega(TIPOS[e.tipo] ? e.tipo : 'actividad', f, e.titulo, `${b}calendarios/`);
+                });
+                return ev.sort((x, y) => x.f.localeCompare(y.f) || orden.indexOf(x.tipo) - orden.indexOf(y.tipo));
+            };
+            const dibujar = mes => {
+                const desde = sumarDias(mes + '-01', -diaSem(mes + '-01')), ultimo = sumarDias(mesMas(mes, 1) + '-01', -1), hasta = sumarDias(ultimo, 6 - diaSem(ultimo));
+                const ev = eventosEntre(desde, hasta), delMes = ev.filter(e => e.f.startsWith(mes));
+                let celdas = '';
+                for (let f = desde; f <= hasta; f = sumarDias(f, 1)) {
+                    const cls = [!f.startsWith(mes) && 'fuera', f === hoy && 'hoy', [0, 6].includes(diaSem(f)) && 'finde', FERIADOS.some(([x]) => x === f) && 'oficial'].filter(Boolean).join(' ');
+                    celdas += `<div class="cal-dia ${cls}"><span class="cal-n">${+f.slice(8)}</span>${ev.filter(e => e.f === f).map(e => { const c = TIPOS[e.tipo][1]; return `<a class="cal-ev" href="${esc(e.href)}" title="${esc(e.t)}" style="border-color:${c};background:color-mix(in srgb, ${c} 9%, #fff);color:${c}">${esc(e.t)}</a>`; }).join('')}</div>`;
+                }
+                caja.innerHTML = `<div class="ini-cab"><h2 class="lf-seccion">Calendario de ${mesTxt(mes)}</h2>
+                        <div class="cal-nav"><button type="button" class="lf-btn paso" data-mes="${mesMas(mes, -1)}" aria-label="Mes anterior">‹</button><button type="button" class="lf-btn" data-mes="${hoy.slice(0, 7)}">Hoy</button><button type="button" class="lf-btn paso" data-mes="${mesMas(mes, 1)}" aria-label="Mes siguiente">›</button><a class="lf-btn" href="${b}calendarios/">Abrir Calendario</a></div></div>
+                    <div class="cal-leyenda">${Object.values(TIPOS).map(([t, c]) => `<span><i style="background:${c}"></i>${t}</span>`).join('')}</div>
+                    <div class="cal-mes"><div class="cal-sem">${['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'].map(d => `<div>${d}</div>`).join('')}</div><div class="cal-dias">${celdas}</div></div>
+                    <div class="cal-lista">${delMes.map(e => `<a class="ini-dia" href="${esc(e.href)}"><span class="lf-num">${fechaTxt(e.f)}</span><i class="ini-punto" style="background:${TIPOS[e.tipo][1]}"></i><span>${esc(e.t)}</span></a>`).join('') || '<p class="ini-vacio">Nada en este mes.</p>'}</div>`;
+                caja.querySelectorAll('[data-mes]').forEach(x => x.addEventListener('click', () => {
+                    const etiqueta = x.getAttribute('aria-label');
+                    dibujar(x.dataset.mes);
+                    (etiqueta ? caja.querySelector(`[aria-label="${etiqueta}"]`) : caja.querySelector('.cal-nav button:not(.paso)')).focus({ preventScroll: true });
+                }));
+            };
+            dibujar(hoy.slice(0, 7));
         }
         const fechaTxt = f => { const [y, m, d] = f.split('-').map(Number); return `${d} ${MESES[m - 1].slice(0, 3)}${y === new Date().getFullYear() || f > hoyISO() ? '' : ' ' + y}`; };
         const sumarDias = (f, n) => { const [y, m, d] = f.split('-').map(Number); return new Date(Date.UTC(y, m - 1, d + n)).toISOString().slice(0, 10); };
