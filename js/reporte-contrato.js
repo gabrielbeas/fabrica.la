@@ -31,18 +31,16 @@ const tabla = (cabeceras, filas, pie = '') => filas.length
   ? `<table><thead><tr>${cabeceras.map(c => `<th${c.num ? ' class="num"' : ''}>${esc(c.t)}</th>`).join('')}</tr></thead><tbody>${filas.map(r => `<tr>${r.map((v, i) => `<td${cabeceras[i]?.num ? ' class="num"' : ''}>${v}</td>`).join('')}</tr>`).join('')}</tbody>${pie}</table>`
   : '<p class="vacio">Sin registros.</p>';
 
-// Barras de m³ por lectura (SVG sencillo)
+// Línea de m³ por lectura (SVG sencillo)
 function graficaAgua(lects) {
   const v = lects.filter(l => typeof l.consumo === 'number' && l.consumo >= 0);
   if (v.length < 2) return '';
   const W = 700, H = 110, izq = 34, abajo = 16, max = Math.max(1, ...v.map(l => l.consumo)), bw = (W - izq) / v.length;
-  const barras = v.map((l, i) => {
-    const h = (H - abajo - 6) * l.consumo / max;
-    return `<rect x="${izq + i * bw + 1}" y="${H - abajo - h}" width="${Math.max(1, bw - 2)}" height="${h}" fill="#17678f"/>`;
-  }).join('');
+  const pts = v.map((l, i) => [(izq + i * bw + bw / 2).toFixed(1), (H - abajo - (H - abajo - 6) * l.consumo / max).toFixed(1)]);
+  const linea = `<polyline points="${pts.map(p => p.join(',')).join(' ')}" fill="none" stroke="#17678f" stroke-width="1.5" stroke-linejoin="round"/>${pts.map(p => `<circle cx="${p[0]}" cy="${p[1]}" r="1.8" fill="#17678f"/>`).join('')}`;
   const cada = Math.ceil(v.length / 12);
-  const etiquetas = v.map((l, i) => i % cada === 0 ? `<text x="${izq + i * bw + bw / 2}" y="${H - 4}" text-anchor="middle" font-size="7" fill="#62625e">${esc(mesTxt(l.fecha.slice(0, 7)))}</text>` : '').join('');
-  return `<svg viewBox="0 0 ${W} ${H}" class="graf" role="img" aria-label="Consumo de agua por lectura"><text x="${izq - 4}" y="12" text-anchor="end" font-size="7" fill="#62625e">${numero(max, 0)}</text><text x="${izq - 4}" y="${H - abajo}" text-anchor="end" font-size="7" fill="#62625e">0</text><line x1="${izq}" x2="${W}" y1="${H - abajo}" y2="${H - abajo}" stroke="#e2e2df"/>${barras}${etiquetas}</svg><p class="nota">m³ consumidos en cada lectura.</p>`;
+  const etiquetas = v.map((l, i) => i % cada === 0 ? `<text x="${izq + i * bw + bw / 2}" y="${H - 4}" text-anchor="${izq + i * bw + bw / 2 + 18 > W ? 'end' : 'middle'}" font-size="7" fill="#62625e">${esc(mesTxt(l.fecha.slice(0, 7)))}</text>` : '').join('');
+  return `<svg viewBox="0 0 ${W} ${H}" class="graf" role="img" aria-label="Consumo de agua por lectura"><text x="${izq - 4}" y="12" text-anchor="end" font-size="7" fill="#62625e">${numero(max, 0)}</text><text x="${izq - 4}" y="${H - abajo}" text-anchor="end" font-size="7" fill="#62625e">0</text><line x1="${izq}" x2="${W}" y1="${H - abajo}" y2="${H - abajo}" stroke="#e2e2df"/>${linea}${etiquetas}</svg><p class="nota">m³ consumidos en cada lectura.</p>`;
 }
 
 const ESTILO = `#hoja-reporte { display: none; }

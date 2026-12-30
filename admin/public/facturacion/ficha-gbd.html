@@ -48,10 +48,6 @@
         .tarjeta .et { font-size: 12px; color: var(--tinta-suave); }
         .tarjeta .val { font-size: 24px; font-weight: 700; margin-top: 6px; font-variant-numeric: tabular-nums; font-family: var(--font-mono); }
         .tarjeta .det { font-size: 12px; color: var(--tinta-suave); margin-top: 4px; }
-        .graf svg { width: 100%; height: auto; display: block; }
-        .graf svg text { font-size: 12px; fill: var(--tinta-suave); font-family: var(--font-sans); }
-        .graf .barra { fill: var(--accion); } .graf g.b:hover .barra { fill: #3d3d3a; }
-        .graf .hit { fill: transparent; }
         .anios { font-size: 13px; color: var(--tinta-suave); margin-top: 10px; display: flex; flex-wrap: wrap; gap: 6px 22px; }
         .anios b { color: var(--tinta); font-family: var(--font-mono); font-weight: 600; }
         details.pagos summary { cursor: pointer; color: var(--accion); font-size: 14px; margin-top: 14px; }
@@ -60,7 +56,7 @@
         @media (max-width: 850px) { .datos, .campos { grid-template-columns: 1fr; } }
 
         /* Celular: las tablas anchas se vuelven tarjetas (clase tabla-movil, estilos en js/navbar.js) */
-        @media (max-width: 700px) { .graf svg text { font-size: 16px; } .anios { gap: 4px 14px; } }
+        @media (max-width: 700px) { .anios { gap: 4px 14px; } }
     </style>
 </head>
 <body>
@@ -68,6 +64,7 @@
 
     <script type="module">
         import { crearNavbar } from '../../../js/navbar.js?v=20261230-6';
+        import { lineasHTML, activarLineas } from '../../../js/grafica-lineas.js?v=20261230-1';
         import '../../../js/dinero-input.js?v=20261028-1';
         import { isAuthenticated, esAdmin, getCurrentUser, db } from '../../../js/auth.js?v=20261228-1';
         import { doc, getDoc, getDocs, collection, query, where, updateDoc, serverTimestamp } from 'https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js';
@@ -179,6 +176,7 @@
                     <div id="formEditar"></div>
                 </div>
                 ${historialPagosHTML()}`;
+            if (pagos.length) activarLineas('gPagos', { series: SERIE_PAGOS, puntos: puntosPagos, fmt: dinero });
             document.getElementById('estado').addEventListener('change', async e => {
                 const sel = e.target; sel.disabled = true;
                 try {
@@ -194,6 +192,8 @@
         const MESES_C = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
         const fechaCorta = iso => { const [y, m, d] = iso.split('-'); return `${+d} ${MESES_C[+m - 1].toLowerCase()} ${y}`; };
         const mesSig = k => { let [y, m] = k.split('-').map(Number); m++; if (m > 12) { m = 1; y++; } return `${y}-${String(m).padStart(2, '0')}`; };
+        const SERIE_PAGOS = [{ nombre: 'Recibido', color: '#181817' }];
+        let puntosPagos = [];
         function historialPagosHTML() {
             if (!pagos.length) return '';
             const total = r2(pagos.reduce((a, x) => a + x.importe, 0));
@@ -204,27 +204,13 @@
             const sumaMes = k => r2((porMes[k] || []).reduce((a, x) => a + x.importe, 0));
             const ult12 = meses.slice(-12), tot12 = r2(ult12.reduce((a, k) => a + sumaMes(k), 0));
             const ultimo = pagos[0];
-            // Gráfica de barras: total recibido por mes
-            const W = 900, H = 260, izq = 64, abajo = 28, arriba = 10;
-            const max = Math.max(...meses.map(sumaMes)) || 1;
-            const base10 = Math.pow(10, Math.floor(Math.log10(max / 5)));
-            const paso = [1, 2, 5, 10].map(m => m * base10).find(x => max / x <= 5), tope = Math.ceil(max / paso) * paso;
-            const y = v => arriba + (H - arriba - abajo) * (1 - v / tope);
-            const ancho = (W - izq) / meses.length, barra = Math.max(4, ancho - 3);
+            // Línea: total recibido por mes; un mes sin pago baja a cero y se marca en ámbar
             const cada = Math.ceil(meses.length / 12);
-            const ticks = Array.from({ length: Math.round(tope / paso) + 1 }, (_, i) => i * paso);
-            const miles = v => (v >= 1000 ? `${+(v / 1000).toFixed(0)} mil` : String(v));
-            const svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Pagos recibidos por mes">
-                ${ticks.map(t => `<line x1="${izq}" x2="${W}" y1="${y(t)}" y2="${y(t)}" stroke="#e2e2df"/><text x="${izq - 8}" y="${y(t) + 4}" text-anchor="end">${miles(t)}</text>`).join('')}
-                ${meses.map((m, i) => {
-                    const v = sumaMes(m), x = izq + i * ancho + (ancho - barra) / 2, top = y(v);
-                    const det = (porMes[m] || []).map(p => `${fechaCorta(p.fecha)}: ${dinero(p.importe)}${p.nota ? ` (${p.nota})` : ''}`).join('\n');
-                    return `<g class="b"><title>${esc(`${MESES_C[+m.slice(5) - 1]} ${m.slice(0, 4)}: ${v ? dinero(v) : 'sin pago'}${det ? '\n' + det : ''}`)}</title>
-                        <rect class="hit" x="${izq + i * ancho}" y="${arriba}" width="${ancho}" height="${H - abajo - arriba}"/>
-                        ${v ? `<rect class="barra" x="${x}" y="${top}" width="${barra}" height="${H - abajo - top}" rx="2"/>` : `<line x1="${x}" x2="${x + barra}" y1="${H - abajo - 1}" y2="${H - abajo - 1}" stroke="#b87514" stroke-width="2"/>`}
-                        ${i % cada === 0 || i === meses.length - 1 ? `<text x="${izq + i * ancho + (i === meses.length - 1 ? ancho : ancho / 2)}" y="${H - 8}" text-anchor="${i === meses.length - 1 ? 'end' : 'middle'}">${MESES_C[+m.slice(5) - 1]} ${m.slice(2, 4)}</text>` : ''}</g>`;
-                }).join('')}
-            </svg>`;
+            puntosPagos = meses.map((m, i) => {
+                const v = sumaMes(m);
+                return { eje: (meses.length - 1 - i) % cada ? '' : `${MESES_C[+m.slice(5) - 1]} ${m.slice(2, 4)}`, titulo: `${MESES_C[+m.slice(5) - 1]} ${m.slice(0, 4)}`, valores: [v], aviso: !v,
+                    nota: v ? porMes[m].map(p => `${fechaCorta(p.fecha)}: ${dinero(p.importe)}${p.nota ? ` (${p.nota})` : ''}`).join('\n') : 'Sin pago' };
+            });
             const anios = {}; pagos.forEach(x => { const a = x.fecha.slice(0, 4); anios[a] = r2((anios[a] || 0) + x.importe); });
             const sinPago = meses.filter(m => !porMes[m]);
             return `<div class="panel">
@@ -235,8 +221,8 @@
                     <div class="tarjeta"><div class="et">Último pago</div><div class="val">${dinero(ultimo.importe)}</div><div class="det">${esc(fechaCorta(ultimo.fecha))}</div></div>
                     <div class="tarjeta"><div class="et">Meses sin pago</div><div class="val">${sinPago.length}</div><div class="det">${sinPago.length ? esc(sinPago.map(m => `${MESES_C[+m.slice(5) - 1]} ${m.slice(2, 4)}`).join(', ')) : 'Ninguno'}</div></div>
                 </div>
-                <div class="graf">${svg}</div>
-                <p class="nota" style="margin:6px 0 0">Total recibido por mes (los pagos partidos del mismo mes se suman). Pasa el cursor por una barra para ver el detalle; la raya ámbar marca un mes sin pago.</p>
+                ${lineasHTML({ id: 'gPagos', series: SERIE_PAGOS, puntos: puntosPagos, eje: v => v >= 1000 ? `$${+(v / 1000).toFixed(1)} mil` : `$${v}`, fmt: dinero, titulo: 'Pagos recibidos por mes' })}
+                <p class="nota" style="margin:6px 0 0">Total recibido por mes (los pagos partidos del mismo mes se suman). Pasa el cursor por un mes para ver el detalle; el punto ámbar marca un mes sin pago.</p>
                 <div class="anios">${Object.keys(anios).sort().map(a => `<span>${a}: <b>${dinero(anios[a])}</b></span>`).join('')}</div>
                 <details class="pagos"><summary>Ver los ${pagos.length} pagos</summary>
                     <table class="tabla-movil" style="margin-top:8px"><thead><tr><th>Fecha</th><th class="num">Importe</th><th>Nota</th></tr></thead>

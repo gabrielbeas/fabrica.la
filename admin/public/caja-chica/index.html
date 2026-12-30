@@ -175,6 +175,7 @@
   <script type="module">
     import { selectorMes } from '../../../js/selector-mes.js?v=20261230-1';
     import { CSS_CABECERA, cabeceraExport, nombreArchivo, cssDoc, MARGEN_VERTICAL } from '../../../js/export-cabecera.js?v=20261230-1';
+    import { lineasHTML, activarLineas, quitarGlobo } from '../../../js/grafica-lineas.js?v=20261230-1';
     import { crearNavbar } from '../../../js/navbar.js?v=20261230-6';
     import '../../../js/dinero-input.js?v=20261028-1';
     import { auth, db, isAuthenticated, esAdmin, esOperario, getCurrentUser } from '../../../js/auth.js?v=20261228-1';
@@ -303,7 +304,9 @@
       }
     }
 
-    // Gasto de cada mes (hasta los últimos 12 con datos), una barra por cuenta; los rechazados no cuentan
+    const SERIES_GASTO = [{ nombre: 'Tarjeta', color: '#181817' }, { nombre: 'Efectivo', color: '#8c8c88' }];
+    let puntosGasto = [];
+    // Gasto de cada mes (hasta los últimos 12 con datos), una línea por cuenta; los rechazados no cuentan
     function graficaGastos(validos) {
       const gastos = validos.filter(m => m.tipo === 'gasto' && m.fecha);
       if (!gastos.length) return '';
@@ -316,32 +319,11 @@
         const corto = d.toLocaleDateString('es-MX', { month: 'short' }).replace('.', '');
         meses.unshift({ k, corto: `${corto} ${String(d.getFullYear()).slice(2)}`, largo: d.toLocaleDateString('es-MX', { month: 'long', year: 'numeric' }), e: del('efectivo'), t: del('tarjeta') });
       }
-      // Los importes se leen en el eje (y al pasar el mouse o en «Ver cifras»), no sobre las barras
-      const W = 720, H = 230, pb = 26, pt = 10, pl = 52, ancho = (W - pl) / Math.max(6, meses.length), x0 = pl + (W - pl - ancho * meses.length) / 2;
-      const maximo = Math.max(1, ...meses.map(m => Math.max(m.e, m.t)));
-      const magnitud = Math.pow(10, Math.floor(Math.log10(maximo / 4))), paso = [1, 2, 2.5, 5, 10].map(f => f * magnitud).find(p => p * 4 >= maximo);
-      const max = paso * Math.ceil(maximo / paso), alto = v => (H - pb - pt) * v / max, base = H - pb;
-      const eje = Array.from({ length: Math.round(max / paso) + 1 }, (_, i) => i * paso).map(v => `<line x1="${pl}" x2="${W}" y1="${base - alto(v)}" y2="${base - alto(v)}" stroke="var(--linea)"/><text x="${pl - 8}" y="${base - alto(v) + 4}" text-anchor="end" font-size="11" fill="var(--tinta-suave)">$${v.toLocaleString('es-MX')}</text>`).join('');
-      const wb = Math.min(28, ancho * 0.34);
-      // Una barra por cuenta, lado a lado, con las esquinas de arriba redondeadas
-      const barra = (x, v, color) => {
-        const h = alto(v), y = base - h;
-        if (h <= 0) return '';
-        const r = Math.min(4, h, wb / 2);
-        return `<path d="M${x} ${y + h}V${y + r}Q${x} ${y} ${x + r} ${y}H${x + wb - r}Q${x + wb} ${y} ${x + wb} ${y + r}V${y + h}Z" fill="${color}"/>`;
-      };
-      const barras = meses.map((m, i) => {
-        const medio = x0 + i * ancho + ancho / 2;
-        return `<g data-reporte="${m.k}" tabindex="0" role="button" style="cursor:pointer"><title>${m.largo}: ${money(m.e + m.t)} (tarjeta ${money(m.t)}, efectivo ${money(m.e)}). Clic para ver el reporte</title>
-          <rect x="${x0 + i * ancho}" y="0" width="${ancho}" height="${base}" fill="transparent"/>
-          ${barra(medio - wb - 1, m.t, 'var(--accion)')}${barra(medio + 1, m.e, '#b9b9b5')}
-          <text x="${medio}" y="${H - 8}" text-anchor="middle" font-size="11" fill="var(--tinta-suave)">${m.corto}</text></g>`;
-      }).join('');
-      const marca = (color, texto) => `<span style="display:inline-flex;align-items:center;gap:6px"><i style="width:10px;height:10px;border-radius:2px;background:${color}"></i>${texto}</span>`;
+      puntosGasto = meses.map(m => ({ eje: m.corto, titulo: m.largo, valores: [m.t, m.e], nota: `Total: ${money(m.e + m.t)}. Clic para ver el reporte`, attrs: `data-reporte="${m.k}" role="button"` }));
       const filas = meses.slice().reverse().map(m => `<tr><td>${m.largo}</td><td style="text-align:right">${money(m.t)}</td><td style="text-align:right">${money(m.e)}</td><td style="text-align:right"><b>${money(m.e + m.t)}</b></td></tr>`).join('');
       return `<section class="panel grafica-gastos" style="margin-bottom:16px">
-        <div class="panel-head"><div><h2>Gasto por mes</h2><p class="hint">Sin movimientos rechazados. El mes en curso todavía no termina. Clic en un mes para ver su reporte.</p></div><div style="display:flex;gap:16px;font-size:13px;color:var(--tinta-suave)">${marca('var(--accion)', 'Tarjeta')}${marca('#b9b9b5', 'Efectivo')}</div></div>
-        <div style="padding:8px 16px 16px;max-width:960px;margin:0 auto"><svg viewBox="0 0 ${W} ${H}" width="100%" role="group" aria-label="Gasto de caja chica por mes">${eje}${barras}</svg>
+        <div class="panel-head"><div><h2>Gasto por mes</h2><p class="hint">Sin movimientos rechazados. El mes en curso todavía no termina. Clic en un mes para ver su reporte.</p></div></div>
+        <div style="padding:8px 16px 16px;">${lineasHTML({ id: 'gGastos', series: SERIES_GASTO, puntos: puntosGasto, eje: v => '$' + v.toLocaleString('es-MX'), fmt: money, titulo: 'Gasto de caja chica por mes' })}
         <details style="margin-top:8px"><summary style="cursor:pointer;font-size:13px;color:var(--accion)">Ver cifras</summary><div class="table-wrap"><table><thead><tr><th>Mes</th><th style="text-align:right">Tarjeta</th><th style="text-align:right">Efectivo</th><th style="text-align:right">Total</th></tr></thead><tbody>${filas}</tbody></table></div></details></div>
       </section>`;
     }
@@ -390,8 +372,9 @@
       ['filtroTipo', 'filtroEstado', 'filtroPlaza', 'filtroMes'].forEach(id => document.getElementById(id).addEventListener('change', renderFilas));
       document.querySelectorAll('[data-reposicion]').forEach(b => b.addEventListener('click', () => abrirMovimiento('entrada', b.dataset.reposicion)));
       document.querySelectorAll('[data-editar-saldo]').forEach(b => b.addEventListener('click', () => abrirSaldos(b.dataset.editarSaldo)));
+      activarLineas('gGastos', { series: SERIES_GASTO, puntos: puntosGasto, fmt: money });
       contenido.querySelectorAll('[data-reporte]').forEach(g => {
-        g.addEventListener('click', () => abrirReporte(g.dataset.reporte));
+        g.addEventListener('click', () => { quitarGlobo(); abrirReporte(g.dataset.reporte); });
         g.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); abrirReporte(g.dataset.reporte); } });
       });
       renderFilas();

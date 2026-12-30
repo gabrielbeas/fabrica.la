@@ -42,7 +42,6 @@
         .col:hover, .col:focus-visible { background: rgba(24, 24, 23, .07); outline: none; }
         .col b { display: block; flex: 1 1 0; max-width: 26px; border-radius: 4px 4px 0 0; }
         .col em { position: absolute; top: 100%; left: 50%; transform: translateX(-50%); margin-top: 6px; font-style: normal; font-size: 12px; line-height: 16px; color: var(--tinta-suave); white-space: nowrap; }
-        .lienzo.fina .col { padding: 0 1px; }
         .globo { position: fixed; z-index: 30; pointer-events: none; background: var(--fondo-elevado); border: 1px solid var(--linea); box-shadow: 0 6px 20px rgba(24, 24, 23, .14); border-radius: var(--radio-md); padding: 8px 12px; font-size: 12px; line-height: 18px; min-width: 170px; }
         .globo strong { display: block; margin-bottom: 2px; }
         .globo div { display: flex; justify-content: space-between; gap: 14px; font-variant-numeric: tabular-nums; }
@@ -85,6 +84,7 @@
         import { crearNavbar } from '../../../js/navbar.js?v=20261230-6';
         import { isAuthenticated, esAdmin, db, basePath } from '../../../js/auth.js?v=20261228-1';
         import { ESTADOS, dinero, esc, r2, totalesFactura, calcGBD, cargarConfigGeneral, contratoEnMes, rentaDelMes } from '../../../js/facturacion.js?v=20261230-1';
+        import { lineasHTML, activarLineas, quitarGlobo } from '../../../js/grafica-lineas.js?v=20261230-1';
         import { cuentaDeposito } from '../../../js/depositos.js?v=20261112-1';
         import { collection, getDocs } from 'https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js';
 
@@ -197,8 +197,11 @@
         const corto = n => n >= 1e6 ? `$${+(n / 1e6).toFixed(1)} M` : n >= 1e3 ? `$${Math.round(n / 1e3)} mil` : `$${Math.round(n)}`;
         const pctTxt = p => p === null ? '–' : `${Math.round(p)} %`;
 
-        // ---------- Gráfica de barras agrupadas (una barra por serie, lado a lado) ----------
-        function grafica(id, grupos, series, { fina = false } = {}) {
+        // ---------- Barras agrupadas: solo «Por año» (totales de pocos años); las de cada mes son líneas (js/grafica-lineas.js) ----------
+        const lineasMes = (id, grupos, series, titulo) => lineasHTML({ id, series, puntos: grupos, eje: corto, fmt: dinero, titulo });
+        // Un mes que todavía no vence y va en $0 no se dibuja (la línea caería a cero); el recuadro y la tabla sí lo dicen
+        const sinCeroAbierto = (mes, valores) => valores.map(v => v === 0 && mes >= mesHoy ? null : v);
+        function grafica(id, grupos, series) {
             const max = Math.max(1, ...grupos.flatMap(g => g.valores.map(v => v || 0)));
             const base = 10 ** Math.floor(Math.log10(max / 4));
             const paso = [1, 2, 2.5, 5, 10].map(x => x * base).find(x => x * 4 >= max);
@@ -206,7 +209,7 @@
             const lineas = [];
             for (let v = 0; v <= tope + 1; v += paso) lineas.push(`<div class="rejilla" style="bottom:${v / tope * 100}%"><span>${corto(v)}</span></div>`);
             return `${series.length > 1 ? `<div class="leyenda">${series.map(s => `<span><i style="background:${s.color}"></i>${esc(s.nombre)}</span>`).join('')}</div>` : ''}
-                <div class="lienzo ${fina ? 'fina' : ''}" id="${id}">${lineas.join('')}<div class="columnas">${grupos.map((g, i) => `
+                <div class="lienzo" id="${id}">${lineas.join('')}<div class="columnas">${grupos.map((g, i) => `
                     <div class="col" tabindex="0" data-i="${i}" aria-label="${esc(g.titulo + ': ' + series.map((s, k) => `${s.nombre} ${g.valores[k] === null ? 'sin datos' : dinero(g.valores[k])}`).join(', '))}">
                         ${series.map((s, k) => `<b style="background:${s.color};height:${(g.valores[k] || 0) / tope * 100}%"></b>`).join('')}
                         ${g.eje ? `<em>${esc(g.eje)}</em>` : ''}
@@ -299,15 +302,21 @@
             const puntos = act.pct !== null && ant.pct !== null ? Math.round(act.pct - ant.pct) : null;
             const series = [...(hayPrev ? [{ nombre: String(prev), color: COLOR.anterior }] : []), { nombre: String(a), color: COLOR.actual }];
             const delMes = (y, m) => { const l = filas.filter(f => f.anio === y && f.m === m); return l.length ? sumar(l).facturado : null; };
-            const grupos = MESES.map((m, i) => ({ eje: m, titulo: `${m} ${a}`, valores: [...(hayPrev ? [delMes(prev, i + 1)] : []), delMes(a, i + 1)] }));
+            const grupos = MESES.map((m, i) => {
+                const antes = hayPrev ? delMes(prev, i + 1) : null, ahora = delMes(a, i + 1);
+                const dif = antes && ahora !== null ? r2(ahora - antes) : null;
+                return { eje: m, titulo: hayPrev ? m : `${m} ${a}`, valores: [...(hayPrev ? [antes] : []), ahora],
+                    nota: dif === null ? '' : `Diferencia: ${dif < 0 ? '−' : '+'}${dinero(Math.abs(dif))} (${dif < 0 ? '−' : '+'}${(Math.abs(dif) / antes * 100).toFixed(1)} %)` };
+            });
             const gbdAnio = gbd.filter(f => f.anio === a), g = sumarGBD(gbdAnio);
             const pagadoEn = y => sumarGBD(gbd.filter(f => f.anio === y && vencidos.includes(f.m))).pagado;
             const compGBD = !hayPrev ? '' : !vencidos.length ? 'Todavía no vence ningún mes para comparar' : cambio(pagadoEn(a), pagadoEn(prev), prev, rangoTxt(vencidos)).replace(/ class="(sube|baja)"/, '');
-            const seriesGBD = [{ nombre: 'Cobrado', color: COLOR.cobrado }, { nombre: 'Pagado a GBD', color: COLOR.gbd }];
+            const seriesGBD = [{ nombre: 'Cobrado', color: COLOR.cobrado }, { nombre: 'Pagado a GBD', corto: 'GBD', color: COLOR.gbd }];
             const porMes = MESES.map((m, i) => {
                 const l = delAnio.filter(f => f.m === i + 1), lg = gbdAnio.filter(f => f.m === i + 1);
                 const c = l.length ? sumar(l).cobrado : null, x = lg.length ? sumarGBD(lg) : null;
-                return { eje: m, titulo: `${m} ${a}`, valores: [c, x ? x.pagado : null], ret: x ? x.ret : null, queda: l.length || lg.length ? r2((c || 0) - (x ? x.costo : 0)) : null };
+                const valores = [c, x ? x.pagado : null];
+                return { eje: m, titulo: `${m} ${a}`, valores, traza: sinCeroAbierto(`${a}-${String(i + 1).padStart(2, '0')}`, valores), ret: x ? x.ret : null, queda: l.length || lg.length ? r2((c || 0) - (x ? x.costo : 0)) : null };
             });
             const celda = v => `<td class="n">${v === null ? '–' : dinero(v)}</td>`;
             return {
@@ -321,14 +330,14 @@
                     ${tarjetasGBD(t.cobrado, g, compGBD)}
                     ${notaGBDAntes(a)}
                     <h2>Facturado por mes</h2>
-                    <div class="grafica">${grafica('g-mes', grupos, series)}
+                    <div class="grafica">${lineasMes('g-mes', grupos, series, 'Facturado por mes')}
                         <details><summary>Ver en tabla</summary><div class="tabla-wrap"><table class="rp">
                             <thead><tr><th>Mes</th>${series.map(s => `<th class="n">${s.nombre}</th>`).join('')}</tr></thead>
                             <tbody>${grupos.map(g => `<tr><td>${g.eje}</td>${g.valores.map(v => `<td class="n">${v === null ? '–' : dinero(v)}</td>`).join('')}</tr>`).join('')}</tbody>
                         </table></div></details>
                     </div>
                     <h2>Cobrado y renta a GBD por mes · ${a}</h2>
-                    <div class="grafica">${grafica('g-gbd', porMes, seriesGBD)}
+                    <div class="grafica">${lineasMes('g-gbd', porMes, seriesGBD, 'Cobrado y renta a GBD por mes')}
                         <details><summary>Ver en tabla</summary><div class="tabla-wrap"><table class="rp">
                             <thead><tr><th>Mes</th><th class="n">Cobrado</th><th class="n">Pagado a GBD</th><th class="n">Retenciones</th><th class="n">Queda</th></tr></thead>
                             <tbody>${porMes.map(x => `<tr><td>${x.eje}</td>${celda(x.valores[0])}${celda(x.valores[1])}${celda(x.ret)}${celda(x.queda)}</tr>`).join('')}</tbody>
@@ -336,7 +345,7 @@
                     </div>
                     <h2>Por contrato · ${a}</h2>
                     ${tablaContratos(delAnio, gbdAnio)}`,
-                activar: () => { globos('g-mes', grupos, series); globos('g-gbd', porMes, seriesGBD); }
+                activar: () => { activarLineas('g-mes', { series, puntos: grupos, fmt: dinero }); activarLineas('g-gbd', { series: seriesGBD, puntos: porMes, fmt: dinero }); }
             };
         }
 
@@ -347,9 +356,12 @@
             const porAnio = anios.map(a => ({ a, ...sumar(filas.filter(f => f.anio === a)), gbd: sumarGBD(gbd.filter(f => f.anio === a)) }));
             const series = [{ nombre: 'Facturado', color: COLOR.actual }, { nombre: 'Cobrado', color: COLOR.cobrado }, { nombre: 'Pagado a GBD', color: COLOR.gbd }];
             const gAnios = porAnio.map(x => ({ eje: String(x.a), titulo: etiquetaAnio(x.a), valores: [x.facturado, x.cobrado, x.gbd.pagado] }));
-            const serieMes = [{ nombre: 'Facturado', color: COLOR.actual }, { nombre: 'Pagado a GBD', color: COLOR.gbd }];
+            const serieMes = [{ nombre: 'Facturado', color: COLOR.actual }, { nombre: 'Pagado a GBD', corto: 'GBD', color: COLOR.gbd }];
             const meses = [...new Set(filas.map(f => f.mes))].sort();
-            const gMeses = meses.map((mes, i) => ({ eje: i === 0 || mes.endsWith('-01') ? mes.slice(0, 4) : '', titulo: `${MESES[+mes.slice(5) - 1]} ${mes.slice(0, 4)}`, valores: [sumar(filas.filter(f => f.mes === mes)).facturado, sumarGBD(gbd.filter(f => f.mes === mes)).pagado] }));
+            const gMeses = meses.map((mes, i) => {
+                const valores = [sumar(filas.filter(f => f.mes === mes)).facturado, sumarGBD(gbd.filter(f => f.mes === mes)).pagado];
+                return { eje: mes.endsWith('-01') || (i === 0 && !meses.slice(1, 7).some(m => m.endsWith('-01'))) ? mes.slice(0, 4) : '', titulo: `${MESES[+mes.slice(5) - 1]} ${mes.slice(0, 4)}`, valores, traza: sinCeroAbierto(mes, valores) };
+            });
             return {
                 html: `
                     <div class="tarjetas">
@@ -367,10 +379,10 @@
                         <tbody>${porAnio.map(x => `<tr><td>${etiquetaAnio(x.a)}</td><td class="n">${dinero(x.facturado)}</td><td class="n">${dinero(x.cobrado)}</td><td class="n">${dinero(x.porCobrar)}</td><td class="n">${dinero(x.gbd.pagado)}</td><td class="n">${dinero(x.gbd.ret)}</td><td class="n">${dinero(r2(x.cobrado - x.gbd.costo))}</td><td class="n">${x.tarde}</td><td class="n">${pctTxt(x.pct)}</td></tr>`).join('')}</tbody>
                     </table></div>
                     <h2>Facturado y renta a GBD mes a mes</h2>
-                    <div class="grafica">${grafica('g-todos', gMeses, serieMes, { fina: true })}</div>
+                    <div class="grafica">${lineasMes('g-todos', gMeses, serieMes, 'Facturado y renta a GBD mes a mes')}</div>
                     <h2>Por contrato · desde ${gMeses[0].titulo}</h2>
                     ${tablaContratos(filas, gbd)}`,
-                activar: () => { globos('g-anios', gAnios, series); globos('g-todos', gMeses, serieMes); }
+                activar: () => { globos('g-anios', gAnios, series); activarLineas('g-todos', { series: serieMes, puntos: gMeses, fmt: dinero }); }
             };
         }
 
@@ -421,6 +433,7 @@
 
         function render() {
             document.querySelectorAll('.globo').forEach(g => g.remove());
+            quitarGlobo();
             const vista = ver === 'todo' ? vistaTodo() : vistaAnio(ver);
             app.innerHTML = `
                 <div class="cabeza">
