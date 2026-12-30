@@ -5,17 +5,17 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="robots" content="noindex, nofollow">
     <title>SIAPA - La Fábrica de Chocolate</title>
-    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='16' fill='%231f4e79'/><text x='50' y='64' text-anchor='middle' font-family='Roboto,Arial,sans-serif' font-weight='900' font-size='40' textLength='88' lengthAdjust='spacingAndGlyphs' fill='white'>LFdC</text></svg>">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='16' fill='%23181817'/><text x='50' y='64' text-anchor='middle' font-family='Archivo,Arial,sans-serif' font-weight='900' font-size='40' textLength='88' lengthAdjust='spacingAndGlyphs' fill='white'>LFdC</text></svg>">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=20261006">
     <meta name="apple-mobile-web-app-title" content="LFdC">
-    <link rel="stylesheet" href="../css/panel.css?v=20261204-1">
+    <link rel="stylesheet" href="../css/panel.css?v=20261230-1">
     <style>
         * { box-sizing: border-box; }
         body { font-family: var(--font-sans); background: var(--fondo); color: var(--tinta); margin: 0; }
         .main { max-width: 1300px; margin: 0 auto; padding: 30px 20px 60px; }
-        h1 { font-size: 26px; margin: 0 0 6px; }
+        h1 { font-size: 28px; margin: 0 0 6px; }
         .sub { color: var(--tinta-suave); font-size: 14px; margin: 0 0 22px; }
-        h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: var(--accion); margin: 34px 0 12px; }
+        h2 { font-size: 13px; color: var(--accion); margin: 34px 0 12px; }
         .barra { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; }
         .barra .acciones { display: flex; gap: 8px; flex-wrap: wrap; }
         .volver { display: inline-block; color: var(--accion); text-decoration: none; font-size: 14px; margin-bottom: 14px; }
@@ -25,13 +25,13 @@
         .btn:disabled { opacity: .5; cursor: not-allowed; }
         .btn-sec { font: inherit; font-size: 13px; font-weight: 600; line-height: 20px; padding: 9px 14px; border-radius: var(--radio-sm); border: 1px solid var(--borde-control); background: var(--fondo); color: var(--tinta); cursor: pointer; }
         .btn-sec:hover:not(:disabled) { background: var(--fondo-hundido); }
-        .btn-mini { font-size: 12px; padding: 3px 10px; border: 1px solid var(--borde-control); background: var(--fondo); border-radius: 10px; cursor: pointer; color: var(--tinta-suave); }
+        .btn-mini { font-size: 12px; padding: 3px 10px; border: 1px solid var(--borde-control); background: var(--fondo); border-radius: 8px; cursor: pointer; color: var(--tinta-suave); }
         .btn-mini:hover { border-color: var(--accion); color: var(--accion); }
         .btn-mini.borrar:hover { border-color: var(--peligro); color: var(--peligro); }
 
         .tarjetas { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px; }
-        .tarjeta { border: 1px solid var(--linea); border-radius: 10px; padding: 16px 18px; }
-        .tarjeta .et { font-size: 12px; color: var(--tinta-suave); text-transform: uppercase; letter-spacing: .04em; }
+        .tarjeta { border: 1px solid var(--linea); border-radius: 8px; padding: 16px 18px; }
+        .tarjeta .et { font-size: 12px; color: var(--tinta-suave); }
         .tarjeta .val { font-size: 24px; font-weight: 700; margin-top: 6px; font-variant-numeric: tabular-nums; }
         .tarjeta .det { font-size: 12px; color: var(--tinta-suave); margin-top: 4px; line-height: 1.4; }
         .tarjeta.alerta .val { color: var(--peligro); }
@@ -41,19 +41,19 @@
         /* Gráficas: una por medida (nunca dos ejes) */
         .graficas { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
         @media (max-width: 900px) { .graficas { grid-template-columns: 1fr; } }
-        .grafica { border: 1px solid var(--linea); border-radius: 10px; padding: 14px 16px 10px; position: relative; }
+        .grafica { border: 1px solid var(--linea); border-radius: 8px; padding: 14px 16px 10px; position: relative; }
         .grafica h3 { margin: 0 0 2px; font-size: 14px; }
         .grafica .leyenda { font-size: 12px; color: var(--tinta-suave); display: flex; gap: 14px; flex-wrap: wrap; margin-bottom: 6px; }
         .grafica .leyenda i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 5px; vertical-align: -1px; }
         .grafica svg { width: 100%; height: auto; display: block; overflow: visible; }
-        .grafica svg text { font-size: 10px; fill: var(--tinta-suave); }
+        .grafica svg text { font-size: 12px; fill: var(--tinta-suave); }
         .grafica .barra-g { fill: var(--accion); }
         .grafica .barra-g.nota { fill: url(#rayas); }
         .grafica .hit { fill: transparent; cursor: default; }
         .grafica .hit:hover + .barra-g, .grafica g.sel .barra-g { opacity: .75; }
         .grafica.linea .serie { fill: none; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
         .grafica.linea .punto { stroke: var(--on-accion); stroke-width: 2; }
-        .grafica.linea svg text.etq { font-size: 11px; font-weight: 600; fill: var(--tinta-suave); }
+        .grafica.linea svg text.etq { font-size: 12px; font-weight: 600; fill: var(--tinta-suave); }
         .grafica.linea .linea-s.fondo .serie { stroke-width: 1.5; }
         .grafica.linea .leyenda [data-k] { cursor: default; }
         .tabla-ley { margin-top: 14px; overflow-x: auto; }
@@ -61,7 +61,7 @@
         .tabla-ley th { padding: 8px 10px; cursor: pointer; user-select: none; white-space: normal; vertical-align: bottom; line-height: 1.3; }
         .tabla-ley th:hover { color: var(--tinta); }
         .tabla-ley th.act { color: var(--accion); }
-        .tabla-ley th .flecha { font-size: 9px; margin-left: 4px; opacity: .4; }
+        .tabla-ley th .flecha { font-size: 12px; margin-left: 4px; opacity: .4; }
         .tabla-ley th.act .flecha { opacity: 1; }
         .tabla-ley td { padding: 6px 10px; white-space: nowrap; }
         /* Columnas de ancho fijo: interruptor, color, local, tubo, locatario (el resto del espacio), cuatro de m³ y «Desde» */
@@ -106,21 +106,21 @@
         .tip strong { display: block; font-size: 13px; }
         .tip .gris { color: var(--tinta-suave); }
 
-        .tabla-wrap { border: 1px solid var(--linea); border-radius: 10px; overflow-x: auto; }
+        .tabla-wrap { border: 1px solid var(--linea); border-radius: 8px; overflow-x: auto; }
         table { width: 100%; border-collapse: collapse; font-size: 14px; }
-        th { text-align: left; font-weight: 600; color: var(--tinta-suave); font-size: 12px; text-transform: uppercase; letter-spacing: .03em; padding: 11px 14px; background: var(--fondo-hundido); border-bottom: 1px solid var(--linea); white-space: nowrap; }
+        th { text-align: left; font-weight: 600; color: var(--tinta-suave); font-size: 12px; padding: 11px 14px; background: var(--fondo-hundido); border-bottom: 1px solid var(--linea); white-space: nowrap; }
         td { padding: 9px 14px; border-bottom: 1px solid var(--linea); vertical-align: middle; }
         tbody tr:last-child td { border-bottom: none; }
         .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
         th.num { text-align: right; }
         tfoot td { font-weight: 600; background: var(--fondo-hundido); border-top: 1px solid var(--linea); }
-        .nota-pill { font-size: 11px; padding: 1px 7px; border-radius: 8px; background: var(--atencion-suave); color: var(--atencion); }
+        .nota-pill { font-size: 12px; padding: 1px 7px; border-radius: 8px; background: var(--atencion-suave); color: var(--atencion); }
         .neg { color: var(--peligro); } .pos { color: var(--exito); }
         .gris { color: var(--tinta-suave); font-size: 12px; }
         .aviso { background: var(--atencion-suave); color: var(--atencion); border-radius: 8px; padding: 10px 14px; font-size: 13px; margin: 10px 0 0; line-height: 1.5; }
         .vacio { color: var(--tinta-suave); font-size: 14px; padding: 16px 0; }
 
-        .recibo { border: 1px solid var(--linea); border-radius: 10px; padding: 14px 16px; margin-bottom: 10px; display: grid; grid-template-columns: 1fr auto; gap: 6px 16px; }
+        .recibo { border: 1px solid var(--linea); border-radius: 8px; padding: 14px 16px; margin-bottom: 10px; display: grid; grid-template-columns: 1fr auto; gap: 6px 16px; }
         .recibo .tit { font-weight: 600; }
         .recibo .det { font-size: 12px; color: var(--tinta-suave); line-height: 1.6; }
         .recibo .tot { text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; }
@@ -129,10 +129,10 @@
         @media (max-width: 900px) { .dos-col { grid-template-columns: 1fr; } }
 
         .modal-fondo { position: fixed; inset: 0; background: rgba(0,0,0,.35); display: flex; align-items: flex-start; justify-content: center; padding: 50px 16px; z-index: 1000; overflow-y: auto; }
-        .modal { background: var(--fondo); border-radius: 12px; width: 100%; max-width: 640px; padding: 24px 26px; box-shadow: 0 10px 40px rgba(0,0,0,.2); }
+        .modal { background: var(--fondo); border-radius: 8px; width: 100%; max-width: 640px; padding: 24px 26px; box-shadow: 0 10px 40px rgba(0,0,0,.2); }
         .modal h3 { margin: 0 0 4px; font-size: 18px; }
         .modal .sub { margin-bottom: 16px; }
-        .modal h4 { font-size: 12px; text-transform: uppercase; letter-spacing: .05em; color: var(--accion); margin: 18px 0 10px; }
+        .modal h4 { font-size: 12px; color: var(--accion); margin: 18px 0 10px; }
         .campos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px 14px; }
         .campos .ancho { grid-column: 1 / -1; }
         .campos label { display: block; font-size: 12px; color: var(--tinta-suave); margin-bottom: 4px; }
@@ -149,8 +149,8 @@
     <div class="main" id="app"><div class="cargando">Cargando...</div></div>
 
     <script type="module">
-        import { crearNavbar } from '../../../js/navbar.js?v=20261229-2';
-        import { CSS_CABECERA, cabeceraExport, nombreArchivo, cssDoc, MARGEN_VERTICAL } from '../../../js/export-cabecera.js?v=20261118-4';
+        import { crearNavbar } from '../../../js/navbar.js?v=20261230-4';
+        import { CSS_CABECERA, cabeceraExport, nombreArchivo, cssDoc, MARGEN_VERTICAL } from '../../../js/export-cabecera.js?v=20261230-1';
         import '../../../js/dinero-input.js?v=20261028-1';
         import { isAuthenticated, esAdmin, getCurrentUser, db } from '../../../js/auth.js?v=20261228-1';
         import { collection, getDocs, getDoc, doc, setDoc, deleteDoc, serverTimestamp } from 'https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js';
@@ -449,10 +449,10 @@
         // Consumo de LAFABDECHOC (medidor general de SIAPA) contra la suma de locales y el tubo MTO.
         // Una medida por gráfica: acumulado y mes a mes (normalizado a 30 días por los periodos trimestrales de 2024).
         const SERIES = [
-            { k: 'siapa', nombre: 'LAFABDECHOC (SIAPA)', corto: 'LAFABDECHOC', color: '#1f4e79', dash: '' },
-            { k: 'locales', nombre: 'Locales (suma)', corto: 'Locales', color: '#13855c', dash: '' },
-            { k: 'propio', nombre: 'Servicios Generales', corto: 'Servicios Generales', color: '#a05195', dash: '' },
-            { k: 'mto', nombre: 'Medidor MTO', corto: 'MTO', color: '#e8590c', dash: '5 4' }
+            { k: 'siapa', nombre: 'LAFABDECHOC (SIAPA)', corto: 'LAFABDECHOC', color: '#181817', dash: '' },
+            { k: 'locales', nombre: 'Locales (suma)', corto: 'Locales', color: '#257de0', dash: '' },
+            { k: 'propio', nombre: 'Servicios Generales', corto: 'Servicios Generales', color: '#6a4ce2', dash: '' },
+            { k: 'mto', nombre: 'Medidor MTO', corto: 'MTO', color: '#f47230', dash: '5 4' }
         ];
         function graficasConsumo() {
             const filas = consumoPorPeriodo(true);
@@ -612,7 +612,7 @@
         // Una línea por medidor de local (m³ por 30 días). Los 5 que más consumen en los últimos
         // 12 periodos llevan color fijo; los demás van en gris y se resaltan desde la leyenda.
         // 8 colores distintos; del noveno en adelante se repiten con línea punteada para distinguirlos
-        const COLORES_LOCALES = ['#2a78d6', '#eb6834', '#1baf7a', '#eda100', '#e87ba4', '#008300', '#4a3aa7', '#e34948'];
+        const COLORES_LOCALES = ['#257de0', '#f47230', '#00b894', '#f2a600', '#ee7fac', '#008a17', '#6a4ce2', '#ec4647'];
         function graficaPorLocal() {
             const provisionales = periodosProvisionales();
             const todos = [...periodos, ...provisionales];
@@ -719,10 +719,10 @@
             graficaLineas('gCosto', 'Costo por m³ (con IVA)',
                 `SIAPA: importe del periodo entre los m³ facturados (incluye alcantarillado, saneamiento, descarga e IVA). Tú: costo por m³ con que se grabaron las lecturas de los locales de ese periodo. Punteadas: promedio de todo el histórico, ponderado por m³ (SIAPA ${dinero(histSiapa)}, tú ${dinero(histCobro)}; ${dinero(histSiapa - histCobro)} menos por m³). Últimos 12 periodos: SIAPA ${dinero(imp12 / m3_12)} por m³; en Lecturas de agua el costo para lecturas nuevas es ${dinero(tarifa)}.`,
                 filasG.map(f => f.p), valores, v => dinero(v),
-                [{ k: 'siapa', nombre: 'Costo SIAPA por m³', corto: 'SIAPA', color: '#1f4e79', dash: '' },
-                 { k: 'cobro', nombre: 'Lo que cobras por m³', corto: 'Cobras', color: '#13855c', dash: '' },
-                 { k: 'histSiapa', nombre: `Promedio histórico SIAPA (${dinero(histSiapa)})`, corto: `Prom. SIAPA ${dinero(histSiapa)}`, color: '#1f4e79', dash: '6 4' },
-                 { k: 'histCobro', nombre: `Promedio histórico cobrado (${dinero(histCobro)})`, corto: `Prom. cobrado ${dinero(histCobro)}`, color: '#13855c', dash: '6 4' }],
+                [{ k: 'siapa', nombre: 'Costo SIAPA por m³', corto: 'SIAPA', color: '#181817', dash: '' },
+                 { k: 'cobro', nombre: 'Lo que cobras por m³', corto: 'Cobras', color: '#257de0', dash: '' },
+                 { k: 'histSiapa', nombre: `Promedio histórico SIAPA (${dinero(histSiapa)})`, corto: `Prom. SIAPA ${dinero(histSiapa)}`, color: '#181817', dash: '6 4' },
+                 { k: 'histCobro', nombre: `Promedio histórico cobrado (${dinero(histCobro)})`, corto: `Prom. cobrado ${dinero(histCobro)}`, color: '#257de0', dash: '6 4' }],
                 false, { alto: 360, mensual: true, base: 40, eje: v => '$' + numero(v) });
             // Por año
             const anios = [...new Set(periodos.map(p => p.fechaLectura.slice(0, 4)))];
@@ -840,14 +840,14 @@
                     }
                     ${cssDoc('.rep')}
                     ${CSS_CABECERA}
-                    .rep-sub { color: #5f6670; margin: 0 0 12px; }
+                    .rep-sub { color: #62625e; margin: 0 0 12px; }
                     .rep-tarjetas { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 6px 0 10px; }
-                    .rep-tarjetas div { border: 1px solid #dfe3e8; border-radius: 6px; padding: 6px 8px; }
-                    .rep-tarjetas span { display: block; font-size: 8.5px; color: #5f6670; text-transform: uppercase; letter-spacing: .05em; }
+                    .rep-tarjetas div { border: 1px solid #e2e2df; border-radius: 6px; padding: 6px 8px; }
+                    .rep-tarjetas span { display: block; font-size: 8.5px; color: #62625e; text-transform: uppercase; letter-spacing: .05em; }
                     .rep-tarjetas strong { display: block; font-size: 13px; font-variant-numeric: tabular-nums; }
                     .rep-tabla td { padding: 3px 6px; }
                     .rep-tabla .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
-                    .rep-pie { margin-top: 14px; font-size: 9px; color: #5f6670; }`;
+                    .rep-pie { margin-top: 14px; font-size: 9px; color: #62625e; }`;
                 document.head.appendChild(st);
             }
             cont.innerHTML = html;
@@ -900,9 +900,9 @@
             const y = v => arriba + (H - arriba - abajo) * (1 - v / tope);
             const etiquetaCada = Math.ceil(datos.length / 9);
             el.innerHTML = `<h3>${titulo}</h3>
-                <div class="leyenda"><span><i style="background:#1f4e79"></i>Lectura tomada</span><span><i style="background-image:repeating-linear-gradient(45deg,#1f4e79 0 2px,#fbf0dd 2px 4px)"></i>Con nota de SIAPA (210 / 206)</span></div>
+                <div class="leyenda"><span><i style="background:#181817"></i>Lectura tomada</span><span><i style="background-image:repeating-linear-gradient(45deg,#181817 0 2px,#fbf0da 2px 4px)"></i>Con nota de SIAPA (210 / 206)</span></div>
                 <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(titulo)}">
-                    <defs><pattern id="rayas" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="4" height="4" fill="#c9d0f7"/><rect width="2" height="4" fill="#1f4e79"/></pattern></defs>
+                    <defs><pattern id="rayas" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="4" height="4" fill="#deded9"/><rect width="2" height="4" fill="#181817"/></pattern></defs>
                     ${ticks.map(t => `<line x1="${izq}" x2="${W}" y1="${y(t)}" y2="${y(t)}" stroke="#eee"/><text x="${izq - 6}" y="${y(t) + 3}" text-anchor="end">${fmt(t).replace(' m³', '')}</text>`).join('')}
                     ${datos.map((d, i) => {
                         const x = izq + i * ancho + (ancho - barra) / 2, top = y(d.v), alto = Math.max(0, H - abajo - top);

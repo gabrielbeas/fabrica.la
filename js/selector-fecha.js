@@ -12,25 +12,25 @@ const hoyISO = () => { const h = new Date(); return iso(h.getFullYear(), h.getMo
 
 const CSS = `
 .selector-fecha { position: relative; }
-.sf-boton { width: 100%; box-sizing: border-box; display: flex; align-items: center; justify-content: space-between; gap: 8px; text-align: left; font: inherit; color: inherit; background: #fff; border: 1px solid var(--borde-control, #8a95a3); border-radius: 8px; padding: 8px 10px; min-height: 0; line-height: 1.3; cursor: pointer; }
-.sf-boton:hover, .sf-boton:focus-visible { border-color: var(--accion, #1f4e79); outline: none; }
-.sf-boton .sf-vacio { color: #8a95a3; }
-.sf-cal { position: fixed; z-index: 100000; width: 296px; box-sizing: border-box; background: #fff; border: 1px solid #c9d0d9; border-radius: 12px; box-shadow: 0 8px 28px rgba(27,36,48,.18); padding: 12px; font-family: Roboto, Arial, sans-serif; color: #1b2430; }
+.sf-boton { width: 100%; box-sizing: border-box; display: flex; align-items: center; justify-content: space-between; gap: 8px; text-align: left; font: inherit; color: inherit; background: #fff; border: 1px solid var(--borde-control, #8c8c88); border-radius: 8px; padding: 8px 10px; min-height: 0; line-height: 1.3; cursor: pointer; }
+.sf-boton:hover, .sf-boton:focus-visible { border-color: var(--accion, #181817); outline: none; }
+.sf-boton .sf-vacio { color: #8c8c88; }
+.sf-cal { position: fixed; z-index: 100000; width: 296px; box-sizing: border-box; background: #fff; border: 1px solid #d5d5d1; border-radius: 12px; box-shadow: 0 8px 28px rgba(24, 24, 23,.18); padding: 12px; font-family: Archivo, Arial, sans-serif; color: #181817; }
 .sf-cab { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
 .sf-cab strong { font-size: 15px; text-transform: capitalize; }
 .sf-nav { display: flex; gap: 2px; }
-.sf-nav button { width: 30px; height: 30px; border: 0; background: transparent; border-radius: 8px; font-size: 16px; cursor: pointer; color: var(--accion, #1f4e79); }
-.sf-nav button:hover { background: #eaf0f6; }
+.sf-nav button { width: 30px; height: 30px; border: 0; background: transparent; border-radius: 8px; font-size: 16px; cursor: pointer; color: var(--accion, #181817); }
+.sf-nav button:hover { background: #ededea; }
 .sf-rejilla { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; text-align: center; }
-.sf-rejilla .sf-dsem { font-size: 11px; color: #5f6670; padding: 4px 0; text-transform: uppercase; }
+.sf-rejilla .sf-dsem { font-size: 12px; color: #62625e; padding: 4px 0; }
 .sf-rejilla button { height: 34px; border: 0; background: transparent; border-radius: 8px; font: inherit; font-size: 14px; cursor: pointer; color: inherit; }
-.sf-rejilla button:hover { background: #eaf0f6; }
-.sf-rejilla button.sf-fuera { color: #aab2bd; }
-.sf-rejilla button.sf-hoy { box-shadow: inset 0 0 0 1px var(--accion, #1f4e79); }
-.sf-rejilla button.sf-sel { background: var(--accion, #1f4e79); color: #fff; }
-.sf-pie { display: flex; justify-content: space-between; margin-top: 8px; border-top: 1px solid #e3e7ec; padding-top: 8px; }
-.sf-pie button { border: 0; background: transparent; font: inherit; font-size: 14px; font-weight: 500; color: var(--accion, #1f4e79); cursor: pointer; padding: 6px 10px; border-radius: 8px; }
-.sf-pie button:hover { background: #eaf0f6; }`;
+.sf-rejilla button:hover { background: #ededea; }
+.sf-rejilla button.sf-fuera { color: #b0b0ab; }
+.sf-rejilla button.sf-hoy { box-shadow: inset 0 0 0 1px var(--accion, #181817); }
+.sf-rejilla button.sf-sel { background: var(--accion, #181817); color: #fff; }
+.sf-pie { display: flex; justify-content: space-between; margin-top: 8px; border-top: 1px solid #e2e2df; padding-top: 8px; }
+.sf-pie button { border: 0; background: transparent; font: inherit; font-size: 14px; font-weight: 500; color: var(--accion, #181817); cursor: pointer; padding: 6px 10px; border-radius: 8px; }
+.sf-pie button:hover { background: #ededea; }`;
 
 let abierto = null;   // cierre del calendario abierto (solo hay uno a la vez)
 

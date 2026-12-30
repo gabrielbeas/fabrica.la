@@ -9,8 +9,8 @@ export const PESO_NIVEL = { vencido: 0, '30': 1, '60': 2, '90': 3 };
 // Fin de contrato: círculo con color según cuánto falta (la leyenda de Contratos usa estos mismos colores).
 // Las demás alertas (incremento de renta, depósito por pagar): cuadrito de un solo color, sin escala de tiempo.
 // En hex porque también se usan en estilos en línea.
-export const COLOR_NIVEL = { vencido: '#c62828', '30': '#ef6c00', '60': '#f9a825', '90': '#1f4e79' };
-export const COLOR_OTRA = '#1b2430';
+export const COLOR_NIVEL = { vencido: '#b3261e', '30': '#d9661a', '60': '#c9960c', '90': '#7a7f86' };
+export const COLOR_OTRA = '#181817';
 export const COLOR_OK = '#3d8a5a';
 export const TEXTO_NIVEL = { vencido: 'Vencido', '30': 'Próximos 30 días', '60': '31 a 60 días', '90': '61 a 90 días' };
 

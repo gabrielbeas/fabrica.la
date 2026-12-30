@@ -1,6 +1,6 @@
 // Carta-propuesta de un proceso de Nuevos contratos (formulario único de locales/contrato-nuevo.html).
-import { fechaLarga } from './selector-fecha.js?v=20261118-1';
-import { CSS_CABECERA, cabeceraExport, nombreArchivo } from './export-cabecera.js?v=20261118-4';
+import { fechaLarga } from './selector-fecha.js?v=20261230-1';
+import { CSS_CABECERA, cabeceraExport, nombreArchivo } from './export-cabecera.js?v=20261230-1';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const dinero = n => '$' + (Number(n) || 0).toLocaleString('es-MX', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -16,31 +16,31 @@ const CSS_PROPUESTA = `${CSS_CABECERA}
             #hoja.propuesta table.hoja-tabla > tbody > tr > td, #hoja.propuesta table.hoja-tabla > thead > tr > td { padding: 0; font: inherit; }
             #hoja.propuesta table.hoja-tabla > thead .lf-cab { box-sizing: border-box; min-height: 66px; margin-bottom: 14px !important; }
             /* En la 1.ª hoja el título va a la izquierda, en el mismo renglón del logo; las siguientes hojas solo repiten el logo con su línea */
-            #hoja.propuesta .cab-titulo { margin: -80px 0 18px !important; height: 54px; display: flex; flex-direction: column; justify-content: center; font-family: Roboto, Arial, sans-serif; }
-            #hoja.propuesta .cab-titulo h1 { margin: 0 0 3px; font-size: 18px; line-height: 1.15; font-weight: 900; color: #1b2430; }
-            #hoja.propuesta .cab-titulo p { margin: 0; color: #5f6670; font-size: 10.5px; line-height: 1.35; }
+            #hoja.propuesta .cab-titulo { margin: -80px 0 18px !important; height: 54px; display: flex; flex-direction: column; justify-content: center; font-family: Archivo, Arial, sans-serif; }
+            #hoja.propuesta .cab-titulo h1 { margin: 0 0 3px; font-size: 18px; line-height: 1.15; font-weight: 700; color: #181817; }
+            #hoja.propuesta .cab-titulo p { margin: 0; color: #62625e; font-size: 10.5px; line-height: 1.35; }
             body > .main, #navbar-root, nav { display: none !important; }
-            #hoja.propuesta { display: block; min-height: 0; text-align: left; color: #1b2430; font: 10.5px/1.4 Roboto, Arial, sans-serif; }
-            #hoja.propuesta h1 { font-size: 19px; margin: 0; font-weight: 900; }
-            #hoja.propuesta h3 { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: #1b2430; margin: 10px 0 5px; border-bottom: 1px solid #dfe3e8; padding-bottom: 3px; break-after: avoid; }   /* = h2 de cssDoc */
+            #hoja.propuesta { display: block; min-height: 0; text-align: left; color: #181817; font: 10.5px/1.4 Archivo, Arial, sans-serif; }
+            #hoja.propuesta h1 { font-size: 19px; margin: 0; font-weight: 700; }
+            #hoja.propuesta h3 { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: #181817; margin: 10px 0 5px; border-bottom: 1px solid #e2e2df; padding-bottom: 3px; break-after: avoid; }   /* = h2 de cssDoc */
             #hoja.propuesta .campos { display: grid; grid-template-columns: 1fr 1fr; gap: 5px 26px; }
             #hoja.propuesta .campo { break-inside: avoid; }
             #hoja.propuesta .campo.ancho { grid-column: 1 / -1; }
             #hoja.propuesta .campo:has(.v.largo) { break-inside: auto; }   /* los textos largos (notas) se parten entre páginas y aprovechan el espacio libre */
             #hoja.propuesta .campo:has(.v.largo) .v { orphans: 3; widows: 3; }
             #hoja.propuesta .campo:has(.v.largo) .et { break-after: avoid; }
-            #hoja.propuesta .campo .et { font-size: 8.5px; color: #5f6670; text-transform: uppercase; letter-spacing: .05em; }
+            #hoja.propuesta .campo .et { font-size: 8.5px; color: #62625e; text-transform: uppercase; letter-spacing: .05em; }
             #hoja.propuesta .campo .et { margin-bottom: 3px; }
-            #hoja.propuesta .campo .v { border-bottom: 1px solid #8a929c; min-height: 18px; padding: 1px 0 2px; white-space: pre-wrap; font-size: 11px; }
+            #hoja.propuesta .campo .v { border-bottom: 1px solid #8c8c88; min-height: 18px; padding: 1px 0 2px; white-space: pre-wrap; font-size: 11px; }
             #hoja.propuesta .campo .v.largo { min-height: 34px; }
-            #hoja.propuesta .carta p { color: #1b2430; margin: 0 0 10px; font-size: 11px; line-height: 1.5; }
+            #hoja.propuesta .carta p { color: #181817; margin: 0 0 10px; font-size: 11px; line-height: 1.5; }
             #hoja.propuesta .dest-carta { margin-bottom: 12px; font-size: 11px; line-height: 1.6; }
             #hoja.propuesta .dest-carta b { font-size: 12px; }
             #hoja.propuesta .firmas { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; margin-top: 46px; break-inside: avoid; text-align: center; font-size: 10px; }
             #hoja.propuesta .firmas.una { grid-template-columns: 1fr; width: 50%; margin-left: auto; margin-right: auto; }
-            #hoja.propuesta .firmas div { border-top: 1px solid #1b2430; padding-top: 4px; }
+            #hoja.propuesta .firmas div { border-top: 1px solid #181817; padding-top: 4px; }
             #hoja.propuesta .cierre { break-inside: avoid; }
-            #hoja.propuesta .pie { margin: 14px 0 0; font-size: 9px; color: #5f6670; }   /* sin margen abajo: si no, unos px de sobra pasan a una 2.ª hoja en blanco */
+            #hoja.propuesta .pie { margin: 14px 0 0; font-size: 9px; color: #62625e; }   /* sin margen abajo: si no, unos px de sobra pasan a una 2.ª hoja en blanco */
         }
 `;
 

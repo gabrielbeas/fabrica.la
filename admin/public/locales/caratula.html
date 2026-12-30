@@ -5,16 +5,16 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="robots" content="noindex, nofollow">
     <title>Carátula de contrato - La Fábrica de Chocolate</title>
-    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='16' fill='%231f4e79'/><text x='50' y='64' text-anchor='middle' font-family='Roboto,Arial,sans-serif' font-weight='900' font-size='40' textLength='88' lengthAdjust='spacingAndGlyphs' fill='white'>LFdC</text></svg>">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='16' fill='%23181817'/><text x='50' y='64' text-anchor='middle' font-family='Archivo,Arial,sans-serif' font-weight='900' font-size='40' textLength='88' lengthAdjust='spacingAndGlyphs' fill='white'>LFdC</text></svg>">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=20261006">
     <meta name="apple-mobile-web-app-title" content="LFdC">
-    <link rel="stylesheet" href="../css/panel.css?v=20261204-1">
+    <link rel="stylesheet" href="../css/panel.css?v=20261230-1">
     <style>
         * { box-sizing: border-box; }
         body { font-family: var(--font-sans); background: var(--fondo); color: var(--tinta); margin: 0; }
         .main { max-width: 1300px; margin: 0 auto; padding: 30px 20px 60px; }
         .barra { display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px; }
-        .barra a { color: var(--accion); text-decoration: none; font-size: 14px; }
+        .barra a { color: var(--accion); text-decoration: underline; text-decoration-color: var(--borde-control); text-underline-offset: 3px; font-size: 14px; }
         .btn { font: inherit; font-size: 14px; font-weight: 600; line-height: 20px; padding: 9px 18px; border-radius: var(--radio-sm); border: 1px solid var(--accion); background: var(--accion); color: var(--on-accion); cursor: pointer; }
         .btn:hover:not(:disabled) { background: var(--accion-hover); border-color: var(--accion-hover); }
         .btn:disabled { opacity: .5; cursor: not-allowed; }
@@ -24,9 +24,9 @@
 
         /* Ventana de historial de depósitos */
         .modal-fondo { position: fixed; inset: 0; background: rgba(0,0,0,.35); display: flex; align-items: flex-start; justify-content: center; padding: 50px 16px; z-index: 1000; overflow-y: auto; }
-        .modal { background: var(--fondo); border-radius: 12px; width: 100%; max-width: 820px; padding: 26px 30px; box-shadow: 0 10px 40px rgba(0,0,0,.2); }
+        .modal { background: var(--fondo); border-radius: 8px; width: 100%; max-width: 820px; padding: 26px 30px; box-shadow: 0 10px 40px rgba(0,0,0,.2); }
         .modal-cab { display: flex; justify-content: space-between; align-items: flex-start; gap: 20px; border-bottom: 2px solid var(--tinta); padding-bottom: 14px; margin-bottom: 18px; }
-        .modal-cab .emp { font-size: 12px; color: var(--tinta-suave); letter-spacing: .05em; text-transform: uppercase; }
+        .modal-cab .emp { font-size: 12px; color: var(--tinta-suave); }
         .modal-cab h3 { margin: 6px 0 0; font-size: 18px; }
         .inc-form { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 24px; }
         .inc-form label { display: block; font-size: 12px; color: var(--tinta-suave); margin-bottom: 4px; }
@@ -37,7 +37,7 @@
         .inc-vista .dif { color: var(--tinta-suave); font-size: 13px; }
         .inc-pie { display: flex; justify-content: flex-end; align-items: center; gap: 10px; margin-top: 18px; }
         .inc-pie .err { margin-right: auto; font-size: 13px; }
-        .modal h4 { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--accion); margin: 20px 0 8px; }
+        .modal h4 { font-size: 12px; color: var(--accion); margin: 20px 0 8px; }
         .tabla-dep th { background: var(--fondo-hundido); }
         .tabla-dep tr.comp td { color: var(--tinta-suave); }
         .tabla-dep tr.sub td { font-weight: 600; border-top: 1px solid var(--borde-control); color: var(--tinta-suave); }
@@ -56,8 +56,8 @@
         .nota-dep { font-size: 13px; color: var(--tinta-suave); margin: 16px 0 0; line-height: 1.5; }
         .aviso-dep { font-size: 13px; color: var(--peligro); margin: 14px 0 0; }
 
-        .hoja { border: 1px solid var(--linea); border-radius: 10px; padding: 36px 40px; }
-        .estado { display: inline-block; font-size: 12px; padding: 3px 10px; border-radius: 10px; }
+        .hoja { border: 1px solid var(--linea); border-radius: 8px; padding: 36px 40px; }
+        .estado { display: inline-block; font-size: 12px; padding: 3px 10px; border-radius: 8px; }
         .e-vigente { background: var(--exito-suave); color: var(--exito); } .e-vencido { background: var(--peligro-suave); color: var(--peligro); } .e-termina { background: var(--atencion-suave); color: var(--atencion); }
 
         .secciones { display: grid; grid-template-columns: 1fr; gap: 26px; }
@@ -69,13 +69,13 @@
         .vig-wrap { display: flex; flex-direction: row-reverse; gap: 30px; align-items: flex-start; }
         .vig-wrap dl { flex: 1; }
         .vig-cajas { flex: none; width: 280px; display: flex; flex-direction: column; gap: 10px; }
-        .vig-alerta { width: 100%; display: flex; gap: 12px; align-items: center; border: 1px solid; border-radius: 10px; padding: 14px 16px; }
+        .vig-alerta { width: 100%; display: flex; gap: 12px; align-items: center; border: 1px solid; border-radius: 8px; padding: 14px 16px; }
         .vig-punto { flex: none; width: 16px; height: 16px; border-radius: 50%; }
         .vig-punto.cuadro { border-radius: 3px; }
         .vig-titulo { font-weight: 700; font-size: 15px; }
         .vig-det { font-size: 12px; color: var(--tinta-suave); margin-top: 2px; }
         @media (max-width: 700px) { .vig-wrap { flex-direction: column; } .vig-cajas { width: 100%; } }
-        .seccion h2 { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--accion); margin: 0 0 10px; }
+        .seccion h2 { font-size: 12px; color: var(--accion); margin: 0 0 10px; }
         .seccion.ancha { grid-column: 1 / -1; }
         dl { margin: 0; display: grid; grid-template-columns: 220px 1fr; gap: 7px 16px; font-size: 14px; }
         dt { color: var(--tinta-suave); }
@@ -87,12 +87,12 @@
         .total td { font-weight: 700; border-top: 1px solid var(--borde-control); border-bottom: none; }
         .notas { font-size: 13px; color: var(--tinta-suave); }
         .notas li { margin-bottom: 3px; }
-        .pie { margin-top: 28px; font-size: 11px; color: var(--tinta-tenue); }
+        .pie { margin-top: 28px; font-size: 12px; color: var(--tinta-tenue); }
         .err { color: var(--peligro); }
 
         /* Alertas del contrato */
-        .alertas-caja { border: 1px solid var(--linea); border-radius: 10px; padding: 16px 20px; margin-bottom: 20px; }
-        .alertas-caja h2 { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--peligro); margin: 0 0 12px; }
+        .alertas-caja { border: 1px solid var(--linea); border-radius: 8px; padding: 16px 20px; margin-bottom: 20px; }
+        .alertas-caja h2 { font-size: 12px; color: var(--peligro); margin: 0 0 12px; }
         .alerta-fila { display: flex; gap: 12px; align-items: baseline; padding: 8px 0; border-top: 1px solid var(--fondo-hundido); font-size: 14px; }
         .alerta-fila:first-of-type { border-top: none; padding-top: 0; }
         .alerta-fila .punto { flex: none; width: 10px; height: 10px; border-radius: 50%; position: relative; top: 1px; }
@@ -110,20 +110,20 @@
             /* Cuerpo igual al de los demás exports (cssDoc de js/export-cabecera.js) */
             @page { size: letter portrait; margin: 14mm; }
             * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-            body { font: 10.5px/1.4 Roboto, Arial, sans-serif; color: #1b2430; }
+            body { font: 10.5px/1.4 Archivo, Arial, sans-serif; color: #181817; }
             .secciones { gap: 4px; }
             .seccion { break-inside: auto; }
-            .seccion h2 { font-size: 11px; font-weight: 700; color: #1b2430; margin: 14px 0 6px; padding-bottom: 3px; border-bottom: 1px solid #dfe3e8; break-after: avoid; }
+            .seccion h2 { font-size: 11px; font-weight: 700; color: #181817; margin: 14px 0 6px; padding-bottom: 3px; border-bottom: 1px solid #e2e2df; break-after: avoid; }
             dl { font-size: 10.5px; grid-template-columns: 170px 1fr; gap: 3px 12px; }
             dd { font-weight: 600; }
             table { font-size: 10.5px; }
-            th { font-size: 8.5px; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; color: #5f6670; border-bottom: 1px solid #1b2430; padding: 4px 6px; background: none !important; }
-            td { padding: 4px 6px; border-bottom: 1px solid #e6e9ee; }
+            th { font-size: 8.5px; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; color: #62625e; border-bottom: 1px solid #181817; padding: 4px 6px; background: none !important; }
+            td { padding: 4px 6px; border-bottom: 1px solid #e8e8e5; }
             tr { break-inside: avoid; }
-            .total td { background: #f2f4f7; border-top: 1px solid #1b2430; }
+            .total td { background: #f5f5f3; border-top: 1px solid #181817; }
             .notas, .nota-p, .nota-dep { font-size: 9.5px; }
             .vig-alerta { padding: 8px 10px; } .vig-titulo { font-size: 11px; } .vig-det { font-size: 9.5px; }
-            .pie { font-size: 9px; color: #5f6670; }
+            .pie { font-size: 9px; color: #62625e; }
         }
     </style>
 </head>
@@ -131,19 +131,19 @@
     <div class="main" id="app"><p style="color:var(--tinta-tenue)">Cargando...</p></div>
 
     <script type="module">
-        import { crearNavbar } from '../../../js/navbar.js?v=20261229-2';
-        import { CSS_CABECERA, cabeceraExport, nombreArchivo } from '../../../js/export-cabecera.js?v=20261118-4';
+        import { crearNavbar } from '../../../js/navbar.js?v=20261230-4';
+        import { CSS_CABECERA, cabeceraExport, nombreArchivo } from '../../../js/export-cabecera.js?v=20261230-1';
         { const stCab = document.createElement('style'); stCab.textContent = CSS_CABECERA; document.head.appendChild(stCab); }   // encabezado único de los exports
         import '../../../js/dinero-input.js?v=20261028-1';
         import { isAuthenticated, esAdmin, getCurrentUser, db } from '../../../js/auth.js?v=20261228-1';
         import { doc, getDoc, getDocs, updateDoc, addDoc, writeBatch, query, where, collection, serverTimestamp } from 'https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js';
-        import { actualizarRentaEnFactura, mesTxt, imprimirHojas, LOGO_URL } from '../../../js/facturacion.js?v=20261228-6';
+        import { actualizarRentaEnFactura, mesTxt, imprimirHojas, LOGO_URL } from '../../../js/facturacion.js?v=20261230-1';
         import { telefonoWhatsApp } from '../../../js/whatsapp.js?v=20261104-1';
         import { cuentaDeposito, BASES_DEPOSITO } from '../../../js/depositos.js?v=20261112-1';
-        import { requerimientoDeposito } from '../../../js/requerimiento-deposito.js?v=20261228-6';
-        import { reciboDeposito } from '../../../js/recibo-deposito.js?v=20261228-6';
-        import { exportarReporteContrato } from '../../../js/reporte-contrato.js?v=20261228-6';
-        import { alertasContrato, cuandoTxt, diasHasta, nivelDe, COLOR_NIVEL, COLOR_OTRA, TEXTO_NIVEL, VENTANA_DIAS, VENTANA_INCREMENTO_DIAS } from '../../../js/alertas-contrato.js?v=20261112-2';
+        import { requerimientoDeposito } from '../../../js/requerimiento-deposito.js?v=20261230-1';
+        import { reciboDeposito } from '../../../js/recibo-deposito.js?v=20261230-1';
+        import { exportarReporteContrato } from '../../../js/reporte-contrato.js?v=20261230-1';
+        import { alertasContrato, cuandoTxt, diasHasta, nivelDe, COLOR_NIVEL, COLOR_OTRA, TEXTO_NIVEL, VENTANA_DIAS, VENTANA_INCREMENTO_DIAS } from '../../../js/alertas-contrato.js?v=20261230-1';
 
         const app = document.getElementById('app');
         let diaLimitePago = 10; // Configuración → facturacion_config/general; pagos después de ese día son tarde
@@ -465,7 +465,7 @@
                 const propio = k && k.antes && r.periodo;   // antes del inicio y con su propio texto de periodo: se respeta ese texto
                 const periodo = !k || propio ? periodoRenta(r) : k.antes ? 'ANTERIOR AL INICIO DEL CONTRATO' : `${mesAnio(k.desde)} – ${mesAnio(k.hasta)}`;
                 // El texto original (por ejemplo, el rango de INPC con que se calculó el aumento) se conserva como nota
-                const extra = k && !propio && r.periodo ? `<div style="font-size:11px;color:var(--tinta-suave)">Base INPC: ${esc(r.periodo)}</div>` : '';
+                const extra = k && !propio && r.periodo ? `<div style="font-size:12px;color:var(--tinta-suave)">Base INPC: ${esc(r.periodo)}</div>` : '';
                 return `<tr><td>${esc(r.concepto)}</td><td${k && !propio ? ' title="Calculado con la fecha del próximo aumento y los aumentos anuales"' : ''}>${esc(periodo)}${extra}</td><td>${esc(notaRenta(r))}</td><td class="num">${dinero(r.monto)}</td></tr>`;
             }).join('');
         }
@@ -479,7 +479,7 @@
             const txt = mant > 0 && Math.abs(c.total - ult * (1 + mant)) < 0.05
                 ? `Renta ${dinero(ult)} + mantenimiento ${+(mant * 100).toFixed(2)} % ${dinero(dif)}`
                 : `Última renta de la lista ${dinero(ult)}; la vigente es ${dinero(dif)} (${+pct.toFixed(2)} %) ${dif > 0 ? 'mayor' : 'menor'}`;
-            return `<div style="font-size:11px;font-weight:400;color:var(--tinta-suave)">${txt}</div>`;
+            return `<div style="font-size:12px;font-weight:400;color:var(--tinta-suave)">${txt}</div>`;
         }
         const idxVigente = rentas => {
             let idx = -1;
@@ -838,15 +838,15 @@
             const secciones = [...new Set(CAMPOS.map(x => x[3]))];
             app.innerHTML = `
                 <style>
-                    .form-sec { border: 1px solid var(--linea); border-radius: 10px; padding: 18px 22px; margin-bottom: 16px; }
-                    .form-sec h2 { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--accion); margin: 0 0 14px; }
+                    .form-sec { border: 1px solid var(--linea); border-radius: 8px; padding: 18px 22px; margin-bottom: 16px; }
+                    .form-sec h2 { font-size: 12px; color: var(--accion); margin: 0 0 14px; }
                     .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 24px; }
                     .form-grid label { display: block; font-size: 12px; color: var(--tinta-suave); margin-bottom: 4px; }
                     .form-grid input, .form-grid select, .form-grid textarea { width: 100%; padding: 8px 10px; border: 1px solid var(--borde-control); border-radius: 6px; font: inherit; font-size: 14px; }
                     .form-grid .ancho { grid-column: 1 / -1; }
                     .extra { display: flex; justify-content: space-between; align-items: center; padding: 6px 0; border-bottom: 1px solid var(--fondo-hundido); font-size: 14px; }
                     .extra.quitado span { text-decoration: line-through; color: var(--tinta-tenue); }
-                    .btn-mini { font-size: 12px; padding: 3px 10px; border: 1px solid var(--borde-control); background: var(--fondo); border-radius: 10px; cursor: pointer; }
+                    .btn-mini { font-size: 12px; padding: 3px 10px; border: 1px solid var(--borde-control); background: var(--fondo); border-radius: 8px; cursor: pointer; }
                     @media (max-width: 700px) { .form-grid { grid-template-columns: 1fr; } }
                 </style>
                 <div class="barra">
@@ -856,7 +856,7 @@
                         <button class="btn" id="guardar1">Guardar cambios</button>
                     </div>
                 </div>
-                <h1 style="font-size:22px;margin:0 0 20px">Editar: ${esc(c.razonSocial)}</h1>
+                <h1 style="font-size:24px;margin:0 0 20px">Editar: ${esc(c.razonSocial)}</h1>
                 ${secciones.map(s => `
                     <div class="form-sec"><h2>${s}</h2><div class="form-grid">
                         ${CAMPOS.filter(x => x[3] === s).map(x => `

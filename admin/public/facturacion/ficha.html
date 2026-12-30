@@ -5,28 +5,28 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="robots" content="noindex, nofollow">
     <title>Ficha de facturación - La Fábrica de Chocolate</title>
-    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='16' fill='%231f4e79'/><text x='50' y='64' text-anchor='middle' font-family='Roboto,Arial,sans-serif' font-weight='900' font-size='40' textLength='88' lengthAdjust='spacingAndGlyphs' fill='white'>LFdC</text></svg>">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='16' fill='%23181817'/><text x='50' y='64' text-anchor='middle' font-family='Archivo,Arial,sans-serif' font-weight='900' font-size='40' textLength='88' lengthAdjust='spacingAndGlyphs' fill='white'>LFdC</text></svg>">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=20261006">
     <meta name="apple-mobile-web-app-title" content="LFdC">
-    <link rel="stylesheet" href="../css/panel.css?v=20261204-1">
+    <link rel="stylesheet" href="../css/panel.css?v=20261230-1">
     <style>
         * { box-sizing: border-box; }
         body { font-family: var(--font-sans); background: var(--fondo); color: var(--tinta); margin: 0; }
         .main { max-width: 1300px; margin: 0 auto; padding: 30px 20px 60px; }
         .barra { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 20px; }
-        .barra a { color: var(--accion); text-decoration: none; font-size: 14px; }
-        h1 { font-size: 26px; margin: 0 0 4px; }
+        .barra a { color: var(--accion); text-decoration: underline; text-decoration-color: var(--borde-control); text-underline-offset: 3px; font-size: 14px; }
+        h1 { font-size: 28px; margin: 0 0 4px; }
         .sub { color: var(--tinta-suave); font-size: 14px; margin: 0 0 22px; }
         .btn { font: inherit; font-size: 14px; font-weight: 600; line-height: 20px; padding: 9px 18px; border-radius: var(--radio-sm); border: 1px solid var(--accion); background: var(--accion); color: var(--on-accion); cursor: pointer; }
         .btn:hover:not(:disabled) { background: var(--accion-hover); border-color: var(--accion-hover); }
         .btn:disabled { opacity: .5; cursor: not-allowed; }
         .btn-sec { font: inherit; font-size: 14px; font-weight: 600; line-height: 20px; padding: 9px 16px; border-radius: var(--radio-sm); border: 1px solid var(--borde-control); background: var(--fondo); color: var(--tinta); cursor: pointer; }
         .btn-sec:hover:not(:disabled) { background: var(--fondo-hundido); }
-        .btn-mini { font-size: 12px; padding: 4px 10px; border: 1px solid var(--borde-control); background: var(--fondo); border-radius: 10px; cursor: pointer; }
+        .btn-mini { font-size: 12px; padding: 4px 10px; border: 1px solid var(--borde-control); background: var(--fondo); border-radius: 8px; cursor: pointer; }
 
         .layout { display: grid; grid-template-columns: 1fr 300px; gap: 24px; align-items: start; }
-        .panel { border: 1px solid var(--linea); border-radius: 10px; padding: 20px 22px; margin-bottom: 20px; }
-        .panel h2 { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--accion); margin: 0 0 14px; display: flex; justify-content: space-between; align-items: center; }
+        .panel { border: 1px solid var(--linea); border-radius: 8px; padding: 20px 22px; margin-bottom: 20px; }
+        .panel h2 { font-size: 12px; color: var(--accion); margin: 0 0 14px; display: flex; justify-content: space-between; align-items: center; }
         dl { margin: 0; display: grid; grid-template-columns: 110px 1fr; gap: 6px 10px; font-size: 14px; }
         dt { color: var(--tinta-suave); } dd { margin: 0; word-break: break-word; }
 
@@ -42,7 +42,7 @@
         .cor-fila { display: block; }
         .cor-fila a { color: var(--tinta); text-decoration: none; }
         .cor-fila a:hover { color: var(--accion); text-decoration: underline; }
-        .cor-tipo { margin-left: 8px; font-size: 11px; color: var(--tinta-tenue); }
+        .cor-tipo { margin-left: 8px; font-size: 12px; color: var(--tinta-tenue); }
         .cor-nota { display: block; margin-top: 6px; font-size: 12px; line-height: 16px; color: var(--tinta-suave); }
         .cor-nota a { color: var(--accion); }
         .cor-sug { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 6px; }
@@ -57,7 +57,7 @@
         .avisos { background: var(--atencion-suave); color: var(--atencion); border-radius: var(--radio-sm); padding: 10px 14px; font-size: 13px; margin-bottom: 14px; }
         .hist a { display: flex; justify-content: space-between; padding: 8px 4px; border-bottom: 1px solid var(--fondo-hundido); color: var(--tinta); text-decoration: none; font-size: 14px; }
         .hist a.act { background: var(--accion-suave); border-radius: var(--radio-sm); }
-        .pill { font-size: 11px; padding: 2px 8px; border-radius: 10px; }
+        .pill { font-size: 12px; padding: 2px 8px; border-radius: 8px; }
         .e-pendiente { background: var(--linea); color: var(--tinta-suave); } .e-proceso { background: var(--atencion-suave); color: var(--atencion); }
         .e-pagado { background: var(--exito); color: var(--fondo); } select.estado option { background: var(--fondo); color: var(--tinta); } .e-tarde { background: var(--peligro-suave); color: var(--peligro); } .e-gracia { background: var(--accion-suave); color: var(--accion); }
         .ok { color: var(--exito); } .err { color: var(--peligro); }
@@ -73,9 +73,9 @@
     <div class="main" id="app"><p style="color:var(--tinta-tenue)">Cargando...</p></div>
 
     <script type="module">
-        import { selectorMes } from '../../../js/selector-mes.js?v=20261012-1';
-        import { crearNavbar } from '../../../js/navbar.js?v=20261229-2';
-        import { nombreArchivo } from '../../../js/export-cabecera.js?v=20261118-4';
+        import { selectorMes } from '../../../js/selector-mes.js?v=20261230-1';
+        import { crearNavbar } from '../../../js/navbar.js?v=20261230-4';
+        import { nombreArchivo } from '../../../js/export-cabecera.js?v=20261230-1';
         import '../../../js/dinero-input.js?v=20261028-1';
         import { isAuthenticated, esAdmin, getCurrentUser, db } from '../../../js/auth.js?v=20261228-1';
         import { doc, getDoc, setDoc, updateDoc, addDoc, collection, serverTimestamp } from 'https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js';
@@ -83,7 +83,7 @@
             IVA, ESTADOS, opcionesEstado, mesTxt, mesActual, dinero, esc, r2, facturaId, generarFactura, totales,
             cargarConfigGeneral, cargarLecturas, cargarFacturasContrato, lecturasFacturadas,
             documentoContadores, imprimirHojas, normalizarConceptos, normalizarCorreos, correoValido, CORREO_COPIA
-        } from '../../../js/facturacion.js?v=20261228-6';
+        } from '../../../js/facturacion.js?v=20261230-1';
 
         const app = document.getElementById('app');
         const params = new URLSearchParams(location.search);

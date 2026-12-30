@@ -1,7 +1,7 @@
 // Orden de compra a un proveedor: cuentas, hoja para imprimir (PDF vía impresión) y correo desde admin@fabrica.la.
 // El catálogo (productos_compra), los proveedores y las órdenes (ordenes_compra) viven en Firestore; aquí solo está la lógica común.
-import { imprimirHojas, LOGO_URL } from './facturacion.js?v=20261228-6';
-import { CSS_CABECERA, cabeceraExport, nombreArchivo, cssDoc } from './export-cabecera.js?v=20261118-4';
+import { imprimirHojas, LOGO_URL } from './facturacion.js?v=20261230-1';
+import { CSS_CABECERA, cabeceraExport, nombreArchivo, cssDoc } from './export-cabecera.js?v=20261230-1';
 import { abrirCorreo, CORREO_REMITENTE } from './correos-contrato.js?v=20261014-6';
 
 export const IVA_COMPRAS = 0.16;
@@ -31,10 +31,10 @@ export function htmlOrdenCompra(o, prov) {
       ${CSS_CABECERA}
       .oc .lf-cab { margin-bottom: 14px !important; }
       .oc .cajas { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 14px; }
-      .oc .caja { border: 1px solid #dfe3e8; border-radius: 6px; padding: 8px 12px; }
-      .oc .caja .k { font-size: 8.5px; text-transform: uppercase; letter-spacing: .05em; color: #5f6670; margin-bottom: 2px; }
+      .oc .caja { border: 1px solid #e2e2df; border-radius: 6px; padding: 8px 12px; }
+      .oc .caja .k { font-size: 8.5px; text-transform: uppercase; letter-spacing: .05em; color: #62625e; margin-bottom: 2px; }
       .oc table { margin: 0 0 10px; }
-      .oc td .g { color: #5f6670; font-size: 9.5px; }
+      .oc td .g { color: #62625e; font-size: 9.5px; }
       .oc tr.sub td { border-bottom: none; padding: 2px 6px; }
     </style>
     ${cabeceraExport('Orden de compra', [`Folio ${esc(o.folio)}`, `Guadalajara, Jalisco, a ${esc(fechaLarga(o.fecha))}`], LOGO_URL)}

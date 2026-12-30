@@ -5,15 +5,15 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="robots" content="noindex, nofollow">
     <title>Facturación - La Fábrica de Chocolate</title>
-    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='16' fill='%231f4e79'/><text x='50' y='64' text-anchor='middle' font-family='Roboto,Arial,sans-serif' font-weight='900' font-size='40' textLength='88' lengthAdjust='spacingAndGlyphs' fill='white'>LFdC</text></svg>">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='16' fill='%23181817'/><text x='50' y='64' text-anchor='middle' font-family='Archivo,Arial,sans-serif' font-weight='900' font-size='40' textLength='88' lengthAdjust='spacingAndGlyphs' fill='white'>LFdC</text></svg>">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=20261006">
     <meta name="apple-mobile-web-app-title" content="LFdC">
-    <link rel="stylesheet" href="../css/panel.css?v=20261204-1">
+    <link rel="stylesheet" href="../css/panel.css?v=20261230-1">
     <style>
         * { box-sizing: border-box; }
         body { font-family: var(--font-sans); background: var(--fondo); color: var(--tinta); margin: 0; }
         .main { max-width: 1300px; margin: 0 auto; padding: 30px 20px 60px; }
-        h1 { font-size: 26px; margin: 0 0 6px; }
+        h1 { font-size: 28px; margin: 0 0 6px; }
         .sub { color: var(--tinta-suave); font-size: 14px; margin: 0 0 25px; }
         .controles { display: flex; flex-wrap: wrap; gap: 14px; align-items: flex-end; margin-bottom: 22px; }
         .controles label { display: block; font-size: 13px; color: var(--tinta-suave); margin-bottom: 6px; }
@@ -25,13 +25,13 @@
         .btn-sec:hover:not(:disabled) { background: var(--fondo-hundido); }
 
         .resumen { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; margin-bottom: 22px; }
-        .tarjeta { border: 1px solid var(--linea); border-radius: 10px; padding: 16px 18px; }
-        .tarjeta .v { font-size: 22px; font-weight: 700; margin-top: 4px; }
-        .tarjeta .k { font-size: 12px; color: var(--tinta-suave); text-transform: uppercase; letter-spacing: .04em; }
+        .tarjeta { border: 1px solid var(--linea); border-radius: 8px; padding: 16px 18px; }
+        .tarjeta .v { font-size: 24px; font-weight: 700; margin-top: 4px; }
+        .tarjeta .k { font-size: 12px; color: var(--tinta-suave); }
 
-        .tabla-wrap { border: 1px solid var(--linea); border-radius: 10px; overflow-x: auto; }
+        .tabla-wrap { border: 1px solid var(--linea); border-radius: 8px; overflow-x: auto; }
         table { width: 100%; border-collapse: collapse; font-size: 14px; }
-        th { text-align: left; font-weight: 600; color: var(--tinta-suave); font-size: 12px; text-transform: uppercase; letter-spacing: .03em; padding: 12px 14px; background: var(--fondo-hundido); border-bottom: 1px solid var(--linea); white-space: nowrap; }
+        th { text-align: left; font-weight: 600; color: var(--tinta-suave); font-size: 12px; padding: 12px 14px; background: var(--fondo-hundido); border-bottom: 1px solid var(--linea); white-space: nowrap; }
         td { padding: 11px 14px; border-bottom: 1px solid var(--linea); vertical-align: middle; }
         tr:last-child td { border-bottom: none; }
         .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
@@ -40,7 +40,7 @@
         th.ord { cursor: pointer; user-select: none; white-space: nowrap; }
         th.ord:hover { color: var(--tinta); }
         th.ord.act { color: var(--accion); }
-        th.ord .flecha { font-size: 9px; margin-left: 5px; opacity: .35; letter-spacing: -1px; }
+        th.ord .flecha { font-size: 12px; margin-left: 5px; opacity: .35; letter-spacing: -1px; }
         th.ord.act .flecha { opacity: 1; }
         tr.fila-f:hover td { background: var(--accion-suave); }
         select.estado { padding: 5px 8px; border-radius: 12px; border: 1px solid transparent; font-size: 12px; font-weight: 600; cursor: pointer; }
@@ -48,7 +48,7 @@
         .e-pagado { background: var(--exito); color: var(--fondo); } select.estado option { background: var(--fondo); color: var(--tinta); } .e-tarde { background: var(--peligro-suave); color: var(--peligro); } .e-gracia { background: var(--accion-suave); color: var(--accion); }
         .aviso { color: var(--atencion); font-size: 12px; display: block; margin-top: 3px; }
         tfoot td { font-weight: 600; background: var(--fondo-hundido); border-top: 1px solid var(--linea); }
-        .vacio { border: 1px dashed var(--borde-control); border-radius: 10px; padding: 30px; text-align: center; color: var(--tinta-suave); }
+        .vacio { border: 1px dashed var(--borde-control); border-radius: 8px; padding: 30px; text-align: center; color: var(--tinta-suave); }
         .ok { color: var(--exito); } .err { color: var(--peligro); }
 
         /* Interruptor de inclusión: verde = activa, negro = apagada (montos tachados) */
@@ -68,7 +68,7 @@
         .switch input:checked + .slider::before { transform: translateX(16px); }
         .switch input:disabled + .slider { opacity: .5; }
         .mor-monto { display: inline-block; margin-left: 8px; color: var(--peligro); font-weight: 600; font-variant-numeric: tabular-nums; vertical-align: middle; }
-        .mor-n { display: block; font-size: 11px; color: var(--peligro); margin-top: 2px; }
+        .mor-n { display: block; font-size: 12px; color: var(--peligro); margin-top: 2px; }
         /* Las tablas de locatarios y de GBD comparten el ancho de sus columnas (así quedan alineadas) */
         @media (min-width: 901px) {
             table.tabla-alineada { table-layout: fixed; }
@@ -84,7 +84,7 @@
         /* Facturas de GBD */
         .gbd-sec { margin-top: 34px; }
         .gbd-cab { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
-        .gbd-sec h2 { font-size: 20px; margin: 0; }
+        .gbd-sec h2 { font-size: 18px; margin: 0; }
         .gbd-sec .sub2 { margin: 4px 0 0; font-size: 13px; color: var(--tinta-suave); }
         tr.fila-g { cursor: pointer; }
         tr.fila-g:hover td { background: var(--accion-suave); }
@@ -106,16 +106,16 @@
     <div class="main" id="app"><p style="color:var(--tinta-tenue)">Cargando...</p></div>
 
     <script type="module">
-        import { selectorMes } from '../../../js/selector-mes.js?v=20261012-1';
-        import { crearNavbar } from '../../../js/navbar.js?v=20261229-2';
-        import { nombreArchivo } from '../../../js/export-cabecera.js?v=20261118-4';
+        import { selectorMes } from '../../../js/selector-mes.js?v=20261230-1';
+        import { crearNavbar } from '../../../js/navbar.js?v=20261230-4';
+        import { nombreArchivo } from '../../../js/export-cabecera.js?v=20261230-1';
         import { isAuthenticated, esAdmin, getCurrentUser, db } from '../../../js/auth.js?v=20261228-1';
         import { collection, getDocs, getDoc, setDoc, doc, writeBatch, updateDoc, query, where, serverTimestamp } from 'https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js';
         import {
             ESTADOS, opcionesEstado, mesTxt, mesActual, mesMas, resumenCorte, dinero, esc, facturaId, IVA, r2, totales, generarFactura, contratosFacturables,
             cargarConfigGeneral, MORATORIOS_DEFAULT, cargarLecturas, cargarFacturasMes, ordenLocales, cargarTodasLasFacturas, lecturasFacturadas, actualizarAguaEnFactura, conceptoAgua,
             documentoContadores, imprimirHojas, totalesFactura, normalizarCorreos, correoValido, calcGBD, conceptoGBDTxt, montosGBD, rentaDelMes
-        } from '../../../js/facturacion.js?v=20261228-6';
+        } from '../../../js/facturacion.js?v=20261230-1';
 
         const app = document.getElementById('app');
         let mes = new URLSearchParams(location.search).get('mes') || mesActual();
@@ -187,7 +187,7 @@
                 <div class="resumen">
                     <div class="tarjeta"><div class="k">Facturado ${mesTxt(mes)}</div><div class="v">${dinero(total)}</div></div>
                     <div class="tarjeta"><div class="k">Cobrado</div><div class="v" style="color:var(--exito)">${dinero(cobrado)}</div></div>
-                    <div class="tarjeta"><div class="k">Por cobrar</div><div class="v" style="color:#b26a00">${dinero(total - cobrado)}</div></div>
+                    <div class="tarjeta"><div class="k">Por cobrar</div><div class="v" style="color:#8a5200">${dinero(total - cobrado)}</div></div>
                 </div>
                 <div class="tabla-wrap">
                     <table class="tabla-movil tabla-alineada">
@@ -290,9 +290,9 @@
                 fondo.innerHTML = `<div class="lf-modal" role="dialog" aria-label="Corte del mes" style="max-width:640px">
                     <h3>Corte de ${esc(mesTxt(mes))}</h3>
                     <div class="lf-cifras">
-                        <div class="lf-cifra"><div class="lf-etiqueta">Facturado</div><div class="lf-valor" style="font-size:20px">${dinero(r.facturado)}</div></div>
-                        <div class="lf-cifra"><div class="lf-etiqueta">Cobrado</div><div class="lf-valor" style="font-size:20px;color:var(--exito)">${dinero(r.cobrado)}</div></div>
-                        <div class="lf-cifra"><div class="lf-etiqueta">Por cobrar</div><div class="lf-valor" style="font-size:20px">${dinero(r.porCobrar)}</div></div>
+                        <div class="lf-cifra"><div class="lf-etiqueta">Facturado</div><div class="lf-valor" style="font-size:18px">${dinero(r.facturado)}</div></div>
+                        <div class="lf-cifra"><div class="lf-etiqueta">Cobrado</div><div class="lf-valor" style="font-size:18px;color:var(--exito)">${dinero(r.cobrado)}</div></div>
+                        <div class="lf-cifra"><div class="lf-etiqueta">Por cobrar</div><div class="lf-valor" style="font-size:18px">${dinero(r.porCobrar)}</div></div>
                     </div>
                     ${avisos.length ? `<div class="lf-aviso lf-aviso-atencion" style="flex-direction:column;gap:8px">${avisos.map(a => `<div>${a}</div>`).join('')}</div>` : ''}
                     <div class="lf-aviso" id="cAgua" style="flex-direction:column;gap:6px">Revisando las lecturas de agua para las facturas de ${esc(mesTxt(siguiente))}...</div>

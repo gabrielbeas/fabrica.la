@@ -5,15 +5,15 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="robots" content="noindex, nofollow">
     <title>Nuevos contratos - La Fábrica de Chocolate</title>
-    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='16' fill='%231f4e79'/><text x='50' y='64' text-anchor='middle' font-family='Roboto,Arial,sans-serif' font-weight='900' font-size='40' textLength='88' lengthAdjust='spacingAndGlyphs' fill='white'>LFdC</text></svg>">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='16' fill='%23181817'/><text x='50' y='64' text-anchor='middle' font-family='Archivo,Arial,sans-serif' font-weight='900' font-size='40' textLength='88' lengthAdjust='spacingAndGlyphs' fill='white'>LFdC</text></svg>">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=20261006">
     <meta name="apple-mobile-web-app-title" content="LFdC">
-    <link rel="stylesheet" href="../css/panel.css?v=20261204-1">
+    <link rel="stylesheet" href="../css/panel.css?v=20261230-1">
     <style>
         * { box-sizing: border-box; }
         body { font-family: var(--font-sans); background: var(--fondo); color: var(--tinta); margin: 0; }
         .main { max-width: 1300px; margin: 0 auto; padding: 30px 20px 60px; }
-        h1 { font-size: 26px; margin: 0 0 6px; }
+        h1 { font-size: 28px; margin: 0 0 6px; }
         .sub { color: var(--tinta-suave); font-size: 14px; margin: 0 0 20px; }
         .cab { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap; }
         .chips { align-items: center; }
@@ -25,27 +25,27 @@
         .chips { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
         .chip { border: 1px solid var(--linea); background: #fff; border-radius: 999px; padding: 6px 14px; font-size: 13px; cursor: pointer; color: var(--tinta-suave); }
         .chip.act { border-color: var(--accion); background: var(--accion-suave); color: var(--accion); font-weight: 600; }
-        .tabla-wrap { border: 1px solid var(--linea); border-radius: 10px; overflow-x: auto; }
+        .tabla-wrap { border: 1px solid var(--linea); border-radius: 8px; overflow-x: auto; }
         table { width: 100%; border-collapse: collapse; font-size: 14px; min-width: 860px; }
-        th { text-align: left; font-weight: 600; color: var(--tinta-suave); font-size: 12px; text-transform: uppercase; letter-spacing: .03em; padding: 11px 12px; background: var(--fondo-hundido); border-bottom: 1px solid var(--linea); white-space: nowrap; }
+        th { text-align: left; font-weight: 600; color: var(--tinta-suave); font-size: 12px; padding: 11px 12px; background: var(--fondo-hundido); border-bottom: 1px solid var(--linea); white-space: nowrap; }
         td { padding: 11px 12px; border-bottom: 1px solid var(--linea); }
         tr.fila { cursor: pointer; } tr.fila:hover td { background: var(--fondo-hundido); }
         .num { text-align: right; font-variant-numeric: tabular-nums; }
         th.ord { cursor: pointer; user-select: none; } th.ord:hover { color: var(--tinta); }
-        th.ord .fl { display: inline-block; margin-left: 5px; font-size: 9px; line-height: 1; color: var(--linea-fuerte, #b8c0cb); letter-spacing: -1px; }
+        th.ord .fl { display: inline-block; margin-left: 5px; font-size: 9px; line-height: 1; color: var(--linea-fuerte, #bdbdb9); letter-spacing: -1px; }
         th.ord.on { color: var(--tinta); } th.ord.on .fl { color: var(--accion); letter-spacing: 0; }
         .etapa { display: inline-block; border-radius: 999px; padding: 2px 10px; font-size: 12px; font-weight: 600; background: var(--accion-suave); color: var(--accion); }
         .etapa.activado { background: var(--exito-suave); color: var(--exito); } .etapa.descartado { background: var(--fondo-hundido); color: var(--tinta-suave); }
         .puntos { display: inline-flex; gap: 3px; margin-left: 8px; vertical-align: middle; }
         .puntos i { width: 8px; height: 8px; border-radius: 50%; background: var(--linea); } .puntos i.on { background: var(--accion); }
         .borrar { background: none; border: none; cursor: pointer; padding: 6px; border-radius: var(--radio-sm); color: var(--tinta-suave); line-height: 0; }
-        .borrar:hover { background: var(--peligro-suave, #fdecea); color: var(--peligro); }
+        .borrar:hover { background: var(--peligro-suave, #fbe9e7); color: var(--peligro); }
         .borrar svg { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
         @media (max-width: 700px) { .tabla-movil tbody tr { position: relative; } .tabla-movil td:last-child { position: absolute; top: 6px; right: 8px; width: auto; padding: 0 !important; } .tabla-movil td:first-child { padding-right: 44px !important; } .tabla-movil td.vacio { position: static; padding: 20px 0 !important; text-align: center !important; } }
         .vacio { padding: 40px; text-align: center; color: var(--tinta-suave); }
         .err { color: var(--peligro); } .cargando { color: var(--tinta-suave); padding: 40px 0; text-align: center; }
         .modal-fondo { position: fixed; inset: 0; background: rgba(0,0,0,.35); display: flex; align-items: flex-start; justify-content: center; padding: 60px 16px; z-index: 1000; overflow-y: auto; }
-        .modal { background: var(--fondo); border-radius: 12px; width: 100%; max-width: 520px; padding: 26px 30px; box-shadow: 0 10px 40px rgba(0,0,0,.2); }
+        .modal { background: var(--fondo); border-radius: 8px; width: 100%; max-width: 520px; padding: 26px 30px; box-shadow: 0 10px 40px rgba(0,0,0,.2); }
         .modal h3 { margin: 0 0 14px; font-size: 18px; }
         .campo { margin-bottom: 14px; } label { display: block; font-size: 12px; color: var(--tinta-suave); margin-bottom: 4px; }
         select { width: 100%; padding: 8px 10px; border: 1px solid var(--borde-control); border-radius: 8px; font: inherit; background: #fff; }
@@ -57,8 +57,8 @@
     <div class="main" id="app"><div class="cargando">Cargando...</div></div>
 
     <script type="module">
-        import { crearNavbar } from '../../../js/navbar.js?v=20261229-2';
-        import { fechaLarga } from '../../../js/selector-fecha.js?v=20261118-1';
+        import { crearNavbar } from '../../../js/navbar.js?v=20261230-4';
+        import { fechaLarga } from '../../../js/selector-fecha.js?v=20261230-1';
         import { isAuthenticated, esAdmin, getCurrentUser, db } from '../../../js/auth.js?v=20261228-1';
         import { collection, getDocs, getDoc, setDoc, doc, writeBatch, serverTimestamp } from 'https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js';
         import { pasosDe, etapaDe } from '../../../js/nuevos-contratos.js?v=20261214-7';

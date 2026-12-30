@@ -5,10 +5,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="robots" content="noindex, nofollow">
     <title>Calendario - La Fábrica de Chocolate</title>
-    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='16' fill='%231f4e79'/><text x='50' y='64' text-anchor='middle' font-family='Roboto,Arial,sans-serif' font-weight='900' font-size='40' textLength='88' lengthAdjust='spacingAndGlyphs' fill='white'>LFdC</text></svg>">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='16' fill='%23181817'/><text x='50' y='64' text-anchor='middle' font-family='Archivo,Arial,sans-serif' font-weight='900' font-size='40' textLength='88' lengthAdjust='spacingAndGlyphs' fill='white'>LFdC</text></svg>">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=20261006">
     <meta name="apple-mobile-web-app-title" content="LFdC">
-    <link rel="stylesheet" href="../css/panel.css?v=20261204-1">
+    <link rel="stylesheet" href="../css/panel.css?v=20261230-1">
     <style>
         * { box-sizing: border-box; }
         body { font-family: var(--font-sans); background: var(--fondo); color: var(--tinta); margin: 0; }
@@ -24,9 +24,9 @@
         #zonaReporte .r_fechas label { display: block; font-size: 12px; color: var(--tinta-suave); margin-bottom: 5px; }
         #zonaReporte .r_fechas select, #zonaReporte .r_fechas input { width: 100%; padding: 9px 11px; border: 1px solid var(--borde-control); border-radius: var(--radio-sm); font-size: 14px; font-family: inherit; background: var(--fondo); }
         #zonaReporte .r_hoja { border-top: 1px solid var(--linea); padding-top: 16px; }
-        h1 { font-size: 26px; margin: 0 0 6px; }
+        h1 { font-size: 28px; margin: 0 0 6px; }
         .sub { color: var(--tinta-suave); font-size: 14px; margin: 0 0 20px; }
-        h2 { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--accion); margin: 0 0 12px; }
+        h2 { font-size: 12px; color: var(--accion); margin: 0 0 12px; }
 
         .barra { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-bottom: 14px; }
         .nav-mes { display: flex; align-items: center; gap: 6px; }
@@ -54,24 +54,24 @@
         @media (max-width: 700px) {
             .barra { gap: 8px; }
             .nav-mes { flex: 1; }
-            .barra .nav-mes strong { min-width: 0; flex: 1; font-size: 17px; }
+            .barra .nav-mes strong { min-width: 0; flex: 1; font-size: 18px; }
             .barra .derecha { margin-left: 0; width: 100%; }
             .derecha .btn { flex: 1; }
             .filtros.filtros { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 4px; -webkit-overflow-scrolling: touch; }
             .filtros .filtro { flex: none; }
             .mes .sem, .mes .dias { grid-template-columns: repeat(7, minmax(0, 1fr)); }
-            .mes .sem div { padding: 6px 0; font-size: 10px; letter-spacing: 0; }
+            .mes .sem div { padding: 6px 0; font-size: 12px; letter-spacing: 0; }
             .mes .dia { min-height: 58px; padding: 4px 3px; }
             .mes .dia .n { font-size: 12px; min-width: 22px; height: 22px; line-height: 22px; }
             .mes .chip { font-size: 0; height: 5px; padding: 0; margin-top: 3px; border-left: none; border-radius: 3px; background: currentColor !important; }
-            .mes .mas { font-size: 10px; padding-left: 1px; }
+            .mes .mas { font-size: 12px; padding-left: 1px; }
             .modal .campos { grid-template-columns: 1fr; }
             .modal-fondo.modal-fondo { padding: 12px 8px; }
             .modal-fondo .modal { padding: 18px 16px; }
         }
 
         /* Mes */
-        .mes { border: 1px solid var(--linea); border-radius: 10px; overflow: hidden; }
+        .mes { border: 1px solid var(--linea); border-radius: 8px; overflow: hidden; }
         /* minmax(0, 1fr): las siete columnas miden igual aunque un evento tenga texto largo */
         .sem, .dias { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); }
         .dia { min-width: 0; }
@@ -83,13 +83,13 @@
         .det-fecha { color: var(--tinta-suave); font-size: 14px; margin: 0 0 12px; }
         .det-texto { font-size: 14px; line-height: 20px; margin: 0; white-space: pre-line; overflow-wrap: anywhere; }
         .det-lista .ev { cursor: pointer; }
-        .sem div { font-size: 11px; color: var(--tinta-suave); text-transform: uppercase; letter-spacing: .05em; padding: 8px; background: var(--fondo-hundido); border-bottom: 1px solid var(--linea); text-align: center; }
+        .sem div { font-size: 12px; color: var(--tinta-suave); padding: 8px; background: var(--fondo-hundido); border-bottom: 1px solid var(--linea); text-align: center; }
         .dia { min-height: 108px; border-right: 1px solid var(--linea); border-bottom: 1px solid var(--linea); padding: 6px 6px 4px; cursor: pointer; position: relative; background: var(--fondo); }
         .dia:nth-child(7n) { border-right: none; }
         .dia:hover { background: var(--accion-suave); }
         /* Tres tonos: días hábiles (blanco), fines de semana del mes (gris neutro sutil), días de otro mes (gris azulado) */
-        .dia.finde { background: color-mix(in srgb, #000 4%, var(--fondo)); }
-        .dia.fuera { background: color-mix(in srgb, var(--accion) 7%, var(--fondo-hundido)); }
+        .dia.finde { background: color-mix(in srgb, #000 2%, var(--fondo)); }
+        .dia.fuera { background: color-mix(in srgb, var(--accion) 3%, var(--fondo-hundido)); }
         .dia.fuera .n { color: var(--tinta-tenue); }
         .dia.sel { outline: var(--trazo) solid var(--accion); outline-offset: calc(-1 * var(--trazo)); z-index: 1; }
         /* Feriado oficial (art. 74 LFT): tachado rojo de esquina a esquina, con el grosor de trazo del sistema */
@@ -97,26 +97,26 @@
         .dia.oficial::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100%25' height='100%25'%3E%3Cline x1='0' y1='100%25' x2='100%25' y2='0' stroke='%23b3261e' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat; }
         .dia .n { font-size: 13px; font-weight: 600; color: var(--tinta-suave); display: inline-block; min-width: 24px; height: 24px; line-height: 24px; text-align: center; border-radius: 12px; }
         .dia.hoy .n { background: var(--accion); color: var(--on-accion); }
-        .chip { display: block; font-size: 11px; line-height: 1.25; padding: 2px 6px; border-radius: 4px; margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; border-left: 3px solid; }
-        .mas { font-size: 11px; color: var(--tinta-suave); margin-top: 3px; padding-left: 4px; }
+        .chip { display: block; font-size: 12px; line-height: 1.25; padding: 2px 6px; border-radius: 4px; margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; border-left: 3px solid; }
+        .mas { font-size: 12px; color: var(--tinta-suave); margin-top: 3px; padding-left: 4px; }
 
         /* Panel derecho */
-        .panel { border: 1px solid var(--linea); border-radius: 10px; padding: 18px; margin-bottom: 16px; }
+        .panel { border: 1px solid var(--linea); border-radius: 8px; padding: 18px; margin-bottom: 16px; }
         .panel h3 { margin: 0 0 12px; font-size: 16px; }
-        .panel h3::first-letter { text-transform: uppercase; }
+        .panel h3::first-letter { }
         .ev { display: flex; gap: 10px; padding: 9px 0; border-top: 1px solid var(--linea); font-size: 14px; }
         .ev:first-of-type { border-top: none; padding-top: 0; }
         .ev .punto { flex: none; width: 10px; height: 10px; border-radius: 50%; margin-top: 5px; }
         .ev .tit { font-weight: 600; }
         .ev .det { font-size: 12px; color: var(--tinta-suave); margin-top: 2px; }
-        .ev a { color: var(--accion); text-decoration: none; font-size: 12px; }
+        .ev a { color: var(--accion); text-decoration: underline; text-decoration-color: var(--borde-control); text-underline-offset: 3px; font-size: 12px; }
         .ev .editar { border: none; background: none; color: var(--accion); font-size: 12px; cursor: pointer; padding: 0; }
         .ev .cuando { font-size: 12px; color: var(--tinta-suave); white-space: nowrap; margin-left: auto; padding-left: 8px; }
         .vacio { color: var(--tinta-tenue); font-size: 13px; }
 
         /* Ventana para capturar */
         .modal-fondo { position: fixed; inset: 0; background: rgba(0,0,0,.35); display: flex; align-items: flex-start; justify-content: center; padding: 60px 16px; z-index: 2000; overflow-y: auto; }
-        .modal { background: var(--fondo); border-radius: 12px; width: 100%; max-width: 520px; padding: 24px 26px; box-shadow: 0 10px 40px rgba(0,0,0,.2); }
+        .modal { background: var(--fondo); border-radius: 8px; width: 100%; max-width: 520px; padding: 24px 26px; box-shadow: 0 10px 40px rgba(0,0,0,.2); }
         .modal h3 { margin: 0 0 16px; font-size: 18px; }
         .campos { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 16px; }
         .campos .ancho { grid-column: 1 / -1; }
@@ -135,13 +135,13 @@
     <div class="main" id="zonaReporte"></div>
 
     <script type="module">
-        import { crearNavbar } from '../../../js/navbar.js?v=20261229-2';
+        import { crearNavbar } from '../../../js/navbar.js?v=20261230-4';
         import { isAuthenticated, esAdmin, getCurrentUser, db } from '../../../js/auth.js?v=20261228-1';
         import { collection, getDocs, getDoc, addDoc, updateDoc, deleteDoc, doc, serverTimestamp } from 'https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js';
         import { FERIADOS } from '../../../js/feriados.js?v=20261104-1';
         import { personaDeVacacion, diasDeVacacion } from '../../../js/vacaciones.js?v=20261214-1';
-        import { exportarReporteCalendario, verReporteCalendario } from '../../../js/reporte-calendario.js?v=20261214-4';
-        import { activarSelectoresFecha } from '../../../js/selector-fecha.js?v=20261118-1';
+        import { exportarReporteCalendario, verReporteCalendario } from '../../../js/reporte-calendario.js?v=20261230-1';
+        import { activarSelectoresFecha } from '../../../js/selector-fecha.js?v=20261230-1';
 
         const app = document.getElementById('app');
         let diaLimitePago = 10; // Configuración → facturacion_config/general
@@ -158,15 +158,15 @@
         // ---------- Tipos de evento ----------
         // auto: lo genera el panel; manual: lo captura alguien; soloAdmin: el operario no lo ve
         const TIPOS = {
-            vencimiento: { nombre: 'Vencimientos de contrato', color: '#c62828', auto: true, soloAdmin: true },
-            incremento:  { nombre: 'Incrementos de renta',     color: '#ef6c00', auto: true, soloAdmin: true },
-            pago:        { nombre: 'Límite de pago de renta',  color: '#ad1457', auto: true, soloAdmin: true },
-            agua:        { nombre: 'Lecturas de agua',         color: '#0288d1', auto: true },
-            bitacora:    { nombre: 'Bitácora',                 color: '#d08a1e', auto: true },
-            personal:    { nombre: 'Ausencias del personal',   color: '#5e35b1', auto: true, soloAdmin: true },
-            actividad:   { nombre: 'Actividades',              color: '#1f4e79' },
-            vacaciones:  { nombre: 'Vacaciones',               color: '#8e24aa' },
-            feriado:     { nombre: 'Feriados',                 color: '#2e7d32' }
+            vencimiento: { nombre: 'Vencimientos de contrato', color: '#b3261e', auto: true, soloAdmin: true },
+            incremento:  { nombre: 'Incrementos de renta',     color: '#9a4a00', auto: true, soloAdmin: true },
+            pago:        { nombre: 'Límite de pago de renta',  color: '#a02468', auto: true, soloAdmin: true },
+            agua:        { nombre: 'Lecturas de agua',         color: '#17678f', auto: true },
+            bitacora:    { nombre: 'Bitácora',                 color: '#6b6a1f', auto: true },
+            personal:    { nombre: 'Ausencias del personal',   color: '#0b6b63', auto: true, soloAdmin: true },
+            actividad:   { nombre: 'Actividades',              color: '#4f545b' },
+            vacaciones:  { nombre: 'Vacaciones',               color: '#6a4bb0' },
+            feriado:     { nombre: 'Feriados',                 color: '#2a7530' }
         };
         const MANUALES = ['actividad', 'vacaciones', 'feriado'];
 
