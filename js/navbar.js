@@ -324,15 +324,16 @@ function seccionDe(secciones, dir) {
 const CORTE = 1100;
 
 /** Reloj de la barra de arriba: fecha y hora de cada ciudad, en todas las páginas. Usa la hora de la computadora y cambia con el minuto. */
-const CIUDADES = [['Guadalajara', 'GDL', 'America/Mexico_City'], ['Madrid', 'Madrid', 'Europe/Madrid'], ['Nueva York', 'NY', 'America/New_York']];
+const CIUDADES = [['GDL', 'Guadalajara', 'America/Mexico_City'], ['NYC', 'Nueva York', 'America/New_York'], ['MAD', 'Madrid', 'Europe/Madrid']];
 function iniciarReloj(caja) {
-  const formatos = CIUDADES.map(([, , timeZone]) => new Intl.DateTimeFormat('es-MX', { timeZone, weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }));
+  const formatos = CIUDADES.map(([, , timeZone]) => new Intl.DateTimeFormat('es-MX', { timeZone, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZoneName: 'shortOffset' }));
   let espera;
   const pintar = () => {
     const ahora = new Date();
-    caja.innerHTML = CIUDADES.map(([nombre, corto], i) => {
-      const p = Object.fromEntries(formatos[i].formatToParts(ahora).map(x => [x.type, x.value.replace('.', '')]));
-      return `<div><span class="nav-largo">${nombre}</span><span class="nav-corto">${corto} </span><strong>${p.hour}:${p.minute}</strong> <i>${p.weekday} </i>${p.day} ${p.month}</div>`;
+    caja.innerHTML = CIUDADES.map(([clave, nombre], i) => {
+      const p = Object.fromEntries(formatos[i].formatToParts(ahora).map(x => [x.type, x.value]));
+      const utc = p.timeZoneName.replace(/^(GMT|UTC)/, '') || '0';   // «GMT-6» → «-6»; cambia solo con el horario de verano
+      return `<div title="${nombre} (UTC ${utc})">${clave} <strong>${p.hour}:${p.minute}</strong> <i>${utc}</i><span>${p.day}/${p.month}/${p.year}</span></div>`;
     }).join('');
     clearTimeout(espera);
     espera = setTimeout(pintar, 60000 - ahora.getTime() % 60000 + 50);
@@ -389,22 +390,18 @@ function agregarEstilosNavbar() {
 
     /* Reloj de las tres ciudades: en pantallas anchas termina donde termina el contenido; en angostas es una franja sobre las pestañas */
     .nav-reloj { flex: none; display: flex; gap: 24px; align-self: center; margin-left: auto; padding-left: 16px; white-space: nowrap; font-variant-numeric: tabular-nums; }
-    .nav-reloj div { font-size: 13px; line-height: 18px; color: var(--tinta-suave, #62625e); }
+    .nav-reloj div { font-size: 14px; line-height: 18px; color: var(--tinta, #181817); }
+    .nav-reloj strong { font-weight: 700; }
+    .nav-reloj i { font-style: normal; color: var(--tinta-suave, #62625e); }
     .nav-reloj span { display: block; font-size: 12px; line-height: 16px; }
-    .nav-reloj strong { font-size: 14px; font-weight: 600; color: var(--tinta, #181817); margin-right: 2px; }
-    .nav-reloj i { font-style: normal; }
-    .nav-reloj .nav-corto { display: none; }
     .navbar-pestanas::after { content: ""; flex: 0 1000 max(20px, calc((100% - 1300px) / 2)); }
     @media screen and (max-width: 900px) {
-      :root:root { --alto-pestanas: 84px; }
-      .navbar-pestanas { height: 84px; padding-top: 28px; }
+      :root:root { --alto-pestanas: 98px; }
+      .navbar-pestanas { height: 98px; padding-top: 42px; }
       .navbar-pestanas::after { display: none; }
-      .nav-reloj { position: absolute; top: 0; left: 0; right: 0; height: 28px; margin: 0; padding: 0 14px; gap: 8px; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--linea, #e2e2df); }
-      .nav-reloj div { font-size: 12px; }
-      .nav-reloj span { display: inline; }
-      .nav-reloj strong { font-size: 12px; margin: 0; }
-      .nav-reloj .nav-largo, .nav-reloj i { display: none; }
-      .nav-reloj .nav-corto { display: inline; }
+      .nav-reloj { position: absolute; top: 0; left: 0; right: 0; height: 42px; margin: 0; padding: 0 14px; gap: 8px; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--linea, #e2e2df); }
+      .nav-reloj div { font-size: 13px; line-height: 17px; }
+      .nav-reloj span { line-height: 15px; }
     }
 
     /* Lo que una página pegue arriba con position: sticky va debajo de las pestañas: top: var(--alto-pestanas, 0px) */
