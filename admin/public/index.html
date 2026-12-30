@@ -127,15 +127,15 @@
         .cal-mes { border: 1px solid var(--linea); border-radius: 10px; overflow: hidden; }
         .cal-sem, .cal-dias { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); }
         .cal-sem div { padding: 8px 0; font-size: 11px; line-height: 14px; letter-spacing: .05em; text-transform: uppercase; text-align: center; color: var(--tinta-suave); background: var(--fondo-hundido); }
-        .cal-dia { position: relative; min-width: 0; min-height: 104px; padding: 6px; border-top: 1px solid var(--linea); border-right: 1px solid var(--linea); }
+        .cal-dia { min-width: 0; min-height: 104px; padding: 6px; border-top: 1px solid var(--linea); border-right: 1px solid var(--linea); }
         .cal-dia:nth-child(7n) { border-right: 0; }
         .cal-dia.finde { background: color-mix(in srgb, #000 4%, var(--fondo)); }
         .cal-dia.fuera { background: color-mix(in srgb, var(--accion) 7%, var(--fondo-hundido)); }
-        .cal-dia.oficial::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100%25' height='100%25'%3E%3Cline x1='0' y1='100%25' x2='100%25' y2='0' stroke='%23b3261e' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat; }
         .cal-n { display: inline-block; min-width: 24px; height: 24px; line-height: 24px; border-radius: 12px; font-size: 13px; font-weight: 600; text-align: center; color: var(--tinta-suave); }
         .cal-dia.fuera .cal-n { color: var(--tinta-tenue); }
+        .cal-dia.oficial .cal-n { color: #b3261e; }   /* feriado: número en rojo; la línea cruzada del Calendario tapaba los eventos */
         .cal-dia.hoy .cal-n { background: var(--accion); color: var(--on-accion); }
-        .cal-ev { position: relative; z-index: 1; display: block;   /* encima de la línea roja de los feriados, para que se lea */ margin-top: 3px; padding: 3px 6px; border-left: 3px solid; border-radius: 4px; font-size: 12px; line-height: 16px; text-decoration: none; overflow-wrap: anywhere; }
+        .cal-ev { display: block; margin-top: 3px; padding: 3px 6px; border-left: 3px solid; border-radius: 4px; font-size: 12px; line-height: 16px; text-decoration: none; overflow-wrap: anywhere; }
         .cal-ev:hover { filter: brightness(.95); }
         .cal-lista { display: none; }
         /* Celular: el mes compacto con barritas de color y, debajo, la lista del mes */
