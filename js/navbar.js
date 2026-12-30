@@ -104,7 +104,8 @@ export function crearNavbar() {
     <div class="nav-mas">
       <button type="button" class="nav-boton" id="navMas" aria-label="Abrir otra sección en una pestaña" aria-expanded="false" aria-controls="navMasLista">${ico('M12 5v14M5 12h14', 18)}</button>
       <div class="nav-mas-lista" id="navMasLista" hidden></div>
-    </div>`;
+    </div>
+    <div class="nav-reloj" id="navReloj" role="group" aria-label="Fecha y hora de cada ciudad"></div>`;
 
   const velo = document.createElement('div');
   velo.className = 'navbar-velo';
@@ -113,6 +114,7 @@ export function crearNavbar() {
   agregarEstilosNavbar();
   agregarEstilosMovil();
   document.body.prepend(lateral, velo, tira);
+  iniciarReloj(document.getElementById('navReloj'));
   etiquetarTablas();
 
   // La copia del perfil en localStorage solo sirve para pintar rápido la página.
@@ -320,6 +322,24 @@ function seccionDe(secciones, dir) {
  * Estilos de la barra lateral y las pestañas. Hasta CORTE px de ancho la barra se vuelve un menú que se abre con el botón.
  */
 const CORTE = 1100;
+
+/** Reloj de la barra de arriba: fecha y hora de cada ciudad, en todas las páginas. Usa la hora de la computadora y cambia con el minuto. */
+const CIUDADES = [['Guadalajara', 'GDL', 'America/Mexico_City'], ['Madrid', 'Madrid', 'Europe/Madrid'], ['Nueva York', 'NY', 'America/New_York']];
+function iniciarReloj(caja) {
+  const formatos = CIUDADES.map(([, , timeZone]) => new Intl.DateTimeFormat('es-MX', { timeZone, weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }));
+  let espera;
+  const pintar = () => {
+    const ahora = new Date();
+    caja.innerHTML = CIUDADES.map(([nombre, corto], i) => {
+      const p = Object.fromEntries(formatos[i].formatToParts(ahora).map(x => [x.type, x.value.replace('.', '')]));
+      return `<div><span class="nav-largo">${nombre}</span><span class="nav-corto">${corto} </span><strong>${p.hour}:${p.minute}</strong> <i>${p.weekday} </i>${p.day} ${p.month}</div>`;
+    }).join('');
+    clearTimeout(espera);
+    espera = setTimeout(pintar, 60000 - ahora.getTime() % 60000 + 50);
+  };
+  pintar();
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) pintar(); });   // al volver a la pestaña o despertar la computadora
+}
 function agregarEstilosNavbar() {
   const style = document.createElement('style');
   style.textContent = `
@@ -366,6 +386,26 @@ function agregarEstilosNavbar() {
     .nav-mas-lista a:hover { background: var(--fondo-hundido, #f5f5f3); }
     .nav-mas-lista p { margin: 0; padding: 8px 12px; font-size: 13px; color: var(--tinta-suave, #62625e); }
     .navbar-pestanas a:focus-visible, .navbar-pestanas button:focus-visible { outline: 2px solid var(--foco, #181817); outline-offset: -2px; }
+
+    /* Reloj de las tres ciudades: en pantallas anchas termina donde termina el contenido; en angostas es una franja sobre las pestañas */
+    .nav-reloj { flex: none; display: flex; gap: 24px; align-self: center; margin-left: auto; padding-left: 16px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .nav-reloj div { font-size: 13px; line-height: 18px; color: var(--tinta-suave, #62625e); }
+    .nav-reloj span { display: block; font-size: 12px; line-height: 16px; }
+    .nav-reloj strong { font-size: 14px; font-weight: 600; color: var(--tinta, #181817); margin-right: 2px; }
+    .nav-reloj i { font-style: normal; }
+    .nav-reloj .nav-corto { display: none; }
+    .navbar-pestanas::after { content: ""; flex: 0 1000 max(20px, calc((100% - 1300px) / 2)); }
+    @media screen and (max-width: 900px) {
+      :root:root { --alto-pestanas: 84px; }
+      .navbar-pestanas { height: 84px; padding-top: 28px; }
+      .navbar-pestanas::after { display: none; }
+      .nav-reloj { position: absolute; top: 0; left: 0; right: 0; height: 28px; margin: 0; padding: 0 14px; gap: 8px; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--linea, #e2e2df); }
+      .nav-reloj div { font-size: 12px; }
+      .nav-reloj span { display: inline; }
+      .nav-reloj strong { font-size: 12px; margin: 0; }
+      .nav-reloj .nav-largo, .nav-reloj i { display: none; }
+      .nav-reloj .nav-corto { display: inline; }
+    }
 
     /* Lo que una página pegue arriba con position: sticky va debajo de las pestañas: top: var(--alto-pestanas, 0px) */
     :root { --alto-pestanas: 56px; }
