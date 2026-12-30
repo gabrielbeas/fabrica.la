@@ -135,7 +135,7 @@
         .cal-n { display: inline-block; min-width: 24px; height: 24px; line-height: 24px; border-radius: 12px; font-size: 13px; font-weight: 600; text-align: center; color: var(--tinta-suave); }
         .cal-dia.fuera .cal-n { color: var(--tinta-tenue); }
         .cal-dia.hoy .cal-n { background: var(--accion); color: var(--on-accion); }
-        .cal-ev { display: block; margin-top: 3px; padding: 3px 6px; border-left: 3px solid; border-radius: 4px; font-size: 12px; line-height: 16px; text-decoration: none; overflow-wrap: anywhere; }
+        .cal-ev { position: relative; z-index: 1; display: block;   /* encima de la línea roja de los feriados, para que se lea */ margin-top: 3px; padding: 3px 6px; border-left: 3px solid; border-radius: 4px; font-size: 12px; line-height: 16px; text-decoration: none; overflow-wrap: anywhere; }
         .cal-ev:hover { filter: brightness(.95); }
         .cal-lista { display: none; }
         /* Celular: el mes compacto con barritas de color y, debajo, la lista del mes */
@@ -432,7 +432,7 @@
                 let celdas = '';
                 for (let f = desde; f <= hasta; f = sumarDias(f, 1)) {
                     const cls = [!f.startsWith(mes) && 'fuera', f === hoy && 'hoy', [0, 6].includes(diaSem(f)) && 'finde', FERIADOS.some(([x]) => x === f) && 'oficial'].filter(Boolean).join(' ');
-                    celdas += `<div class="cal-dia ${cls}"><span class="cal-n">${+f.slice(8)}</span>${ev.filter(e => e.f === f).map(e => { const c = TIPOS[e.tipo][1]; return `<a class="cal-ev" href="${esc(e.href)}" title="${esc(e.t)}" style="border-color:${c};background:${c}14;color:${c}">${esc(e.t)}</a>`; }).join('')}</div>`;
+                    celdas += `<div class="cal-dia ${cls}"><span class="cal-n">${+f.slice(8)}</span>${ev.filter(e => e.f === f).map(e => { const c = TIPOS[e.tipo][1]; return `<a class="cal-ev" href="${esc(e.href)}" title="${esc(e.t)}" style="border-color:${c};background:color-mix(in srgb, ${c} 9%, #fff);color:${c}">${esc(e.t)}</a>`; }).join('')}</div>`;
                 }
                 caja.innerHTML = `<div class="ini-cab"><h2 class="lf-seccion">Calendario de ${mesTxt(mes)}</h2>
                         <div class="cal-nav"><button type="button" class="lf-btn paso" data-mes="${mesMas(mes, -1)}" aria-label="Mes anterior">‹</button><button type="button" class="lf-btn" data-mes="${hoy.slice(0, 7)}">Hoy</button><button type="button" class="lf-btn paso" data-mes="${mesMas(mes, 1)}" aria-label="Mes siguiente">›</button><a class="lf-btn" href="${b}calendarios/">Abrir Calendario</a></div></div>
