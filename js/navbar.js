@@ -7,10 +7,8 @@ import {
   getSeccionesPermitidas,
   isAuthenticated,
   basePath,
-  onAuthChange,
-  db
+  onAuthChange
 } from './auth.js?v=20261228-1';
-import { doc, getDoc } from 'https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -107,7 +105,6 @@ export function crearNavbar() {
       <button type="button" class="nav-boton" id="navMas" aria-label="Abrir otra sección en una pestaña" aria-expanded="false" aria-controls="navMasLista">${ico('M12 5v14M5 12h14', 18)}</button>
       <div class="nav-mas-lista" id="navMasLista" hidden></div>
     </div>
-    <div class="nav-liston" id="navListon"></div>
     <div class="nav-reloj" id="navReloj" role="group" aria-label="Fecha y hora de cada ciudad"></div>`;
 
   const velo = document.createElement('div');
@@ -125,8 +122,7 @@ export function crearNavbar() {
   // se manda al login, y si cambió su rol o su nombre se recarga con el perfil nuevo.
   onAuthChange(actual => {
     if (!actual) { window.location.href = '/login.html'; return; }
-    if (actual.rol !== user.rol || actual.nombre !== user.nombre) { window.location.reload(); return; }
-    if (actual.rol === 'admin') iniciarListon(document.getElementById('navListon'));
+    if (actual.rol !== user.rol || actual.nombre !== user.nombre) window.location.reload();
   });
 
   // ---------- Botón del menú: en pantallas angostas lo abre encima; en anchas lo oculta y la página usa todo el ancho ----------
@@ -327,38 +323,6 @@ function seccionDe(secciones, dir) {
  */
 const CORTE = 1100;
 
-/**
- * Listón de cotizaciones, entre las pestañas y el reloj (solo admin). La lista de símbolos vive en Firestore,
- * en config_panel/liston { simbolos: [{ simbolo: 'BOLSA:CLAVE', nombre }] }: nunca escribirla en el código, el repo es público.
- * La cinta es la de TradingView y va en un iframe aislado: no corre ningún código suyo dentro del panel.
- * Si no hay lugar (muchas pestañas o celular) no se muestra, y no se carga hasta que lo haya.
- */
-const ANCHO_LISTON = 240;
-async function iniciarListon(caja) {
-  if (caja.dataset.listo) return;
-  caja.dataset.listo = '1';
-  let simbolos = [];
-  try { simbolos = (await getDoc(doc(db, 'config_panel', 'liston'))).data()?.simbolos || []; }
-  catch (error) { console.warn('Listón de cotizaciones:', error.message); }
-  if (!simbolos.length) return;
-  const opciones = {
-    symbols: simbolos.map(x => ({ proName: x.simbolo, title: x.nombre })),
-    displayMode: 'regular', showSymbolLogo: false, isTransparent: true, colorTheme: 'light'
-  };
-  new ResizeObserver(() => {
-    const cabe = caja.clientWidth >= ANCHO_LISTON;
-    if (cabe && !caja.firstChild) {
-      const marco = document.createElement('iframe');
-      marco.title = 'Cotizaciones de TradingView';
-      marco.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox');
-      marco.referrerPolicy = 'origin';
-      marco.src = 'https://s.tradingview.com/embed-widget/ticker-tape/?locale=en#' + encodeURIComponent(JSON.stringify(opciones));   // «en»: punto decimal, como en México
-      caja.append(marco);
-    }
-    caja.classList.toggle('visible', cabe);
-  }).observe(caja);
-}
-
 /** Reloj de la barra de arriba: fecha y hora de cada ciudad, en todas las páginas. Usa la hora de la computadora y cambia con el minuto. */
 const CIUDADES = [['GDL', 'Guadalajara', 'America/Mexico_City'], ['NYC', 'Nueva York', 'America/New_York'], ['MAD', 'Madrid', 'Europe/Madrid']];
 function iniciarReloj(caja) {
@@ -416,17 +380,13 @@ function agregarEstilosNavbar() {
     .nav-pestana button { width: 34px; height: 100%; padding: 0; border: 0; background: none; color: inherit; cursor: pointer; display: flex; align-items: center; justify-content: center; }
     .nav-boton { width: 44px; height: 44px; flex: none; padding: 0; border: 0; background: none; color: var(--tinta-suave, #62625e); cursor: pointer; display: flex; align-items: center; justify-content: center; }
     .nav-boton:hover { color: var(--tinta, #181817); }
-    .nav-mas { position: relative; z-index: 1; flex: none; }
+    .nav-mas { position: relative; flex: none; }
     .nav-mas-lista { position: absolute; top: 48px; left: 0; width: 220px; max-height: min(420px, calc(100vh - 72px)); overflow: auto; padding: 8px; background: var(--fondo-elevado, #ffffff); border: 1px solid var(--linea, #e2e2df); border-radius: 8px; box-shadow: var(--sombra-modal, 0 12px 32px rgba(24, 24, 23, .18)); }
     .nav-mas.a-la-izquierda .nav-mas-lista { left: auto; right: 0; }
     .nav-mas-lista a { display: flex; align-items: center; min-height: 40px; padding: 0 12px; border-radius: 4px; font-size: 14px; color: var(--tinta, #181817); text-decoration: none; }
     .nav-mas-lista a:hover { background: var(--fondo-hundido, #f5f5f3); }
     .nav-mas-lista p { margin: 0; padding: 8px 12px; font-size: 13px; color: var(--tinta-suave, #62625e); }
     .navbar-pestanas a:focus-visible, .navbar-pestanas button:focus-visible { outline: 2px solid var(--foco, #181817); outline-offset: -2px; }
-
-    .nav-liston { flex: 1 1 0; min-width: 0; height: 46px; align-self: center; margin-left: 12px; overflow: hidden; visibility: hidden; }
-    .nav-liston.visible { visibility: visible; }
-    .nav-liston iframe { display: block; width: 100%; height: 46px; border: 0; }
 
     /* Reloj de las tres ciudades: en pantallas anchas termina donde termina el contenido; en angostas es una franja sobre las pestañas */
     .nav-reloj { flex: none; display: flex; gap: 24px; align-self: center; margin-left: auto; padding-left: 16px; white-space: nowrap; font-variant-numeric: tabular-nums; }
