@@ -318,7 +318,7 @@
                 datos(collection(db, 'pagos_mensuales_conceptos')),
                 datos(query(collection(db, 'pagos_mensuales'), where('anio', '==', anio))),
                 recibosPorVencer(db),
-                // Copia del calendario de Google «Fechas LFdC» (functions/); si no se puede leer, Inicio se muestra sin ella
+                // Copia del calendario de Google «Panel LFdC» (functions/); si no se puede leer, Inicio se muestra sin ella
                 datos(collection(db, 'calendario_google')).catch(err => { console.warn('Sin fechas de Google en el calendario:', err.code || err); return []; })
             ]);
             if (location.hash.length > 1) return;   // mientras cargaba se abrió Directorio o Locales
