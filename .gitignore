@@ -6,6 +6,7 @@ node_modules/
 # Variables de entorno / secretos
 .env
 .env.local
+.env.*
 
 # Sistema operativo / editor
 .DS_Store
