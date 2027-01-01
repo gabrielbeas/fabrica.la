@@ -65,7 +65,8 @@
     <div class="main" id="app"><div class="cargando">Cargando...</div></div>
 
     <script type="module">
-        import { crearNavbar } from '../../../js/navbar.js?v=20261230-6';
+        import { crearNavbar } from '../../../js/navbar.js?v=20270101-1';
+        import { fecha as fechaCorta } from '../../../js/fechas.js?v=20270101-1';
         import { isAuthenticated, esAdmin, db, basePath } from '../../../js/auth.js?v=20261228-1';
         import { ESTADOS, dinero, esc, r2, totalesFactura, calcGBD, cargarConfigGeneral, contratoEnMes, rentaDelMes } from '../../../js/facturacion.js?v=20261230-1';
         import { lineasHTML, activarLineas, quitarGlobo } from '../../../js/grafica-lineas.js?v=20270101-1';
@@ -341,7 +342,6 @@
 
         // ---------- Hoy (no cambia con el año) ----------
         const diasHasta = f => Math.round((new Date(f + 'T00:00:00') - new Date(hoyISO + 'T00:00:00')) / 86400000);
-        const fechaCorta = f => `${+f.slice(8)} ${MESES[+f.slice(5, 7) - 1]} ${f.slice(0, 4)}`;
         const esFecha = f => /^\d{4}-\d{2}-\d{2}$/.test(f || '');
 
         function seccionHoy() {

@@ -69,11 +69,12 @@
     <div class="main" id="app"><p class="vacio">Cargando...</p></div>
 
     <script type="module">
-        import { crearNavbar } from '../../../js/navbar.js?v=20261230-6';
+        import { crearNavbar } from '../../../js/navbar.js?v=20270101-1';
+        import { fecha as fechaCorta } from '../../../js/fechas.js?v=20270101-1';
         import '../../../js/dinero-input.js?v=20261028-1';
         import { isAuthenticated, esAdmin, getCurrentUser, db } from '../../../js/auth.js?v=20261228-1';
         import { cuentaDeposito, BASES_DEPOSITO } from '../../../js/depositos.js?v=20261112-1';
-        import { requerimientoDeposito, emailRequerimientoDeposito, otrosPorCobrar, MOTIVOS_REQUERIMIENTO, motivoDe } from '../../../js/requerimiento-deposito.js?v=20261230-1';
+        import { requerimientoDeposito, emailRequerimientoDeposito, otrosPorCobrar, MOTIVOS_REQUERIMIENTO, motivoDe } from '../../../js/requerimiento-deposito.js?v=20270101-1';
         import { reciboDeposito, emailReciboDeposito } from '../../../js/recibo-deposito.js?v=20261230-1';
         import { collection, doc, getDoc, updateDoc, addDoc, serverTimestamp } from 'https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js';
 
@@ -83,8 +84,6 @@
         const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
         const r2 = n => (x => (x < 0 ? -1 : 1) * Math.round(Number((Math.abs(x) * 100).toPrecision(13))) / 100 + 0)(Number(n) || 0);
         const dinero = n => (r2(n) < 0 ? '-$' : '$') + Math.abs(r2(n)).toLocaleString('es-MX', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-        const MESES_C = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
-        const fechaCorta = f => /^\d{4}-\d{2}-\d{2}$/.test(f || '') ? `${+f.slice(8, 10)} ${MESES_C[+f.slice(5, 7) - 1]} ${f.slice(0, 4)}` : (f || '-');
         const iso = d => new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
         const TIPOS = { directo: 'Directo', asignado: 'Asignado', compartido: 'Compartido (no suma)' };
 
@@ -231,7 +230,7 @@
                 const nuevo = { fecha, monto: r2(monto), tipo, banco, pago, nota, locales: (c.locales || []).join(', ') };
                 btn.disabled = true;
                 try {
-                    await guardar({ historialDepositos: [...(c.historialDepositos || []), nuevo] }, { pagoDeposito: [null, `${fecha} ${dinero(monto)} ${tipo}`] });
+                    await guardar({ historialDepositos: [...(c.historialDepositos || []), nuevo] }, { pagoDeposito: [null, `${fechaCorta(fecha)} ${dinero(monto)} ${tipo}`] });
                     render('<span class="ok">Pago registrado.</span>');
                 } catch (err) { console.error(err); msg.className = 'msg err'; msg.textContent = 'No se pudo guardar: ' + err.message; btn.disabled = false; }
             });

@@ -21,6 +21,10 @@ const CSS = `
 .sf-nav { display: flex; gap: 2px; }
 .sf-nav button { width: 30px; height: 30px; border: 0; background: transparent; border-radius: 8px; font-size: 16px; cursor: pointer; color: var(--accion, #181817); }
 .sf-nav button:hover { background: #ededea; }
+.sf-escribir { width: 100%; box-sizing: border-box; font: inherit; font-size: 14px; padding: 7px 10px; margin-bottom: 8px; border: 1px solid var(--borde-control, #8c8c88); border-radius: 6px; background: #fff; color: inherit; font-variant-numeric: tabular-nums; }
+.sf-escribir:focus { outline: none; border-color: var(--accion, #181817); }
+.sf-escribir.sf-mal { border-color: var(--peligro, #b3261e); }
+@media (max-width: 820px) { .sf-escribir { font-size: 16px; } }
 .sf-rejilla { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; text-align: center; }
 .sf-rejilla .sf-dsem { font-size: 12px; color: #62625e; padding: 4px 0; }
 .sf-rejilla button { height: 34px; border: 0; background: transparent; border-radius: 8px; font: inherit; font-size: 14px; cursor: pointer; color: inherit; }
@@ -31,6 +35,13 @@ const CSS = `
 .sf-pie { display: flex; justify-content: space-between; margin-top: 8px; border-top: 1px solid #e2e2df; padding-top: 8px; }
 .sf-pie button { border: 0; background: transparent; font: inherit; font-size: 14px; font-weight: 500; color: var(--accion, #181817); cursor: pointer; padding: 6px 10px; border-radius: 8px; }
 .sf-pie button:hover { background: #ededea; }`;
+
+// «01/06/2024», «1/6/24» o «1-6-2024» → AAAA-MM-DD ('' si no es una fecha)
+const aISO = t => {
+    const m = /^\s*(\d{1,2})[\/.\- ](\d{1,2})[\/.\- ](\d{2}|\d{4})\s*$/.exec(t); if (!m) return '';
+    const a = m[3].length === 2 ? 2000 + +m[3] : +m[3], f = new Date(a, +m[2] - 1, +m[1]);
+    return f.getFullYear() === a && f.getMonth() === +m[2] - 1 && f.getDate() === +m[1] ? iso(a, +m[2], +m[1]) : '';
+};
 
 let abierto = null;   // cierre del calendario abierto (solo hay uno a la vez)
 
@@ -48,6 +59,10 @@ export function selectorFecha(input) {
     boton.append(texto, flecha);
     caja.append(boton);
     input.insertAdjacentElement('afterend', caja);
+    // Misma letra y medidas que los demás campos de la ventana
+    const est = getComputedStyle(input);
+    ['fontSize', 'padding', 'borderRadius'].forEach(k => { if (est[k]) boton.style[k] = est[k]; });
+    if (est.boxSizing === 'border-box' && parseFloat(est.height) > 20) boton.style.minHeight = est.height;
     input.style.display = 'none';
 
     const valor = () => propiedad.get.call(input) || '';
@@ -86,6 +101,7 @@ export function selectorFecha(input) {
             cal.innerHTML = `<div class="sf-cab"><strong>${MESES_LARGO[mes]} ${anio}</strong><div class="sf-nav">
                 <button type="button" data-n="-12" title="Año anterior">«</button><button type="button" data-n="-1" title="Mes anterior">‹</button>
                 <button type="button" data-n="1" title="Mes siguiente">›</button><button type="button" data-n="12" title="Año siguiente">»</button></div></div>
+                <input class="sf-escribir" type="text" inputmode="numeric" autocomplete="off" placeholder="dd/mm/aaaa" aria-label="Escribir la fecha (dd/mm/aaaa)" value="${sel.split('-').reverse().join('/')}">
                 <div class="sf-rejilla">${DIAS_CORTO.map(d => `<span class="sf-dsem">${d}</span>`).join('')}${celdas}</div>
                 <div class="sf-pie"><button type="button" data-hoy>Hoy</button><button type="button" data-borrar>Borrar</button></div>`;
         };
@@ -96,6 +112,13 @@ export function selectorFecha(input) {
             if (b.hasAttribute('data-hoy')) { poner(hoyISO()); cerrar(); return; }
             if (b.hasAttribute('data-borrar')) { poner(''); cerrar(); }
         });
+        cal.addEventListener('input', e => e.target.classList.remove('sf-mal'));
+        cal.addEventListener('keydown', e => {
+            if (e.key !== 'Enter' || !e.target.classList.contains('sf-escribir')) return;
+            e.preventDefault(); e.stopPropagation();
+            const f = aISO(e.target.value);
+            if (f) { poner(f); cerrar(); boton.focus(); } else e.target.classList.add('sf-mal');
+        });
         dibujar();
 
         // Posición: debajo del botón, o arriba si no cabe
@@ -105,6 +128,7 @@ export function selectorFecha(input) {
         document.addEventListener('mousedown', fuera, true); document.addEventListener('keydown', tecla, true);
         window.addEventListener('resize', cerrar); window.addEventListener('scroll', alDesplazar, true);
     }
+    input.addEventListener('click', e => { if (e.target === input) boton.focus(); });   // clic en la etiqueta del campo
     boton.addEventListener('click', () => { if (abierto) abierto(); else abrir(); });
 
     // Si el código de la página asigna input.value, el botón se actualiza

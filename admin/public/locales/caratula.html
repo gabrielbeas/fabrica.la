@@ -131,7 +131,7 @@
     <div class="main" id="app"><p style="color:var(--tinta-tenue)">Cargando...</p></div>
 
     <script type="module">
-        import { crearNavbar } from '../../../js/navbar.js?v=20261230-6';
+        import { crearNavbar } from '../../../js/navbar.js?v=20270101-1';
         import { CSS_CABECERA, cabeceraExport, nombreArchivo } from '../../../js/export-cabecera.js?v=20261230-1';
         { const stCab = document.createElement('style'); stCab.textContent = CSS_CABECERA; document.head.appendChild(stCab); }   // encabezado único de los exports
         import '../../../js/dinero-input.js?v=20261028-1';
@@ -140,9 +140,9 @@
         import { actualizarRentaEnFactura, mesTxt, imprimirHojas, LOGO_URL } from '../../../js/facturacion.js?v=20261230-1';
         import { telefonoWhatsApp } from '../../../js/whatsapp.js?v=20261104-1';
         import { cuentaDeposito, BASES_DEPOSITO } from '../../../js/depositos.js?v=20261112-1';
-        import { requerimientoDeposito } from '../../../js/requerimiento-deposito.js?v=20261230-1';
+        import { requerimientoDeposito } from '../../../js/requerimiento-deposito.js?v=20270101-1';
         import { reciboDeposito } from '../../../js/recibo-deposito.js?v=20261230-1';
-        import { exportarReporteContrato } from '../../../js/reporte-contrato.js?v=20261230-2';
+        import { exportarReporteContrato } from '../../../js/reporte-contrato.js?v=20270101-1';
         import { alertasContrato, cuandoTxt, diasHasta, nivelDe, COLOR_NIVEL, COLOR_OTRA, TEXTO_NIVEL, VENTANA_DIAS, VENTANA_INCREMENTO_DIAS } from '../../../js/alertas-contrato.js?v=20261230-1';
 
         const app = document.getElementById('app');
@@ -609,7 +609,7 @@
                 if (esPagada(f)) { out.pagadas.push(f.mes); return; }
                 const nuevo = actualizarRentaEnFactura(f, contrato);
                 if (JSON.stringify(nuevo.conceptos) === JSON.stringify(f.conceptos || [])) return;
-                batch.update(doc(db, 'facturas', f.id), { ...nuevo, actualizadoPor: user.email, actualizadoEn: serverTimestamp(), notaRenta: `Renta actualizada por incremento desde ${desde}` });
+                batch.update(doc(db, 'facturas', f.id), { ...nuevo, actualizadoPor: user.email, actualizadoEn: serverTimestamp(), notaRenta: `Renta actualizada por incremento desde ${desde.split('-').reverse().join('/')}` });
                 out.actualizadas.push(f.mes);
             });
             if (out.actualizadas.length) await batch.commit();

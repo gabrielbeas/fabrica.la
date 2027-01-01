@@ -141,14 +141,15 @@
     <div class="main" id="zonaReporte"></div>
 
     <script type="module">
-        import { crearNavbar } from '../../../js/navbar.js?v=20261230-6';
+        import { crearNavbar } from '../../../js/navbar.js?v=20270101-1';
+        import { fecha as fechaCorta } from '../../../js/fechas.js?v=20270101-1';
         import { recibosPorVencer } from '../../../js/recibos-calendario.js?v=20261230-2';
         import { isAuthenticated, esAdmin, getCurrentUser, db } from '../../../js/auth.js?v=20261228-1';
         import { collection, getDocs, getDoc, addDoc, updateDoc, deleteDoc, doc, serverTimestamp } from 'https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js';
         import { FERIADOS } from '../../../js/feriados.js?v=20261104-1';
         import { personaDeVacacion, diasDeVacacion } from '../../../js/vacaciones.js?v=20261214-1';
-        import { exportarReporteCalendario, verReporteCalendario } from '../../../js/reporte-calendario.js?v=20261230-1';
-        import { activarSelectoresFecha } from '../../../js/selector-fecha.js?v=20261230-1';
+        import { exportarReporteCalendario, verReporteCalendario } from '../../../js/reporte-calendario.js?v=20270101-1';
+        import { activarSelectoresFecha } from '../../../js/selector-fecha.js?v=20270101-1';
 
         const app = document.getElementById('app');
         let diaLimitePago = 10; // Configuración → facturacion_config/general
@@ -160,7 +161,6 @@
         const sumarDias = (f, n) => { const d = deISO(f); d.setDate(d.getDate() + n); return iso(d); };
         const hoy = iso(new Date());
         const fechaLarga = f => { const d = deISO(f); return `${DIAS[d.getDay()]} ${d.getDate()} de ${MESES[d.getMonth()]} de ${d.getFullYear()}`; };
-        const fechaCorta = f => { const d = deISO(f); return `${d.getDate()} ${MESES[d.getMonth()].slice(0, 3)}`; };
 
         // ---------- Tipos de evento ----------
         // auto: lo genera el panel; manual: lo captura alguien; soloAdmin: el operario no lo ve

@@ -4,6 +4,7 @@
 import { db } from './auth.js?v=20261228-1';
 import { collection, getDocs, query, where } from 'https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js';
 import { cuentaDeposito, BASES_DEPOSITO } from './depositos.js?v=20261112-1';
+import { fecha as fechaDMA, fechasEnTexto } from './fechas.js?v=20270101-1';
 import { LOGO_URL } from './facturacion.js?v=20261230-1';
 import { CSS_CABECERA, cabeceraExport, nombreArchivo, cssDoc, MARGEN_VERTICAL } from './export-cabecera.js?v=20261230-1';
 
@@ -11,13 +12,7 @@ const MESES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'o
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const dinero = n => typeof n === 'number' && Number.isFinite(n) ? (n <= -0.005 ? '-$' : '$') + Math.abs(n).toLocaleString('es-MX', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '';
 const numero = (n, d = 3) => typeof n === 'number' && Number.isFinite(n) ? n.toLocaleString('es-MX', { minimumFractionDigits: d, maximumFractionDigits: d }) : '';
-const fecha = f => {
-  if (!f) return '';
-  if (typeof f.toDate === 'function') f = f.toDate();
-  if (f instanceof Date) return `${f.getDate()} ${MESES[f.getMonth()]} ${f.getFullYear()}`;
-  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(f);
-  return m ? `${+m[3]} ${MESES[+m[2] - 1]} ${m[1]}` : String(f);
-};
+const fecha = f => fechaDMA(f, '');
 const mesTxt = ym => { const m = /^(\d{4})-(\d{2})$/.exec(ym || ''); return m ? `${MESES[+m[2] - 1]} ${m[1]}` : (ym || ''); };
 const ESTADOS = { pendiente: 'Pendiente', pagado: 'Pagado', pago_tarde: 'Pago tarde', en_proceso: 'En proceso', gracia: 'Mes de gracia' };
 
@@ -156,7 +151,7 @@ export async function exportarReporteContrato(c, boton, opc = {}) {
     ]));
 
     const cambios = seccion('Historial de cambios del contrato', tabla([{ t: 'Fecha' }, { t: 'Usuario' }, { t: 'Cambio' }],
-      historial.map(h => [fecha(h.en), esc(h.por || h.registradoPor || ''), esc(h.nota || Object.keys(h.despues || {}).join(', '))])));
+      historial.map(h => [fecha(h.en), esc(h.por || h.registradoPor || ''), esc(h.nota ? fechasEnTexto(h.nota) : Object.keys(h.despues || {}).join(', '))])));
 
     const cont = document.getElementById('hoja-reporte') || Object.assign(document.createElement('div'), { id: 'hoja-reporte' });
     if (!cont.isConnected) document.body.appendChild(cont);

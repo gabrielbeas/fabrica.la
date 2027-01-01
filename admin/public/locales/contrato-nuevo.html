@@ -86,14 +86,14 @@
     <div id="hoja"></div>
 
     <script type="module">
-        import { crearNavbar } from '../../../js/navbar.js?v=20261230-6';
+        import { crearNavbar } from '../../../js/navbar.js?v=20270101-1';
         import '../../../js/dinero-input.js?v=20261028-1';
-        import { fechaLarga, activarSelectoresFecha } from '../../../js/selector-fecha.js?v=20261230-1';
+        import { fechaLarga, activarSelectoresFecha } from '../../../js/selector-fecha.js?v=20270101-1';
         import { isAuthenticated, esAdmin, getCurrentUser, db } from '../../../js/auth.js?v=20261228-1';
         import { normalizarCorreos, correoValido } from '../../../js/facturacion.js?v=20261230-1';
         import { resumenDocumentos, datosDeContrato, depositoDeRenovacion } from '../../../js/nuevos-contratos.js?v=20261214-7';
         import { CSS_CABECERA, cabeceraExport, nombreArchivo } from '../../../js/export-cabecera.js?v=20261230-1';
-        import { pdfPropuesta, explicacionIncremento } from '../../../js/propuesta-pdf.js?v=20261230-1';
+        import { pdfPropuesta, explicacionIncremento } from '../../../js/propuesta-pdf.js?v=20270101-1';
         import { doc, getDoc, getDocs, setDoc, writeBatch, collection, query, where, serverTimestamp } from 'https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js';
 
         const app = document.getElementById('app');

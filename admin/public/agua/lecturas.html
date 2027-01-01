@@ -125,7 +125,8 @@
     <div class="main" id="app"><div class="cargando">Cargando lecturas...</div></div>
 
     <script type="module">
-        import { crearNavbar } from '../../../js/navbar.js?v=20261230-6';
+        import { crearNavbar } from '../../../js/navbar.js?v=20270101-1';
+        import { fecha as fechaCorta } from '../../../js/fechas.js?v=20270101-1';
         import '../../../js/dinero-input.js?v=20261028-1';
         import { getCurrentUser, isAuthenticated, esAdmin, db, auth } from '../../../js/auth.js?v=20261228-1';
         import { CSS_CABECERA, cabeceraExport, nombreArchivo, cssDoc, MARGEN_VERTICAL } from '../../../js/export-cabecera.js?v=20261230-1';
@@ -330,7 +331,7 @@
                     <tr id="fila-${m.id}" class="${existente ? 'capturado' : ''}">
                         <td class="tubo">${escape(m.tubo)}</td>
                         <td>${escape(m.empresa)}${existente ? '<span class="etiqueta">Capturada</span>' : ''}${existente && esAdmin() ? `<button class="btn-borrar" data-borrar="${existente.id}">Eliminar</button>` : ''}</td>
-                        <td class="num">${ant ? fmt(ant.lectura) : '-'}<span class="fecha-ant">${ant ? ant.fecha : 'sin lecturas previas'}</span></td>
+                        <td class="num">${ant ? fmt(ant.lectura) : '-'}<span class="fecha-ant">${ant ? fechaCorta(ant.fecha) : 'sin lecturas previas'}</span></td>
                         <td class="num"><input type="number" step="0.001" min="0" inputmode="decimal"
                             data-tubo="${m.id}" value="${existente && typeof existente.lectura === 'number' ? existente.lectura : ''}" placeholder="0.000"
                             ${bloqueada ? 'disabled class="bloqueada" title="Solo el administrador puede corregir esta lectura"' : ''}>${bloqueada ? '<span class="nota-bloq">Solo el admin la corrige</span>' : ''}</td>
@@ -358,7 +359,7 @@
         let calMes = null; // 'YYYY-MM' que se está viendo
         function iniciarCalendario() {
             const inp = document.getElementById('fecha'), btn = document.getElementById('fechaBtn'), cal = document.getElementById('cal');
-            const pintarBoton = () => { const [y, m, d] = inp.value.split('-'); btn.textContent = `${+d} ${MESES_LARGOS[+m - 1]} ${y}`; };
+            const pintarBoton = () => { const [y, m, d] = inp.value.split('-'); btn.textContent = `${+d} de ${MESES_LARGOS[+m - 1]} de ${y}`; };
             pintarBoton();
             btn.addEventListener('click', () => {
                 if (!cal.hidden) { cal.hidden = true; return; }
@@ -410,7 +411,6 @@
 
         // ---------- Histórico por tubo (clic en cualquier fila) ----------
         const MESES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
-        const fechaCorta = f => f ? f.split('-').reverse().join('/') : '-';
         const periodoTxt = p => { if (!/^\d{4}-\d{2}$/.test(p || '')) return '-'; const [y, m] = p.split('-'); return `${MESES[+m - 1]} ${y}`; };
 
         function verHistorico(m) {
@@ -633,7 +633,7 @@
             if (eliminando) return; // evita doble clic
             const l = lecturas.find(x => x.id === id);
             if (!l) return;
-            if (!confirm(`¿Eliminar la lectura del tubo ${l.tubo} del ${l.fecha} (${fmt(l.lectura)} m³)?\n\nNo se puede deshacer.`)) return;
+            if (!confirm(`¿Eliminar la lectura del tubo ${l.tubo} del ${fechaCorta(l.fecha)} (${fmt(l.lectura)} m³)?\n\nNo se puede deshacer.`)) return;
             eliminando = true;
             document.querySelectorAll('[data-borrar]').forEach(b => b.disabled = true);
             try {
@@ -645,7 +645,7 @@
                 }]);
                 await cargarDatos();
                 dibujarFilas();
-                mensaje(`Lectura del tubo ${l.tubo} del ${l.fecha} eliminada.`, 'ok');
+                mensaje(`Lectura del tubo ${l.tubo} del ${fechaCorta(l.fecha)} eliminada.`, 'ok');
             } catch (err) {
                 mensaje('No se pudo eliminar: ' + err.message, 'err');
                 document.querySelectorAll('[data-borrar]').forEach(b => b.disabled = false);
@@ -708,7 +708,7 @@
 
         async function aplicarCosto(distintas, costo) {
             const fecha = document.getElementById('fecha').value;
-            if (!confirm(`Se cambiará el costo a ${dinero(costo)} por m³ en ${distintas.length} lectura(s) del ${fecha} y se recalculará su importe.\n\nLas facturas ya generadas no cambian hasta que corras "Actualizar agua y periodos" en Facturación. ¿Continuar?`)) return;
+            if (!confirm(`Se cambiará el costo a ${dinero(costo)} por m³ en ${distintas.length} lectura(s) del ${fechaCorta(fecha)} y se recalculará su importe.\n\nLas facturas ya generadas no cambian hasta que corras "Actualizar agua y periodos" en Facturación. ¿Continuar?`)) return;
             const user = getCurrentUser();
             try {
                 const batch = writeBatch(db);
@@ -792,7 +792,7 @@
             }
             const sobrescribe = capturas.filter(r => lecturaEnFecha(r.tubo, fecha));
             if (sobrescribe.length) {
-                if (!confirm(`Ya hay lecturas del ${fecha} para: ${sobrescribe.map(r => 'tubo ' + r.tubo).join(', ')}.\n\n¿Reemplazarlas?`)) return;
+                if (!confirm(`Ya hay lecturas del ${fechaCorta(fecha)} para: ${sobrescribe.map(r => 'tubo ' + r.tubo).join(', ')}.\n\n¿Reemplazarlas?`)) return;
             }
 
             const btn = document.getElementById('guardar');
@@ -843,9 +843,9 @@
                 await cargarDatos();
                 dibujarFilas();
                 if (hist.ok) {
-                    mensaje(`Se guardaron ${capturas.length} lecturas del ${fecha}.`, 'ok');
+                    mensaje(`Se guardaron ${capturas.length} lecturas del ${fechaCorta(fecha)}.`, 'ok');
                 } else {
-                    mensaje(`Se guardaron ${capturas.length} lecturas del ${fecha}, pero no se registraron en el historial de Sheets (${hist.error}).`, 'err');
+                    mensaje(`Se guardaron ${capturas.length} lecturas del ${fechaCorta(fecha)}, pero no se registraron en el historial de Sheets (${hist.error}).`, 'err');
                 }
             } catch (err) {
                 console.error(err);

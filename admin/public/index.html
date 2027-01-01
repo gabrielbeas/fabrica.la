@@ -115,7 +115,7 @@
         .ini-fila span { display: block; font-size: 13px; line-height: 18px; color: var(--tinta-suave); }
         .ini-fila .lf-btn { flex: none; width: 140px; padding: 0 8px; justify-content: center; text-decoration: none; }   /* todos del mismo ancho */
         .ini-dia { display: flex; gap: 16px; padding: 12px 0; border-bottom: 1px solid var(--linea); }
-        .ini-dia .lf-num { flex: none; width: 64px; font-size: 14px; color: var(--tinta-suave); }
+        .ini-dia .lf-num { flex: none; width: 84px; font-size: 14px; color: var(--tinta-suave); }
         /* Calendario del mes: mismo aspecto que la sección Calendario */
         .cal { margin: 28px 0 40px; }
         .cal-nav { display: flex; gap: 8px; }
@@ -187,7 +187,8 @@
     <div class="main" id="app"><div class="cargando">Cargando...</div></div>
 
     <script type="module">
-        import { crearNavbar } from '../../js/navbar.js?v=20261230-6';
+        import { crearNavbar } from '../../js/navbar.js?v=20270101-1';
+        import { fecha as fechaTxt } from '../../js/fechas.js?v=20270101-1';
         import { recibosPorVencer } from '../../js/recibos-calendario.js?v=20261230-2';
         import '../../js/dinero-input.js?v=20261028-1';
         import { getCurrentUser, isAuthenticated, esAdmin, db, basePath } from '../../js/auth.js?v=20261228-1';
@@ -468,7 +469,6 @@
             };
             dibujar(hoy.slice(0, 7));
         }
-        const fechaTxt = f => { const [y, m, d] = f.split('-').map(Number); return `${d} ${MESES[m - 1].slice(0, 3)}${y === new Date().getFullYear() || f > hoyISO() ? '' : ' ' + y}`; };
         const conHora = e => (e.hora ? e.hora + ' · ' : '') + e.titulo;   // fechas de Google con hora
         const sumarDias = (f, n) => { const [y, m, d] = f.split('-').map(Number); return new Date(Date.UTC(y, m - 1, d + n)).toISOString().slice(0, 10); };
 

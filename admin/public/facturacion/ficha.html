@@ -74,7 +74,8 @@
 
     <script type="module">
         import { selectorMes } from '../../../js/selector-mes.js?v=20261230-1';
-        import { crearNavbar } from '../../../js/navbar.js?v=20261230-6';
+        import { crearNavbar } from '../../../js/navbar.js?v=20270101-1';
+        import { fecha as fechaCorta, fechasEnTexto } from '../../../js/fechas.js?v=20270101-1';
         import { nombreArchivo } from '../../../js/export-cabecera.js?v=20261230-1';
         import '../../../js/dinero-input.js?v=20261028-1';
         import { isAuthenticated, esAdmin, getCurrentUser, db } from '../../../js/auth.js?v=20261228-1';
@@ -164,7 +165,7 @@
                         <dt>Concepto</dt><dd>${esc(cfg.conceptoRenta || 'RENTA')}</dd>
                         <dt>Basura</dt><dd>${cfg.basura ? 'Sí' : 'No'}</dd>
                         <dt>Agua</dt><dd>${tubosTxt ? 'Tubo ' + esc(tubosTxt) : 'No'}</dd>
-                        <dt>Fin contrato</dt><dd>${esc(contrato.fin || '-')}</dd>
+                        <dt>Fin contrato</dt><dd>${esc(fechaCorta(contrato.fin))}</dd>
                         ${cfg.notas ? `<dt>Notas</dt><dd style="white-space:pre-wrap">${esc(cfg.notas)}</dd>` : ''}
                     </dl>`;
                 document.getElementById('editDatos').addEventListener('click', () => renderDatos(true));
@@ -263,7 +264,7 @@
             }
             borrador = JSON.parse(JSON.stringify(factura));
             el.innerHTML = `
-                ${(factura.avisos || []).length ? `<div class="avisos">${factura.avisos.map(a => 'Aviso: ' + esc(a)).join('<br>')}</div>` : ''}
+                ${(factura.avisos || []).length ? `<div class="avisos">${factura.avisos.map(a => 'Aviso: ' + esc(fechasEnTexto(a))).join('<br>')}</div>` : ''}
                 <table class="tabla-movil">
                     <thead><tr><th>Concepto</th><th class="num">Subtotal</th><th class="num">IVA</th><th class="num">Total</th><th></th></tr></thead>
                     <tbody id="filas"></tbody>
@@ -306,7 +307,7 @@
                     : `<strong>${esc(c.concepto)}</strong>`;
                 const detalle = [
                     c.periodo ? `Periodo: ${mesTxt(c.periodo)}` : '',
-                    c.lecturas ? esc(c.lecturas) : ''
+                    c.lecturas ? esc(fechasEnTexto(c.lecturas)) : ''
                 ].filter(Boolean).join(' · ');
                 const extraDesc = c.tipo === 'extraordinario' || /EXTRAORDINARIO/.test(c.concepto)
                     ? `<input type="text" data-desc="${i}" placeholder="Descripción (opcional)" value="${esc(c.descripcion || '')}" style="margin-top:4px">` : '';

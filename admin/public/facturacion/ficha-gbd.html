@@ -63,7 +63,8 @@
     <div class="main" id="app"><p style="color:var(--tinta-tenue)">Cargando...</p></div>
 
     <script type="module">
-        import { crearNavbar } from '../../../js/navbar.js?v=20261230-6';
+        import { crearNavbar } from '../../../js/navbar.js?v=20270101-1';
+        import { fecha as fechaCorta } from '../../../js/fechas.js?v=20270101-1';
         import { lineasHTML, activarLineas } from '../../../js/grafica-lineas.js?v=20270101-1';
         import '../../../js/dinero-input.js?v=20261028-1';
         import { isAuthenticated, esAdmin, getCurrentUser, db } from '../../../js/auth.js?v=20261228-1';
@@ -169,7 +170,7 @@
                         <div><div class="k">Enviar CFDI a</div>${(f.correos || []).map(x => `<div><a href="mailto:${esc(x)}">${esc(x)}</a></div>`).join('') || '-'}</div>
                         <div><div class="k">Estado de pago</div>
                             <select class="estado ${ESTADOS[f.estadoPago]?.clase || ''}" id="estado">${opcionesEstado(f.estadoPago).map(([k, v]) => `<option value="${k}" ${k === f.estadoPago ? 'selected' : ''}>${v.txt}</option>`).join('')}</select>
-                            ${f.fechaPago ? `<div class="nota" style="margin-top:6px">Fecha de pago: ${esc(f.fechaPago)}</div>` : ''}
+                            ${f.fechaPago ? `<div class="nota" style="margin-top:6px">Fecha de pago: ${esc(fechaCorta(f.fechaPago))}</div>` : ''}
                             ${f.notas ? `<div class="k" style="margin-top:12px">Notas</div><div style="white-space:pre-wrap">${esc(f.notas)}</div>` : ''}</div>
                     </div>
                     <div class="acciones"><button class="btn" id="editar">Editar factura</button></div>
@@ -190,7 +191,6 @@
 
         // ---------- Historial de pagos recibidos (colección pagos_gbd, importados del banco) ----------
         const MESES_C = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
-        const fechaCorta = iso => { const [y, m, d] = iso.split('-'); return `${+d} ${MESES_C[+m - 1].toLowerCase()} ${y}`; };
         const mesSig = k => { let [y, m] = k.split('-').map(Number); m++; if (m > 12) { m = 1; y++; } return `${y}-${String(m).padStart(2, '0')}`; };
         const SERIE_PAGOS = [{ nombre: 'Recibido', color: '#181817' }];
         let puntosPagos = [];

@@ -94,7 +94,8 @@
     <div class="main" id="app"><div class="cargando">Cargando...</div></div>
 
     <script type="module">
-        import { crearNavbar } from '../../../js/navbar.js?v=20261230-6';
+        import { crearNavbar } from '../../../js/navbar.js?v=20270101-1';
+        import { fechaHora, fechasEnTexto } from '../../../js/fechas.js?v=20270101-1';
         import '../../../js/dinero-input.js?v=20261028-1';
         import { isAuthenticated, esAdmin, getCurrentUser, db, auth } from '../../../js/auth.js?v=20261228-1';
         import { collection, getDocs, getDoc, doc, setDoc, updateDoc, arrayUnion, serverTimestamp } from 'https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js';
@@ -324,7 +325,7 @@
                 </div>
 
                 ${historial.length ? `<div class="panel"><h2>Últimos cambios</h2><div class="hist">
-                    ${historial.map(h => `<div>${esc(h.texto)} <span class="gris">· ${esc(h.por || '')} · ${esc(h.en ? new Date(h.en).toLocaleString('es-MX', { dateStyle: 'medium', timeStyle: 'short' }) : '')}</span></div>`).join('')}
+                    ${historial.map(h => `<div>${esc(fechasEnTexto(h.texto))} <span class="gris">· ${esc(h.por || '')} · ${esc(fechaHora(h.en))}</span></div>`).join('')}
                 </div></div>` : ''}`;
 
             const num = id => parseFloat(document.getElementById(id).value);

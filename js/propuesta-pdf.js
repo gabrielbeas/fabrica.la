@@ -1,5 +1,5 @@
 // Carta-propuesta de un proceso de Nuevos contratos (formulario único de locales/contrato-nuevo.html).
-import { fechaLarga } from './selector-fecha.js?v=20261230-1';
+import { fechaLarga } from './selector-fecha.js?v=20270101-1';
 import { CSS_CABECERA, cabeceraExport, nombreArchivo } from './export-cabecera.js?v=20261230-1';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));

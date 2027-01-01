@@ -277,11 +277,12 @@
     <div class="main" id="app"><div style="color:var(--tinta-suave);padding:40px 0;text-align:center">Cargando...</div></div>
 
     <script type="module">
-        import { crearNavbar } from '../../../js/navbar.js?v=20261230-6';
+        import { crearNavbar } from '../../../js/navbar.js?v=20270101-1';
+        import { fecha as fechaCorta } from '../../../js/fechas.js?v=20270101-1';
         import { CSS_CABECERA, cabeceraExport, nombreArchivo, cssDoc, MARGEN_VERTICAL, MARGEN_HORIZONTAL } from '../../../js/export-cabecera.js?v=20261230-1';
         import { lineasHTML, activarLineas, quitarGlobo } from '../../../js/grafica-lineas.js?v=20270101-1';
         import '../../../js/dinero-input.js?v=20261028-1';
-        import { selectorFecha } from '../../../js/selector-fecha.js?v=20261230-1';
+        import { selectorFecha } from '../../../js/selector-fecha.js?v=20270101-1';
         import { isAuthenticated, esAdmin, getCurrentUser, db, basePath } from '../../../js/auth.js?v=20261228-1';
         import { collection, getDocs, doc, getDoc, writeBatch, serverTimestamp } from 'https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js';
         import { cuentaDeposito } from '../../../js/depositos.js?v=20261112-1';
@@ -585,7 +586,6 @@
             const mqMovil = window.matchMedia('(max-width: 700px)');
             const esMovil = () => mqMovil.matches;
             mqMovil.addEventListener('change', () => { if (st.vista === 'movimientos' || st.vista === 'dashboard') pintar(); });
-            const fechaCorta = f => +f.slice(8) + ' ' + MESES[+f.slice(5, 7) - 1].slice(0, 3) + ' ' + f.slice(0, 4);
             function pintarMovil() {
                 const cuentaAct = CUENTAS.find(c => c.id === st.cuenta);
                 const lista = orden(filtrados());
@@ -705,7 +705,7 @@
                         + (cerrado ? '' : g.movs.map(m => `<tr class="mov ${st.sel.has(m.id) ? 'sel' : ''} ${m.excluido ? 'excl' : ''}" data-id="${m.id}">
                             <td><input type="checkbox" class="chk" ${st.sel.has(m.id) ? 'checked' : ''} aria-label="Seleccionar"></td>
                             <td class="numm">${nums[m.id]}</td>
-                            <td class="nw">${+m.fecha.slice(8)} de ${MESES[+m.fecha.slice(5, 7) - 1]}</td>
+                            <td class="nw">${fechaCorta(m.fecha)}</td>
                             <td><button class="banda ${m.bandera ? 'on' : ''}" title="Marcar con bandera">${FLAG}</button></td>
                             <td><button class="rev ${m.revisado ? 'si' : ''}" title="${m.revisado ? 'Revisado' : 'Marcar como revisado'}">✓</button></td>
                             <td>${esc(m.beneficiario)}</td>
@@ -914,7 +914,6 @@
                 if (!(rep.orden.col === 'fecha' && rep.orden.dir === 1)) claves.reverse();
                 return claves.map(k => ({ k, titulo: `${cap(MESES[+k.slice(5) - 1])} ${k.slice(0, 4)}`, movs: lista.filter(m => m.fecha.startsWith(k)) }));
             }
-            const fechaRep = f => `${+f.slice(8, 10)} ${MESES[+f.slice(5, 7) - 1].slice(0, 3)} ${f.slice(0, 4)}`;
 
             function pintarReporte() {
                 const rep = repAct(), { orden: repOrden, sel: repSel } = rep;
@@ -947,7 +946,7 @@
                     <div style="overflow-x:auto"><table style="width:100%;min-width:720px;table-layout:fixed;border-collapse:collapse;font-size:13px;overflow-wrap:break-word"><colgroup><col style="width:5%"><col style="width:12%"><col style="width:26%"><col style="width:29%"><col style="width:15%"><col style="width:13%"></colgroup>
                         <thead><tr><th style="padding:8px;border-bottom:1px solid var(--linea);text-align:left"><input type="checkbox" data-todos aria-label="Seleccionar todos"></th>${th('fecha', 'Fecha')}${th('beneficiario', 'Beneficiario')}${th('nota', 'Notas')}${th('origen', rep.columna)}${th('monto', 'Importe', true)}</tr></thead>
                         <tbody>${lista.length ? `<tr style="font-weight:700"><td ${td}></td><td ${td} colspan="4">${rep.total}${ini ? ` (con saldo inicial de ${dinero(ini)})` : ''}</td><td class="num" id="repTotal" ${td.replace('top', 'top;text-align:right;white-space:nowrap')}>${dinero(total)}</td></tr>` : ''}${mesesRep(rep, lista).map(g => `<tr style="background:var(--fondo-hundido);font-weight:700"><td ${td}><input type="checkbox" data-mes="${g.k}" aria-label="Seleccionar ${g.titulo}"></td><td ${td} colspan="4">${g.titulo}</td><td class="num" ${td.replace('top', 'top;text-align:right;white-space:nowrap')}>${dinero(sumaRep(g.movs))}</td></tr>`
-                            + g.movs.map(m => `<tr class="mov" tabindex="0" title="${m.caja ? 'Abrir en Caja Chica' : 'Abrir el movimiento'}" ${m.caja ? `data-caja="${m.caja}"` : `data-mid="${m.id}"`}><td ${td} data-casilla><input type="checkbox" data-sel="${llaveRep(m)}" data-en="${g.k}" aria-label="Seleccionar ${rep.uno}"></td><td ${td.replace('top', 'top;white-space:nowrap')}>${fechaRep(m.fecha)}</td><td ${td}>${esc(m.beneficiario)}</td><td ${td}>${esc(m.nota)}</td><td ${td}>${esc(m.origen)}</td><td class="num" ${td.replace('top', 'top;text-align:right;white-space:nowrap')}>${dinero(m.monto)}</td></tr>`).join('')).join('') || `<tr><td colspan="6" class="vacio">${base.length ? 'Ningún movimiento coincide con los filtros.' : `Todavía no hay ${rep.varios}.`}</td></tr>`}</tbody>
+                            + g.movs.map(m => `<tr class="mov" tabindex="0" title="${m.caja ? 'Abrir en Caja Chica' : 'Abrir el movimiento'}" ${m.caja ? `data-caja="${m.caja}"` : `data-mid="${m.id}"`}><td ${td} data-casilla><input type="checkbox" data-sel="${llaveRep(m)}" data-en="${g.k}" aria-label="Seleccionar ${rep.uno}"></td><td ${td.replace('top', 'top;white-space:nowrap')}>${fechaCorta(m.fecha)}</td><td ${td}>${esc(m.beneficiario)}</td><td ${td}>${esc(m.nota)}</td><td ${td}>${esc(m.origen)}</td><td class="num" ${td.replace('top', 'top;text-align:right;white-space:nowrap')}>${dinero(m.monto)}</td></tr>`).join('')).join('') || `<tr><td colspan="6" class="vacio">${base.length ? 'Ningún movimiento coincide con los filtros.' : `Todavía no hay ${rep.varios}.`}</td></tr>`}</tbody>
                     </table></div>
                     <div id="repTotalSel" hidden style="position:sticky;bottom:0;z-index:4;display:flex;justify-content:space-between;align-items:center;gap:12px;background:var(--accion);color:var(--on-accion);border-radius: 8px;padding:12px 16px;margin-top:8px"></div>
                     </div>
@@ -1029,7 +1028,7 @@
                         <div class="cab-titulo"><h1>${rep.pdf}</h1><p>${elegidos.length ? cap(rep.varios) + ' seleccionados · ' : ''}${esc(filtrosPdf || rep.lineaPdf)} · Generado el ${hoy}</p></div>
                         <div class="res">${tarjetasRep(rep, lista, !elegidos.length && !hayFiltroRep(rep)).map(([o, v]) => `<div><span>${esc(o)}</span><b>${dinero(v)}</b></div>`).join('')}</div>
                         <table><thead><tr><th>Fecha</th><th>Beneficiario</th><th>Notas</th><th>${rep.columna}</th><th class="n">Importe</th></tr></thead>
-                        <tbody>${mesesRep(rep, lista).map(g => `<tr class="tot"><td colspan="4">${g.titulo}</td><td class="n">${dinero(sumaRep(g.movs))}</td></tr>` + g.movs.map(m => `<tr><td style="white-space:nowrap">${fechaRep(m.fecha)}</td><td>${esc(m.beneficiario)}</td><td>${esc(m.nota)}</td><td>${esc(m.origen)}</td><td class="n">${dinero(m.monto)}</td></tr>`).join('')).join('')}
+                        <tbody>${mesesRep(rep, lista).map(g => `<tr class="tot"><td colspan="4">${g.titulo}</td><td class="n">${dinero(sumaRep(g.movs))}</td></tr>` + g.movs.map(m => `<tr><td style="white-space:nowrap">${fechaCorta(m.fecha)}</td><td>${esc(m.beneficiario)}</td><td>${esc(m.nota)}</td><td>${esc(m.origen)}</td><td class="n">${dinero(m.monto)}</td></tr>`).join('')).join('')}
                         <tr class="tot"><td colspan="4">Total (${cuantos(rep, lista.length)})</td><td class="n">${dinero(sumaRep(lista))}</td></tr></tbody></table>
                     </td></tr></tbody></table>`;
                 const otro = document.getElementById('tr-estilo');
@@ -1348,7 +1347,7 @@
                     const tot = g.movs.reduce((a, m) => a + m.monto, 0);
                     return `<tr class="mes"><td colspan="${antesMonto}">${cap(MESES[+g.k.slice(5, 7) - 1])} ${g.k.slice(0, 4)} · ${g.movs.length} movimiento${g.movs.length === 1 ? '' : 's'}</td><td class="n">${d(tot)}</td>${conSaldo ? '<td></td>' : ''}</tr>`
                         + g.movs.map(m => `<tr>
-                            <td class="nw">${+m.fecha.slice(8)} ${MESES[+m.fecha.slice(5, 7) - 1].slice(0, 3)}${m.bandera ? ' <span class="band">&#9873;</span>' : ''}</td>
+                            <td class="nw">${fechaCorta(m.fecha)}${m.bandera ? ' <span class="band">&#9873;</span>' : ''}</td>
                             ${varias ? `<td>${esc(nomCta(m.cuenta))}</td>` : ''}
                             <td>${esc(m.beneficiario)}</td>
                             <td>${m.categoria ? esc(m.categoria) : '<span class="tenue">Sin categoría</span>'}</td>
@@ -1920,7 +1919,7 @@
                                 const id = $d('dCto').value;
                                 if (!id) return err('Elige el contrato.');
                                 const cSel = lista.find(x => x.id === id), dupSel = cSel && posibleDup(cSel);
-                                if (dupSel && !confirm('Este contrato ya tiene un pago de ' + dinero(dupSel.monto) + ' del ' + (dupSel.fecha || '') + '. Si es el mismo depósito, cancela y usa «Ya está registrado: enlazar». ¿Aplicarlo como un pago nuevo de todos modos?')) return;
+                                if (dupSel && !confirm('Este contrato ya tiene un pago de ' + dinero(dupSel.monto) + ' del ' + fechaCorta(dupSel.fecha, '') + '. Si es el mismo depósito, cancela y usa «Ya está registrado: enlazar». ¿Aplicarlo como un pago nuevo de todos modos?')) return;
                                 const btn = $d('dAplicar'); btn.disabled = true;
                                 try {
                                     const ref = doc(db, 'contratos', id), sn = await getDoc(ref);   // se lee de nuevo para no pisar un pago registrado mientras tanto
@@ -1932,7 +1931,7 @@
                                     const porPagar = cuentaDeposito({ ...c, historialDepositos: historial }).saldo;
                                     const por = usuario(), lote = writeBatch(db);
                                     lote.update(ref, { historialDepositos: historial, porPagar, actualizadoPor: por, actualizadoEn: serverTimestamp() });
-                                    lote.set(doc(collection(db, 'contratos', id, 'historial')), { antes: { pagoDeposito: null }, despues: { pagoDeposito: pago.fecha + ' ' + dinero(pago.monto) + ' ' + pago.tipo + ' (desde Tesorería)' }, por, en: serverTimestamp() });
+                                    lote.set(doc(collection(db, 'contratos', id, 'historial')), { antes: { pagoDeposito: null }, despues: { pagoDeposito: fechaCorta(pago.fecha) + ' ' + dinero(pago.monto) + ' ' + pago.tipo + ' (desde Tesorería)' }, por, en: serverTimestamp() });
                                     await lote.commit();
                                     mov.depositoContrato = id; mov.depositoPagoId = m.fid;   // el movimiento queda enlazado y se guarda con el resto
                                     reflejoDeposito(m, c, id);

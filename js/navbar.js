@@ -9,6 +9,7 @@ import {
   basePath,
   onAuthChange
 } from './auth.js?v=20261228-1';
+import { activarSelectoresFecha } from './selector-fecha.js?v=20270101-1';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -524,3 +525,9 @@ function etiquetarTablas() {
   }).observe(document.body, { childList: true, subtree: true });
   etiquetar();
 }
+
+// Todo <input type="date"> del panel usa el calendario en español (el del navegador puede mostrar la fecha como mm/dd/aaaa)
+activarSelectoresFecha();
+new MutationObserver(cambios => {
+  if (cambios.some(c => [...c.addedNodes].some(n => n.nodeType === 1 && (n.matches('input[type="date"]') || n.querySelector('input[type="date"]'))))) activarSelectoresFecha();
+}).observe(document.documentElement, { childList: true, subtree: true });

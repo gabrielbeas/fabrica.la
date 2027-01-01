@@ -204,7 +204,8 @@
     <input type="file" id="iCamara" accept="image/*" capture="environment" class="oculto">
 
     <script type="module">
-        import { crearNavbar } from '../../../js/navbar.js?v=20261230-6';
+        import { crearNavbar } from '../../../js/navbar.js?v=20270101-1';
+        import { fecha as fechaCorta, fechaHora, fechasEnTexto } from '../../../js/fechas.js?v=20270101-1';
         import { CSS_CABECERA, cabeceraExport, nombreArchivo, cssDoc, MARGEN_VERTICAL } from '../../../js/export-cabecera.js?v=20261230-1';
         import { auth, db, isAuthenticated, esAdmin, getCurrentUser } from '../../../js/auth.js?v=20261228-1';
         import { getApp } from 'https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js';
@@ -235,8 +236,6 @@
         const user = getCurrentUser();
         const storage = getStorage(getApp());
         const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-        const MESES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
-        const fechaCorta = f => { if (!f) return '-'; const [y, m, d] = f.split('-'); return `${+d} ${MESES[+m - 1]} ${y}`; };
         const hoyISO = () => { const d = new Date(); return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10); };
         const deISO = f => { const [y, m, d] = f.split('-').map(Number); return new Date(y, m - 1, d); };
         const iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -896,12 +895,12 @@
             abrir('modalHist');
             try {
                 const s = await getDocs(query(collection(db, 'personal', p.id, 'historial'), orderBy('registradoEn', 'desc')));
-                const valor = (k, x) => k === 'descanso' ? (x || []).map(d => DIA_SEMANA[d]).join(', ') || 'ninguno' : k === 'documentos' ? `${(x || []).length} documento${(x || []).length === 1 ? '' : 's'}` : k === 'uid' ? (usuarios.find(u => u.uid === x)?.email || (x ? 'otro usuario' : 'sin cuenta')) : k === 'activo' ? (x === false ? 'no' : 'sí') : (x || '');
+                const valor = (k, x) => k === 'descanso' ? (x || []).map(d => DIA_SEMANA[d]).join(', ') || 'ninguno' : k === 'documentos' ? `${(x || []).length} documento${(x || []).length === 1 ? '' : 's'}` : k === 'uid' ? (usuarios.find(u => u.uid === x)?.email || (x ? 'otro usuario' : 'sin cuenta')) : k === 'activo' ? (x === false ? 'no' : 'sí') : fechasEnTexto(x);
                 lista.innerHTML = s.docs.map(d => {
                     const h = d.data();
                     const cambios = Object.keys(CAMPOS).filter(k => k in (h.despues || {}) && JSON.stringify(h.antes?.[k] ?? '') !== JSON.stringify(h.despues?.[k] ?? ''))
                         .map(k => h.accion === 'alta' ? `${CAMPOS[k]}: «${esc(valor(k, h.despues[k]))}»` : `${CAMPOS[k]}: «${esc(valor(k, h.antes?.[k]))}» → «${esc(valor(k, h.despues[k]))}»`);
-                    const cuando = h.registradoEn?.toDate ? h.registradoEn.toDate().toLocaleString('es-MX', { dateStyle: 'medium', timeStyle: 'short' }) : '';
+                    const cuando = fechaHora(h.registradoEn);
                     return `<div><strong>${esc(h.registradoPorNombre || '')}</strong> · ${esc(h.accion)} <span class="nota">${esc(cuando)}</span><br>${cambios.join('<br>') || '<span class="nota">Sin cambios visibles</span>'}</div>`;
                 }).join('') || '<div class="nota">Sin cambios.</div>';
             } catch (err) {

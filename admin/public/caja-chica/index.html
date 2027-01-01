@@ -176,7 +176,8 @@
     import { selectorMes } from '../../../js/selector-mes.js?v=20261230-1';
     import { CSS_CABECERA, cabeceraExport, nombreArchivo, cssDoc, MARGEN_VERTICAL } from '../../../js/export-cabecera.js?v=20261230-1';
     import { lineasHTML, activarLineas, quitarGlobo } from '../../../js/grafica-lineas.js?v=20270101-1';
-    import { crearNavbar } from '../../../js/navbar.js?v=20261230-6';
+    import { crearNavbar } from '../../../js/navbar.js?v=20270101-1';
+    import { fecha as parseDate, fechaHora } from '../../../js/fechas.js?v=20270101-1';
     import '../../../js/dinero-input.js?v=20261028-1';
     import { auth, db, isAuthenticated, esAdmin, esOperario, getCurrentUser } from '../../../js/auth.js?v=20261228-1';
     import { getApp } from 'https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js';
@@ -200,7 +201,6 @@
     const money = n => { const v = Number(n) || 0; return (v <= -0.005 ? '-$' : '$') + Math.abs(v).toLocaleString('es-MX', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); };
     const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     const today = () => { const d = new Date(); return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10); };
-    const parseDate = value => { const d = new Date(`${value}T12:00:00`); return Number.isNaN(d.getTime()) ? value : d.toLocaleDateString('es-MX', { day: '2-digit', month: 'short', year: 'numeric' }); };
     const showNotice = (text, error = false) => { const n = document.getElementById('notice'); n.textContent = text; n.className = `notice show${error ? ' error' : ''}`; window.scrollTo({ top: 0, behavior: 'smooth' }); };
     const hideNotice = () => { const n = document.getElementById('notice'); n.className = 'notice'; n.textContent = ''; };
     const usable = () => isAuthenticated() && (admin || operador);
@@ -453,7 +453,7 @@
       const estadoTxt = m => ({ pendiente: 'Pendiente', aprobado: 'Aprobado', rechazado: 'Rechazado' }[m.estado] || 'Aprobado');
       const filas = lista.map(m => `<tr class="${m.estado === 'rechazado' ? 'rech' : ''}"><td>${escapeHtml(parseDate(m.fecha || ''))}</td><td><b>${escapeHtml(m.descripcion || '')}</b><div class="det">${escapeHtml([m.plaza || '', m.responsable || m.registradoPorNombre || '', m.proveedor && m.proveedor !== m.descripcion ? m.proveedor : ''].filter(Boolean).join(' · '))}</div></td><td>${escapeHtml(m.categoria || '')}</td><td>${escapeHtml(pago(m))}</td><td>${estadoTxt(m)}</td><td class="num">${m.tipo === 'entrada' ? '+' : '−'} ${money(m.importe)}</td></tr>`).join('');
       const saldos = config ? `Saldo actual: tarjeta ${money(saldoDe('tarjeta'))} · efectivo ${money(saldoDe('efectivo'))} · total ${money(saldoActual())}` : '';
-      const hoy = new Date().toLocaleDateString('es-MX', { day: '2-digit', month: 'long', year: 'numeric' });
+      const hoy = new Date().toLocaleDateString('es-MX', { day: 'numeric', month: 'long', year: 'numeric' });
       let cont = document.getElementById('hoja-caja');
       if (!cont) { cont = document.createElement('div'); cont.id = 'hoja-caja'; document.body.appendChild(cont); }
       let st = document.getElementById('estilo-hoja-caja');
@@ -799,7 +799,6 @@
       const m = movimientos.find(x => x.id === id); if (!m) return;
       const estado = { pendiente: 'Pendiente', aprobado: 'Aprobado', rechazado: 'Rechazado' }[m.estado] || 'Aprobado';
       const metodo = { efectivo: 'Efectivo', tarjeta: 'Tarjeta', transferencia: 'Transferencia' }[m.metodoPago || 'efectivo'] || m.metodoPago;
-      const fechaHora = ts => ts?.toDate ? ts.toDate().toLocaleString('es-MX', { dateStyle: 'medium', timeStyle: 'short' }) : '';
       const filas = [['Fecha', parseDate(m.fecha || '')], ['Tipo', m.tipo === 'entrada' ? 'Reposición / entrada' : 'Gasto'], ['Plaza', m.plaza || ''], ['Categoría', m.categoria || ''],
         ['Proveedor', m.proveedor || ''], ['Responsable', m.responsable || ''], ['Método de pago', metodo], ['Estado', estado],
         ['Registró', [m.registradoPorNombre || '', fechaHora(m.creadoEn)].filter(Boolean).join(' · ')], ['Nota de revisión', m.notaRevision || ''],

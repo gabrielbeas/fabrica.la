@@ -4,6 +4,7 @@ import { db, getCurrentUser } from './auth.js?v=20261228-1';
 import { doc, getDoc, addDoc, updateDoc, collection, serverTimestamp } from 'https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js';
 import { imprimirHojas, LOGO_URL } from './facturacion.js?v=20261230-1';
 import { CSS_CABECERA, cabeceraExport, nombreArchivo, cssDoc } from './export-cabecera.js?v=20261230-1';
+import { fecha as fechaDMA } from './fechas.js?v=20270101-1';
 import { cuentaDeposito } from './depositos.js?v=20261112-1';
 
 const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
@@ -51,15 +52,17 @@ ${otros.map(x => `${x.concepto}: ${dinero(x.importe)}`).join('\n')}
 Total a pagar: ${dinero(totalPagar)}` : ''}
 
 ¿Generar el PDF?`)) return;
-    const limTxt = prompt('Fecha límite de pago (AAAA-MM-DD)', isoDe(def));
-    if (limTxt === null) return;
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(limTxt.trim()) || isNaN(new Date(limTxt.trim() + 'T12:00:00')) || limTxt.trim() < isoDe(hoy0)) { alert('Escribe una fecha válida que no sea anterior a hoy, con el formato AAAA-MM-DD.'); return; }
+    const escrita = prompt('Fecha límite de pago (dd/mm/aaaa)', fechaDMA(isoDe(def)));
+    if (escrita === null) return;
+    const partes = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(escrita.trim());
+    const limTxt = partes ? `${partes[3]}-${partes[2].padStart(2, '0')}-${partes[1].padStart(2, '0')}` : escrita.trim();
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(limTxt) || isNaN(new Date(limTxt + 'T12:00:00')) || isoDe(new Date(limTxt + 'T12:00:00')) !== limTxt || limTxt < isoDe(hoy0)) { alert('Escribe una fecha válida que no sea anterior a hoy, con el formato dd/mm/aaaa.'); return; }
     if (btn) btn.disabled = true;
     try {
         const snap = await getDoc(doc(db, 'config_cobro', 'cuenta'));
         if (!snap.exists() || !snap.data().clabe) { alert('Faltan los datos bancarios para cobrar (colección config_cobro, documento cuenta).'); return; }
         const cta = snap.data();
-        const hoy = new Date(), lim = new Date(limTxt.trim() + 'T12:00:00');
+        const hoy = new Date(), lim = new Date(limTxt + 'T12:00:00');
         const iso = d => new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
         const larga = d => `${d.getDate()} de ${MESES[d.getMonth()]} de ${d.getFullYear()}`;
         const locales = (c.locales || []).join(', ');

@@ -1,10 +1,9 @@
 // Reporte en PDF del Calendario (botón «Reporte»): vacaciones y demás eventos de un periodo, carta vertical.
 import { CSS_CABECERA, cabeceraExport, nombreArchivo, cssDoc, MARGEN_VERTICAL, hoyISO } from './export-cabecera.js?v=20261230-1';
+import { fecha } from './fechas.js?v=20270101-1';
 import { personaDeVacacion, diasDeVacacion, saldoVacaciones } from './vacaciones.js?v=20261214-1';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const MESES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
-const fecha = f => { if (!f) return '-'; const [y, m, d] = f.split('-'); return `${+d} ${MESES[+m - 1]} ${y}`; };
 const finDe = e => (e.fin && e.fin >= e.inicio ? e.fin : e.inicio);
 const rango = (a, b) => (a === b ? fecha(a) : `${fecha(a)} al ${fecha(b)}`);
 
