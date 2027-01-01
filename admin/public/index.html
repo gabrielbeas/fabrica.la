@@ -138,7 +138,7 @@
         .cal-dia.oficial::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100%25' height='100%25'%3E%3Cline x1='0' y1='100%25' x2='100%25' y2='0' stroke='%23b3261e' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat; }
         .cal-dia.oficial .cal-n { color: #b3261e; }
         .cal-dia.hoy .cal-n { background: var(--accion); color: var(--on-accion); }
-        .cal-ev { display: block; margin-top: 3px; padding: 3px 6px; border-left: 3px solid; border-radius: 4px; font-size: 12px; line-height: 16px; text-decoration: none; overflow-wrap: anywhere; }
+        .cal-ev { display: block; margin-top: 3px; padding: 3px 6px; border-left: 3px solid; border-radius: 4px; font-size: 12px; line-height: 16px; text-decoration: none; overflow-wrap: anywhere; white-space: pre-line; }
         .cal-ev:hover { filter: brightness(.95); }
         /* Recibo de SIAPA por pagar (no está domiciliado): rojo sólido con un pulso */
         @keyframes pulso-pagar { 0% { box-shadow: 0 0 0 0 rgba(179, 38, 30, .55); } 70%, 100% { box-shadow: 0 0 0 7px rgba(179, 38, 30, 0); } }
