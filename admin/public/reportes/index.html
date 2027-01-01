@@ -32,20 +32,7 @@
         .sube { color: var(--exito); font-weight: 700; } .baja { color: var(--peligro); font-weight: 700; }
 
         .grafica { border: 1px solid var(--linea); border-radius: 8px; padding: 14px 16px 10px; }
-        .leyenda { display: flex; gap: 16px; flex-wrap: wrap; font-size: 12px; color: var(--tinta-suave); margin: 0 0 12px; }
-        .leyenda i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; }
-        .lienzo { position: relative; height: 240px; margin: 8px 0 26px 58px; }
-        .rejilla { position: absolute; left: 0; right: 0; border-top: 1px solid var(--linea); }
-        .rejilla span { position: absolute; right: calc(100% + 8px); top: -8px; font-size: 12px; line-height: 16px; color: var(--tinta-suave); white-space: nowrap; }
-        .columnas { position: absolute; inset: 0; display: flex; align-items: stretch; }
-        .col { flex: 1 1 0; min-width: 0; position: relative; display: flex; align-items: flex-end; justify-content: center; gap: 2px; padding: 0 3%; }
-        .col:hover, .col:focus-visible { background: rgba(24, 24, 23, .07); outline: none; }
-        .col b { display: block; flex: 1 1 0; max-width: 26px; border-radius: 4px 4px 0 0; }
-        .col em { position: absolute; top: 100%; left: 50%; transform: translateX(-50%); margin-top: 6px; font-style: normal; font-size: 12px; line-height: 16px; color: var(--tinta-suave); white-space: nowrap; }
-        .globo { position: fixed; z-index: 30; pointer-events: none; background: var(--fondo-elevado); border: 1px solid var(--linea); box-shadow: 0 6px 20px rgba(24, 24, 23, .14); border-radius: var(--radio-md); padding: 8px 12px; font-size: 12px; line-height: 18px; min-width: 170px; }
-        .globo strong { display: block; margin-bottom: 2px; }
-        .globo div { display: flex; justify-content: space-between; gap: 14px; font-variant-numeric: tabular-nums; }
-        .globo i { display: inline-block; width: 8px; height: 8px; border-radius: 2px; margin-right: 6px; }
+        .nota-graf { margin: 2px 0 4px; font-size: 12px; color: var(--tinta-suave); }
         details { margin-top: 4px; font-size: 13px; }
         summary { cursor: pointer; color: var(--accion); }
 
@@ -69,9 +56,6 @@
         .err { color: var(--peligro); }
         .pie { color: var(--tinta-suave); font-size: 13px; margin-top: 22px; }
         @media (max-width: 700px) {
-            .lienzo { height: 190px; margin-left: 48px; }
-            .col em { font-size: 12px; }
-            .col { padding: 0 1px; gap: 1px; }
             .listas { grid-template-columns: 1fr; }
             .anios button { padding: 6px 10px; font-size: 13px; }
         }
@@ -84,7 +68,7 @@
         import { crearNavbar } from '../../../js/navbar.js?v=20261230-6';
         import { isAuthenticated, esAdmin, db, basePath } from '../../../js/auth.js?v=20261228-1';
         import { ESTADOS, dinero, esc, r2, totalesFactura, calcGBD, cargarConfigGeneral, contratoEnMes, rentaDelMes } from '../../../js/facturacion.js?v=20261230-1';
-        import { lineasHTML, activarLineas, quitarGlobo } from '../../../js/grafica-lineas.js?v=20261230-1';
+        import { lineasHTML, activarLineas, quitarGlobo } from '../../../js/grafica-lineas.js?v=20270101-1';
         import { cuentaDeposito } from '../../../js/depositos.js?v=20261112-1';
         import { collection, getDocs } from 'https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js';
 
@@ -197,48 +181,10 @@
         const corto = n => n >= 1e6 ? `$${+(n / 1e6).toFixed(1)} M` : n >= 1e3 ? `$${Math.round(n / 1e3)} mil` : `$${Math.round(n)}`;
         const pctTxt = p => p === null ? '–' : `${Math.round(p)} %`;
 
-        // ---------- Barras agrupadas: solo «Por año» (totales de pocos años); las de cada mes son líneas (js/grafica-lineas.js) ----------
+        // ---------- Gráficas de líneas (js/grafica-lineas.js) ----------
         const lineasMes = (id, grupos, series, titulo) => lineasHTML({ id, series, puntos: grupos, eje: corto, fmt: dinero, titulo });
         // Un mes que todavía no vence y va en $0 no se dibuja (la línea caería a cero); el recuadro y la tabla sí lo dicen
         const sinCeroAbierto = (mes, valores) => valores.map(v => v === 0 && mes >= mesHoy ? null : v);
-        function grafica(id, grupos, series) {
-            const max = Math.max(1, ...grupos.flatMap(g => g.valores.map(v => v || 0)));
-            const base = 10 ** Math.floor(Math.log10(max / 4));
-            const paso = [1, 2, 2.5, 5, 10].map(x => x * base).find(x => x * 4 >= max);
-            const tope = paso * Math.ceil(max / paso);
-            const lineas = [];
-            for (let v = 0; v <= tope + 1; v += paso) lineas.push(`<div class="rejilla" style="bottom:${v / tope * 100}%"><span>${corto(v)}</span></div>`);
-            return `${series.length > 1 ? `<div class="leyenda">${series.map(s => `<span><i style="background:${s.color}"></i>${esc(s.nombre)}</span>`).join('')}</div>` : ''}
-                <div class="lienzo" id="${id}">${lineas.join('')}<div class="columnas">${grupos.map((g, i) => `
-                    <div class="col" tabindex="0" data-i="${i}" aria-label="${esc(g.titulo + ': ' + series.map((s, k) => `${s.nombre} ${g.valores[k] === null ? 'sin datos' : dinero(g.valores[k])}`).join(', '))}">
-                        ${series.map((s, k) => `<b style="background:${s.color};height:${(g.valores[k] || 0) / tope * 100}%"></b>`).join('')}
-                        ${g.eje ? `<em>${esc(g.eje)}</em>` : ''}
-                    </div>`).join('')}</div></div>`;
-        }
-
-        function globos(id, grupos, series) {
-            const cont = document.getElementById(id);
-            if (!cont) return;
-            let globo = null;
-            const quitar = () => { globo?.remove(); globo = null; };
-            cont.querySelectorAll('.col').forEach(col => {
-                const g = grupos[+col.dataset.i];
-                const mostrar = () => {
-                    quitar();
-                    globo = document.createElement('div');
-                    globo.className = 'globo';
-                    globo.innerHTML = `<strong>${esc(g.titulo)}</strong>${series.map((s, k) => `<div><span><i style="background:${s.color}"></i>${esc(s.nombre)}</span><span>${g.valores[k] === null ? '–' : dinero(g.valores[k])}</span></div>`).join('')}`;
-                    document.body.appendChild(globo);
-                    const r = col.getBoundingClientRect(), w = globo.offsetWidth;
-                    globo.style.left = `${Math.max(8, Math.min(window.innerWidth - w - 8, r.left + r.width / 2 - w / 2))}px`;
-                    globo.style.top = `${Math.max(8, r.top - globo.offsetHeight + 24)}px`;
-                };
-                col.addEventListener('pointerenter', mostrar);
-                col.addEventListener('focus', mostrar);
-                col.addEventListener('pointerleave', quitar);
-                col.addEventListener('blur', quitar);
-            });
-        }
 
         // ---------- Por contrato (un mismo subarrendatario con dos contratos sale en dos filas) ----------
         function porContrato(lista) {
@@ -354,8 +300,14 @@
             const t = sumar(filas);
             const g = sumarGBD(gbd);
             const porAnio = anios.map(a => ({ a, ...sumar(filas.filter(f => f.anio === a)), gbd: sumarGBD(gbd.filter(f => f.anio === a)) }));
-            const series = [{ nombre: 'Facturado', color: COLOR.actual }, { nombre: 'Cobrado', color: COLOR.cobrado }, { nombre: 'Pagado a GBD', color: COLOR.gbd }];
-            const gAnios = porAnio.map(x => ({ eje: String(x.a), titulo: etiquetaAnio(x.a), valores: [x.facturado, x.cobrado, x.gbd.pagado] }));
+            const series = [{ nombre: 'Facturado', color: COLOR.actual }, { nombre: 'Cobrado', color: COLOR.cobrado, punteada: true }, { nombre: 'Pagado a GBD', corto: 'GBD', color: COLOR.gbd }];
+            // El año en curso no se dibuja hasta tener sus doce meses (la línea caería); el recuadro y la tabla sí lo llevan
+            const enCurso = a => a >= +mesHoy.slice(0, 4) && mesesDe(a).length < 12;
+            const notaAnios = anios.map(a => enCurso(a) ? `${a} entra en la línea cuando tenga sus doce meses; mientras, sus cifras están en la tabla.` : mesesDe(a).length < 12 ? `${a} solo lleva ${rangoTxt(mesesDe(a))}.` : '').filter(Boolean).join(' ');
+            const gAnios = porAnio.map(x => {
+                const valores = [x.facturado, x.cobrado, x.gbd.pagado];
+                return { eje: String(x.a), titulo: etiquetaAnio(x.a), valores, traza: enCurso(x.a) ? valores.map(() => null) : valores, nota: enCurso(x.a) ? 'Año en curso: todavía no entra en la línea' : '' };
+            });
             const serieMes = [{ nombre: 'Facturado', color: COLOR.actual }, { nombre: 'Pagado a GBD', corto: 'GBD', color: COLOR.gbd }];
             const meses = [...new Set(filas.map(f => f.mes))].sort();
             const gMeses = meses.map((mes, i) => {
@@ -373,7 +325,8 @@
                     ${tarjetasGBD(t.cobrado, g, '')}
                     ${notaGBDAntes()}
                     <h2>Por año</h2>
-                    <div class="grafica">${grafica('g-anios', gAnios, series)}</div>
+                    <div class="grafica">${lineasMes('g-anios', gAnios, series, 'Facturado, cobrado y pagado a GBD por año')}
+                        ${notaAnios ? `<p class="nota-graf">${notaAnios}</p>` : ''}</div>
                     <div class="tabla-wrap" style="margin-top:14px"><table class="rp">
                         <thead><tr><th>Año</th><th class="n">Facturado</th><th class="n">Cobrado</th><th class="n">Por cobrar</th><th class="n">Pagado a GBD</th><th class="n">Retenciones</th><th class="n">Queda</th><th class="n">Pagos tarde</th><th class="n">A tiempo</th></tr></thead>
                         <tbody>${porAnio.map(x => `<tr><td>${etiquetaAnio(x.a)}</td><td class="n">${dinero(x.facturado)}</td><td class="n">${dinero(x.cobrado)}</td><td class="n">${dinero(x.porCobrar)}</td><td class="n">${dinero(x.gbd.pagado)}</td><td class="n">${dinero(x.gbd.ret)}</td><td class="n">${dinero(r2(x.cobrado - x.gbd.costo))}</td><td class="n">${x.tarde}</td><td class="n">${pctTxt(x.pct)}</td></tr>`).join('')}</tbody>
@@ -382,7 +335,7 @@
                     <div class="grafica">${lineasMes('g-todos', gMeses, serieMes, 'Facturado y renta a GBD mes a mes')}</div>
                     <h2>Por contrato · desde ${gMeses[0].titulo}</h2>
                     ${tablaContratos(filas, gbd)}`,
-                activar: () => { globos('g-anios', gAnios, series); activarLineas('g-todos', { series: serieMes, puntos: gMeses, fmt: dinero }); }
+                activar: () => { activarLineas('g-anios', { series, puntos: gAnios, fmt: dinero }); activarLineas('g-todos', { series: serieMes, puntos: gMeses, fmt: dinero }); }
             };
         }
 

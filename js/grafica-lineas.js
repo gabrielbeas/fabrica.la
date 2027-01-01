@@ -1,7 +1,7 @@
 // Gráfica de líneas del panel (30/12/2026): sustituye a las barras por mes o por periodo.
 // lineasHTML({ id, series, puntos, eje, fmt, alto, cero, titulo }) devuelve el HTML; después de ponerlo
 // en la página hay que llamar a activarLineas(id, { series, puntos, fmt }) para el recuadro de detalle.
-//   series: [{ nombre, color, corto }]            (corto = nombre al final de la línea)
+//   series: [{ nombre, color, corto, punteada }]  (corto = nombre al final de la línea; punteada = deja ver la línea que tapa)
 //   puntos: [{ eje, titulo, valores: [número|null], traza, nota, aviso, sobre, attrs }]
 //     traza  = valores que dibuja la línea si son distintos de los del recuadro (null = no se dibuja)
 //     nota   = renglón extra del recuadro (texto)     aviso = marca el punto en ámbar
@@ -73,7 +73,7 @@ export function lineasHTML({ id, series, puntos, eje, alto = 250, cero = false, 
   series.forEach((s, k) => {
     let tramo = [], ultimo = -1;
     const cerrar = () => {
-      if (tramo.length > 1) lineas.push(`<polyline stroke="${s.color}" points="${tramo.map(i => `${x(i).toFixed(3)},${(100 - alt(traza(puntos[i])[k])).toFixed(3)}`).join(' ')}"/>`);
+      if (tramo.length > 1) lineas.push(`<polyline stroke="${s.color}"${s.punteada ? ' stroke-dasharray="7 7"' : ''} points="${tramo.map(i => `${x(i).toFixed(3)},${(100 - alt(traza(puntos[i])[k])).toFixed(3)}`).join(' ')}"/>`);
       else if (tramo.length) sueltos.add(k + '|' + tramo[0]);
       tramo = [];
     };
