@@ -147,7 +147,7 @@
 
     <script type="module">
         import { crearNavbar } from '../../../js/navbar.js?v=20270101-1';
-        import { fecha as fechaCorta } from '../../../js/fechas.js?v=20270101-1';
+        import { fecha as fechaCorta, fechasEnTexto } from '../../../js/fechas.js?v=20270101-1';
         import { CSS_CABECERA, cabeceraExport, nombreArchivo, cssDoc, MARGEN_VERTICAL } from '../../../js/export-cabecera.js?v=20261230-1';
         import { lineasHTML, activarLineas } from '../../../js/grafica-lineas.js?v=20270101-1';
         import '../../../js/dinero-input.js?v=20261028-1';
@@ -413,7 +413,7 @@
                                 <div class="tit">${r.tipo === 'recibo de pago' ? 'Recibo de pago' : `Periodo ${r.periodoDel ? fechaCorta(r.periodoDel) + ' al ' + fechaCorta(r.periodoAl) : '-'}`}</div>
                                 <div class="det">Emitido ${fechaCorta(r.emision)} · vence ${fechaCorta(r.vence)}${r.totalMes ? ` · mes ${dinero(r.totalMes)}` : ''}${r.recargos ? ` · recargos ${dinero(r.recargos)}` : ''}
                                 ${r.desglose ? `<br>Consumo ${dinero(r.desglose.consumo)} · alcantarillado ${dinero(r.desglose.alcantarillado)} · saneamiento ${dinero(r.desglose.saneamiento)} · descarga ${dinero(r.desglose.descarga)} · IVA ${dinero(r.desglose.iva)}` : ''}
-                                ${r.nota ? `<br>${esc(r.nota)}` : ''}</div>
+                                ${r.nota ? `<br>${esc(fechasEnTexto(r.nota))}` : ''}</div>
                             </div>
                             <div class="tot">${dinero(r.totalAPagar)}<small>total a pagar</small><button class="btn-mini borrar" data-borrar-recibo="${esc(r.id)}" style="margin-top:6px">Borrar</button></div>
                         </div>`).join('') : '<p class="vacio">Sin recibos.</p>'}

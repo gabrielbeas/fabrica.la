@@ -132,6 +132,7 @@
 
     <script type="module">
         import { crearNavbar } from '../../../js/navbar.js?v=20270101-1';
+        import { fechasEnTexto } from '../../../js/fechas.js?v=20270101-1';
         import { CSS_CABECERA, cabeceraExport, nombreArchivo } from '../../../js/export-cabecera.js?v=20261230-1';
         { const stCab = document.createElement('style'); stCab.textContent = CSS_CABECERA; document.head.appendChild(stCab); }   // encabezado único de los exports
         import '../../../js/dinero-input.js?v=20261028-1';
@@ -388,11 +389,11 @@
                         <div class="seccion ancha">
                             <h2>Condiciones del contrato</h2>
                             <dl>
-                                ${fila('Periodo de gracia', esc(c.periodoGracia))}
+                                ${fila('Periodo de gracia', esc(fechasEnTexto(c.periodoGracia)))}
                                 ${fila('Moratorios', esc(c.moratoriosContrato))}
                                 ${fila('Terminación anticipada', esc(c.terminacionAnticipada))}
                                 ${fila('Notificaciones', (c.correosNotificacion || []).map(esc).join(' · '))}
-                                ${fila('Documento', esc(c.documento))}
+                                ${fila('Documento', esc(fechasEnTexto(c.documento)))}
                             </dl>
                         </div>
                         ${c.notas ? `

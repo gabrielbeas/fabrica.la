@@ -97,10 +97,10 @@ export async function exportarReporteContrato(c, boton, opc = {}) {
       [(c.locales || []).length > 1 ? 'Locales' : 'Local', esc((c.locales || []).join(', '))], ['Superficie', c.m2 ? esc(c.m2) + ' m²' : ''],
       ['Giro', esc(c.giro)], ['Representante', esc(c.representante)], ['Teléfono', esc(c.telefono)],
       ['Dirección', (c.direccion || []).map(esc).join('<br>')], ['Acceso al local', esc(c.acceso)],
-      ['Notificaciones', (c.correosNotificacion || []).map(esc).join(' · ')], ['Documento', esc(c.documento)],
+      ['Notificaciones', (c.correosNotificacion || []).map(esc).join(' · ')], ['Documento', esc(fechasEnTexto(c.documento))],
       ['Estado', esc(c.estado)], ['Firma', fecha(c.firma)], ['Plazo', esc(c.plazo)], ['Inicio', fecha(c.inicio)], ['Fin', fecha(c.fin)],
       ['Próximo incremento', fecha(c.incremento) + (c.incrementoTipo ? ` (${esc(c.incrementoTipo)})` : '')], ['Nota del incremento', esc(c.incrementoNota)],
-      ['Fecha límite de pago', esc(c.fechaLimite)], ['Periodo de gracia', esc(c.periodoGracia)], ['Moratorios', esc(c.moratoriosContrato)],
+      ['Fecha límite de pago', esc(c.fechaLimite)], ['Periodo de gracia', esc(fechasEnTexto(c.periodoGracia))], ['Moratorios', esc(c.moratoriosContrato)],
       ['Terminación anticipada', esc(c.terminacionAnticipada)], ['Garantía', esc(c.garantia)],
       ['Obligado solidario', (c.obligadosSolidarios || []).map(esc).join('<br>')], ['Detalle de la garantía', esc(c.garantiaDetalle)],
       ['Seguros requeridos', esc(c.segurosRequeridos)], ['Notas', esc(c.notas)]
